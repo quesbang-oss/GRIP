@@ -6,6 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="GRIP">
 <meta name="theme-color" content="#060408">
 <title>GRIP: THE HUNT</title>
 <style>
@@ -389,6 +390,29 @@
   .swatch.on { border-color: var(--amber); box-shadow: 0 0 0 2px var(--amber); }
   .chip { text-transform: none; padding: 6px 9px; }
   #custom-name { width: 100%; font-size: 16px; letter-spacing: 1px; }
+
+  html, body { position: fixed; inset: 0; width: 100%; height: 100%; overscroll-behavior: none; }
+  @media (display-mode: standalone), (display-mode: fullscreen) { html, body { height: 100vh; } }
+
+  #touch-controls { --scale: 1; }
+  #touch-move-zone { position: absolute; left: 0; bottom: 0; width: 42%; height: 62%; pointer-events: auto; touch-action: none; }
+  #touch-controls #touch-move-pad { width: min(calc(var(--mv) * var(--scale)), 34vw); height: min(calc(var(--mv) * var(--scale)), 34vw); }
+  #touch-controls #touch-arm-pad, #touch-controls #touch-slash-pad { width: min(calc(var(--arm) * var(--scale)), 33vw); height: min(calc(var(--arm) * var(--scale)), 33vw); right: calc(var(--edge) + min(calc(var(--jp) * var(--scale)), 23vw) + 8px); }
+  #touch-controls #touch-jump-btn, #touch-controls #touch-lunge-btn { width: min(calc(var(--jp) * var(--scale)), 23vw); height: min(calc(var(--jp) * var(--scale)), 23vw); }
+  #touch-controls #touch-lunge-btn { bottom: calc(var(--base) + min(calc(var(--jp) * var(--scale)), 23vw) + 10px); }
+  body.easy-touch #touch-arm-pad { background: rgba(24, 90, 48, 0.6); font-size: 17px; }
+  body.easy-touch #touch-arm-pad.active-touch { background: rgba(78, 228, 122, 0.55); }
+  #arm-label small { display: block; font-size: 10px; opacity: 0.8; }
+
+  #fs-help { z-index: 40; }
+  #fs-help-steps { white-space: pre-line; line-height: 1.8; font-size: 14px; }
+  #rotate-hint { display: none; }
+  @media (orientation: portrait) {
+    body.touch-ui #hud:not(.hidden) ~ #rotate-hint:not(.dismissed) {
+      display: flex; position: absolute; left: 50%; top: 42%; transform: translateX(-50%); z-index: 20; gap: 10px; align-items: center; white-space: nowrap;
+      background: rgba(14,10,20,0.92); border: 2px solid var(--amber); padding: 6px 8px 6px 12px; font-size: 12px; font-weight: 800; color: var(--amber);
+    }
+  }
 </style>
 </head>
 <body>
@@ -422,11 +446,24 @@
 
   <!-- MOBILE TOUCH CONTROLS -->
   <div id="touch-controls" class="hidden">
+    <div id="touch-move-zone"></div>
     <div id="touch-move-pad" class="touch-pad"><span>MOVE</span><div class="touch-knob" id="knob-move"></div></div>
-    <div id="touch-arm-pad" class="touch-pad runner-only"><span>GRAB<br>AIM</span><div class="touch-knob" id="knob-arm"></div></div>
+    <div id="touch-arm-pad" class="touch-pad runner-only"><span id="arm-label">GRAB<br>AIM</span><div class="touch-knob" id="knob-arm"></div></div>
     <div id="touch-jump-btn" class="touch-pad">JUMP</div>
     <div id="touch-slash-pad" class="touch-pad hunter-only hidden"><span>SLASH</span><div class="touch-knob" id="knob-slash"></div></div>
     <div id="touch-lunge-btn" class="touch-pad hunter-only hidden">LUNGE</div>
+  </div>
+
+  <div id="rotate-hint"><span>↻ 横向きにすると遊びやすい</span><button class="hud-btn" id="btn-rotate-close">OK</button></div>
+
+  <div id="fs-help" class="overlay hidden">
+    <div class="overlay-inner">
+      <div class="menu-panel">
+        <h2 class="panel-title">全画面で遊ぶ方法</h2>
+        <p id="fs-help-steps"></p>
+        <button class="btn primary" id="btn-fs-help-close">OK</button>
+      </div>
+    </div>
   </div>
 
   <div id="toast-banner" class="banner-toast hidden">CHECKPOINT REACHED</div>
@@ -454,6 +491,7 @@
           <button class="btn secondary stage-btn" data-stage="4">5. THE HUNT</button>
         </div>
 
+        <button class="btn amber-btn hidden" id="btn-fs-guide">📱 全画面で遊ぶ方法</button>
         <button class="btn primary" id="btn-play">PLAY SOLO (FULLSCREEN)</button>
         <div class="grid-2">
           <button class="btn green" id="btn-online-menu">ONLINE MATCH (簡単マッチ)</button>
@@ -609,6 +647,16 @@
           <input type="checkbox" id="set-autofs" checked style="width:20px;height:20px;accent-color:var(--amber);">
         </div>
         <div class="setting-row">
+          <label for="set-scheme">スマホ操作</label>
+          <select id="set-scheme" style="background:#1b1424;color:#fff;border:2px solid #000;padding:4px 8px;font-weight:700;">
+            <option value="easy">かんたん</option><option value="classic">くわしい（従来）</option>
+          </select>
+        </div>
+        <div class="setting-row">
+          <label for="set-padscale">ボタンの大きさ</label>
+          <input type="range" id="set-padscale" min="0.8" max="1.35" step="0.05" value="1">
+        </div>
+        <div class="setting-row">
           <label for="set-touch">TOUCH CONTROLS</label>
           <select id="set-touch" style="background:#1b1424;color:#fff;border:2px solid #000;padding:4px 8px;font-weight:700;">
             <option value="auto">AUTO</option>
@@ -653,14 +701,14 @@
           </div>
           <div class="ctrl-card">
             <h3>Smartphone (Runner)</h3>
-            <p><b>MOVE Stick:</b> Run smoothly or steer in air.</p>
-            <p><b>GRAB AIM Pad (or tap screen!):</b> Drag toward walls/bars to swing!</p>
-            <p><b>JUMP Button:</b> High-power jump anytime!</p>
+            <p><b>左側:</b> どこを触ってもスティックが出る。行きたい方向へ倒す。</p>
+            <p><b>つかむ（長押し）:</b> 近くの壁や棒を自動でつかむ。倒したままで登る・渡る。離すと勢いよく飛ぶ。</p>
+            <p><b>JUMP:</b> つかんだまま指を滑らせてもジャンプ。</p>
           </div>
           <div class="ctrl-card">
             <h3>Smartphone (Hunter)</h3>
             <p><b>MOVE Stick:</b> Sprint &amp; climb walls.</p>
-            <p><b>SLASH Pad:</b> Drag toward Runner to slash!</p>
+            <p><b>SLASH:</b> 押すだけで近くの相手を狙う。ドラッグで手動。</p>
             <p><b>JUMP / LUNGE:</b> Leap &amp; burst forward.</p>
           </div>
         </div>
@@ -750,7 +798,7 @@
     set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} }
   };
   const Settings = Object.assign(
-    { volume: 0.65, darkness: 0.88, shake: true, showVectors: true, autoFullscreen: true, touchMode: 'auto', quality: 'auto', vibrate: true, hitstop: true },
+    { volume: 0.65, darkness: 0.88, shake: true, showVectors: true, autoFullscreen: true, touchMode: 'auto', quality: 'auto', vibrate: true, hitstop: true, scheme: 'easy', padScale: 1 },
     store.get('grip_settings') || {}
   );
   const GameState = {
@@ -761,7 +809,7 @@
   // ---------------- viewport / quality ----------------
   let VIEW_W = 1280, VIEW_H = 720, RS = 1, lowFx = false, frameAvg = 16, slowTime = 0;
   function resizeViewport() {
-    const w = Math.max(320, window.innerWidth), h = Math.max(240, window.innerHeight);
+    const w = Math.max(320, canvas.parentElement.clientWidth || window.innerWidth), h = Math.max(240, canvas.parentElement.clientHeight || window.innerHeight);
     const aspect = w / h;
     if (aspect >= 1.05) { VIEW_H = 720; VIEW_W = Math.round(720 * aspect); }
     else { VIEW_W = 780; VIEW_H = Math.round(780 / aspect); }
@@ -770,7 +818,12 @@
     canvas.width = Math.round(VIEW_W * RS); canvas.height = Math.round(VIEW_H * RS);
     lightCanvas.width = Math.ceil(VIEW_W / 2); lightCanvas.height = Math.ceil(VIEW_H / 2);
   }
-  window.addEventListener('resize', () => { resizeViewport(); placeToast(); });
+  const onResize = () => { resizeViewport(); placeToast(); };
+  window.addEventListener('resize', onResize);
+  // iOS reports the new size late after rotating or when the toolbar moves.
+  window.addEventListener('orientationchange', () => { setTimeout(onResize, 120); setTimeout(onResize, 500); });
+  if (window.visualViewport) window.visualViewport.addEventListener('resize', onResize);
+  for (const t of ['gesturestart', 'dblclick']) document.addEventListener(t, e => e.preventDefault(), { passive: false });
   resizeViewport();
   canvas.addEventListener('contextmenu', e => e.preventDefault());
 
@@ -2689,6 +2742,7 @@
   canvas.addEventListener('touchstart', e => {
     if (GameState.mode !== 'PLAYING') return;
     e.preventDefault(); audio.init();
+    if (Settings.scheme === 'easy') return;
     if (Input.canvasTouchId !== null) return;
     const t = e.changedTouches[0];
     Input.canvasTouchId = t.identifier;
@@ -2709,8 +2763,8 @@
   canvas.addEventListener('touchend', endCanvasTouch);
   canvas.addEventListener('touchcancel', endCanvasTouch);
 
-  function bindPad(padId, knobId, onStart, onMove, onEnd) {
-    const pad = $(padId), knob = $(knobId);
+  function bindPad(padId, knobId, onStart, onMove, onEnd, zoneId) {
+    const pad = $(padId), knob = $(knobId), zone = zoneId ? $(zoneId) : null;
     let activeId = null;
     const handle = t => {
       const r = pad.getBoundingClientRect(), maxR = r.width * 0.48;
@@ -2720,23 +2774,44 @@
       knob.style.left = `${50 + dx / r.width * 100}%`; knob.style.top = `${50 + dy / r.height * 100}%`;
       onMove(dx / maxR, dy / maxR);
     };
-    const reset = () => { activeId = null; pad.classList.remove('active-touch'); knob.style.left = knob.style.top = '50%'; onEnd(); };
+    const reset = () => { activeId = null; pad.classList.remove('active-touch'); knob.style.left = knob.style.top = '50%'; if (zone) pad.style.left = pad.style.top = pad.style.bottom = ''; onEnd(); };
     padResets.push(reset);
     pad.addEventListener('touchstart', e => {
       e.preventDefault(); audio.init();
       const t = e.changedTouches[0]; activeId = t.identifier; pad.classList.add('active-touch');
       if (onStart) onStart(); handle(t);
     }, { passive: false });
+    // Floating stick: it appears wherever the thumb lands inside the zone.
+    if (zone) zone.addEventListener('touchstart', e => {
+      e.preventDefault(); audio.init();
+      if (activeId !== null) return;
+      const t = e.changedTouches[0]; activeId = t.identifier; pad.classList.add('active-touch');
+      const half = pad.offsetWidth / 2;
+      pad.style.left = clamp(t.clientX - half, 4, innerWidth - half * 2 - 4) + 'px';
+      pad.style.top = clamp(t.clientY - half, 4, innerHeight - half * 2 - 4) + 'px';
+      pad.style.bottom = 'auto';
+      handle(t);
+    }, { passive: false });
     window.addEventListener('touchmove', e => { if (activeId !== null) for (const t of e.changedTouches) if (t.identifier === activeId) handle(t); }, { passive: false });
     const end = e => { if (activeId !== null) for (const t of e.changedTouches) if (t.identifier === activeId) { reset(); break; } };
     window.addEventListener('touchend', end); window.addEventListener('touchcancel', end);
   }
-  bindPad('touch-move-pad', 'knob-move', null, (x, y) => { Input.touchMoveX = Math.abs(x) < 0.14 ? 0 : x; Input.touchMoveY = Math.abs(y) < 0.18 ? 0 : y; }, () => { Input.touchMoveX = 0; Input.touchMoveY = 0; });
-  bindPad('touch-arm-pad', 'knob-arm', () => { Input.touchArmSide = Input.touchArmSide === 'left' ? 'right' : 'left'; }, (x, y) => {
+  bindPad('touch-move-pad', 'knob-move', null, (x, y) => { Input.touchMoveX = Math.abs(x) < 0.14 ? 0 : x; Input.touchMoveY = Math.abs(y) < 0.18 ? 0 : y; }, () => { Input.touchMoveX = 0; Input.touchMoveY = 0; }, 'touch-move-zone');
+  bindPad('touch-arm-pad', 'knob-arm', () => { if (Settings.scheme === 'easy') { Easy.down = true; Easy.press++; buzz(10); } else Input.touchArmSide = Input.touchArmSide === 'left' ? 'right' : 'left'; }, (x, y) => {
+    if (Settings.scheme === 'easy') return;
     const m = Math.hypot(x, y);
     if (m > 0.24) { Input.touchArmHold = true; Input.touchAimActive = true; Input.touchAimOffX = x / m * Math.min(1, m) * 135; Input.touchAimOffY = y / m * Math.min(1, m) * 135; }
     else if (Input.touchArmHold) { Input.touchAimOffX = x * 135; Input.touchAimOffY = y * 135; }
-  }, () => { Input.touchArmHold = false; Input.touchAimActive = false; });
+  }, () => { Input.touchArmHold = false; Input.touchAimActive = false; Easy.down = false; });
+  // Sliding the thumb from GRAB onto JUMP jumps without lifting.
+  let slidOnJump = false;
+  $('touch-arm-pad').addEventListener('touchmove', e => {
+    if (Settings.scheme !== 'easy') return;
+    const t = e.changedTouches[0], r = $('touch-jump-btn').getBoundingClientRect();
+    const inside = t.clientX > r.left && t.clientY > r.top && t.clientY < r.bottom;
+    if (inside && !slidOnJump) { Input.spaceJustPressed = true; buzz(12); }
+    slidOnJump = inside;
+  }, { passive: true });
   bindPad('touch-slash-pad', 'knob-slash', () => { Input.slashJustPressed = true; }, (x, y) => {
     if (Math.hypot(x, y) > 0.16) { Input.touchAimActive = true; Input.touchAimOffX = x * 180; Input.touchAimOffY = y * 180; }
   }, () => { Input.touchAimActive = false; });
@@ -2756,6 +2831,11 @@
     const a = me(), hunter = !!a && a.role === 'hunter';
     document.querySelectorAll('.runner-only').forEach(el => el.classList.toggle('hidden', hunter));
     document.querySelectorAll('.hunter-only').forEach(el => el.classList.toggle('hidden', !hunter));
+    const easy = Settings.scheme === 'easy';
+    document.body.classList.toggle('easy-touch', easy);
+    $('arm-label').innerHTML = easy ? 'つかむ<small>長押し</small>' : 'GRAB<br>AIM';
+    $('knob-arm').classList.toggle('hidden', easy);
+    $('touch-controls').style.setProperty('--scale', Settings.padScale);
   }
 
   // =========================================================================
@@ -2765,6 +2845,65 @@
   function addCameraShake(n) { if (Settings.shake) Camera.shake = Math.min(28, Camera.shake + n); }
   const clampCamAxis = (v, size, view) => size <= view ? (size - view) * 0.5 : clamp(v, 0, size - view);
   const screenToWorld = (sx, sy) => ({ x: Camera.x + (sx - VIEW_W * 0.5) / Camera.zoom + VIEW_W * 0.5, y: Camera.y + (sy - VIEW_H * 0.5) / Camera.zoom + VIEW_H * 0.5 });
+
+  // =========================================================================
+  // EASY TOUCH: stick = where you want to go, GRAB = auto-aim
+  // =========================================================================
+  const Easy = { down: false, press: 0, seen: 0, side: 'left', gripAt: 0, off: null, jumpUntil: 0, target: null };
+  function findGrip(body, dx, dy, from) {
+    const sx = body.x, sy = body.y - 4;
+    let best = null, score = Infinity;
+    for (const reach of [118, 70]) {
+      const px = sx + dx * reach, py = sy + dy * reach;
+      for (const r of World.level.rects) {
+        const c = closestPointOnRect(px, py, r), d = dist(sx, sy, c.x, c.y);
+        if (d > 138 || d < 20) continue;
+        if (((c.x - sx) * dx + (c.y - sy) * dy) / d < 0.15) continue;
+        if (from && (c.x - from.x) * dx + (c.y - from.y) * dy < 45) continue;
+        const s = dist(px, py, c.x, c.y);
+        if (s < score) { score = s; best = c; }
+      }
+    }
+    return best;
+  }
+  function easyRunner(body, c) {
+    const now = GameState.time, sx = body.x, sy = body.y - 4;
+    let dx = c.leanX, dy = c.leanY;
+    const push = Math.hypot(dx, dy);
+    if (push > 0.3) { dx /= push; dy /= push; } else { dx = body.facing * 0.55; dy = -0.83; }
+    if (c.jump) Easy.jumpUntil = now + 0.22;
+    Easy.target = null;
+    c.leftHold = c.rightHold = false;
+    if (!Easy.down) { Easy.off = null; c.aimX = sx + dx * 100; c.aimY = sy + dy * 100; return; }
+    if (Easy.seen !== Easy.press) { Easy.seen = Easy.press; Easy.side = Easy.side === 'left' ? 'right' : 'left'; Easy.off = null; }
+    if (now < Easy.jumpUntil) { Easy.off = null; c.aimX = sx + dx * 100; c.aimY = sy + dy * 100; return; }
+    let arm = body.arms[Easy.side];
+    if (arm.gripping) {
+      if (!Easy.off) { Easy.off = { x: arm.gripX - (body.x + arm.shoulderOffX), y: arm.gripY - (body.y + arm.shoulderOffY) }; Easy.gripAt = now; }
+      // Hand over hand: keep the stick tilted to travel along walls and bars.
+      const next = push > 0.45 && now - Easy.gripAt > 0.3 ? findGrip(body, dx, dy, { x: arm.gripX, y: arm.gripY }) : null;
+      if (next) { Easy.side = Easy.side === 'left' ? 'right' : 'left'; Easy.off = null; arm = body.arms[Easy.side]; Easy.target = next; }
+      else {
+        const off = push > 0.3 ? { x: -dx * 105, y: -dy * 105 } : Easy.off;
+        // Velocity term damps the arm spring so a steady grip doesn't keep bouncing.
+        const k = push > 0.3 ? 0.04 : 0.12;
+        c.aimX = body.x + arm.shoulderOffX + off.x + body.vx * k; c.aimY = body.y + arm.shoulderOffY + off.y + body.vy * k;
+      }
+    } else Easy.off = null;
+    if (!arm.gripping) {
+      Easy.target = findGrip(body, dx, dy, null) || Easy.target;
+      c.aimX = Easy.target ? Easy.target.x : sx + dx * 125; c.aimY = Easy.target ? Easy.target.y : sy + dy * 125;
+    }
+    c[Easy.side === 'left' ? 'leftHold' : 'rightHold'] = true;
+  }
+  // Tapping SLASH / LUNGE aims at the closest runner; dragging still aims by hand.
+  function easyHunter(body, c) {
+    if (Input.touchAimActive) return;
+    let best = null, d = 430;
+    for (const r of aliveBodies()) { const n = dist(body.x, body.y, r.x, r.y); if (n < d) { d = n; best = r; } }
+    c.aimX = best ? best.x : body.x + (c.leanX ? Math.sign(c.leanX) : body.facing) * 120;
+    c.aimY = best ? best.y : body.y;
+  }
 
   function aimPoint(body) {
     if (Input.canvasTouchHold) return screenToWorld(Input.canvasTouchScreenX, Input.canvasTouchScreenY);
@@ -2785,6 +2924,12 @@
     const c = { leftHold: Input.leftArmHold, rightHold: Input.rightArmHold, aimX: aim.x, aimY: aim.y, leanX, leanY,
       jump: Input.spaceJustPressed, slash: Input.slashJustPressed, lunge: Input.lungeJustPressed };
     Input.spaceJustPressed = Input.slashJustPressed = Input.lungeJustPressed = false;
+    if (document.body.classList.contains('touch-ui') && Settings.scheme === 'easy') {
+      if (a.role === 'runner') {
+        const keys = c.leftHold || c.rightHold;
+        if (!keys) easyRunner(a.body, c);
+      } else easyHunter(a.body, c);
+    }
     return c;
   }
   function p2Control() {
@@ -3006,7 +3151,36 @@
   }
   on('btn-play', () => startLocal('solo'));
   on('btn-local-2p', () => startLocal('local2p'));
-  for (const id of ['btn-title-fs', 'btn-hud-fs', 'btn-pause-fs']) on(id, toggleFullscreen);
+  const ua = navigator.userAgent;
+  const standalone = !!navigator.standalone || matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches && !document.fullscreenElement;
+  const fsSupported = !!(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen)
+    && (document.fullscreenEnabled || document.webkitFullscreenEnabled || false);
+  const inApp = /\bLine\/|Instagram|FBAN|FBAV|Twitter|Discord|MicroMessenger/i.test(ua);
+  function showFsHelp() {
+    if (GameState.mode === 'PLAYING') setOverlayState('PAUSED');
+    const ios = /iPhone|iPod|iPad/.test(ua);
+    $('fs-help-steps').textContent = inApp
+      ? 'アプリ内ブラウザでは全画面にできません。右上などのメニューから「Safari / Chrome（ブラウザ）で開く」を選んでください。'
+      : ios ? '① Safariでこのページを開く\n② 共有ボタン（□と↑。見えないときは「…」の中）を押す\n③「ホーム画面に追加」を選ぶ（「Webアプリとして開く」はオンのまま）\n④ ホーム画面のアイコンから起動すると全画面になります'
+        : 'ブラウザのメニュー（︙）から「ホーム画面に追加」または「アプリをインストール」を選び、追加したアイコンから起動してください。';
+    $('fs-help').classList.remove('hidden');
+  }
+  const fsButton = () => fsSupported && !inApp ? toggleFullscreen() : showFsHelp();
+  for (const id of ['btn-title-fs', 'btn-hud-fs', 'btn-pause-fs']) { on(id, fsButton); $(id).classList.toggle('hidden', standalone); }
+  on('btn-fs-help-close', () => $('fs-help').classList.add('hidden'));
+  on('btn-fs-guide', showFsHelp);
+  $('btn-fs-guide').classList.toggle('hidden', !(isTouchDevice && !standalone && (!fsSupported || inApp)));
+  on('btn-rotate-close', () => $('rotate-hint').classList.add('dismissed'));
+  // Re-enter fullscreen from any tap that starts or resumes play (browsers require a tap).
+  for (const id of ['btn-resume', 'btn-auto-host', 'btn-auto-join', 'btn-quick-match', 'btn-lobby-start', 'lobby-runner', 'lobby-hunter', 'btn-retry-cp', 'btn-next-stage'])
+    on(id, () => { if (isTouchDevice && fsSupported && Settings.autoFullscreen) enterFullscreen(); });
+  // Home-screen icon
+  try {
+    const ic = document.createElement('canvas'); ic.width = ic.height = 180;
+    const g = ic.getContext('2d'); g.fillStyle = '#060408'; g.fillRect(0, 0, 180, 180);
+    g.fillStyle = '#ff2a40'; g.beginPath(); g.arc(62, 86, 22, 0, Math.PI * 2); g.arc(122, 90, 16, 0, Math.PI * 2); g.fill();
+    const link = document.createElement('link'); link.rel = 'apple-touch-icon'; link.href = ic.toDataURL('image/png'); document.head.appendChild(link);
+  } catch (_) {}
 
   const toTitle = () => { Net.leave(); World.level = null; setOverlayState('TITLE'); };
   on('btn-online-menu', () => { if (Settings.autoFullscreen) enterFullscreen(); setOverlayState('ONLINE'); });
@@ -3137,7 +3311,7 @@
       store.set('grip_settings', Settings);
       if (key === 'volume') audio.setVolume(Settings.volume);
       if (key === 'quality') { slowTime = 0; resizeViewport(); }
-      if (key === 'touchMode') updateTouchVisibility();
+      if (key === 'touchMode' || key === 'scheme' || key === 'padScale') updateTouchVisibility();
     });
   };
   bindSetting('set-volume', 'volume', 'range'); bindSetting('set-darkness', 'darkness', 'range');
@@ -3145,6 +3319,7 @@
   bindSetting('set-autofs', 'autoFullscreen', 'check'); bindSetting('set-touch', 'touchMode', 'select');
   bindSetting('set-quality', 'quality', 'select'); bindSetting('set-vibrate', 'vibrate', 'check');
   bindSetting('set-hitstop', 'hitstop', 'check');
+  bindSetting('set-scheme', 'scheme', 'select'); bindSetting('set-padscale', 'padScale', 'range');
 
   // =========================================================================
   // LOOP
@@ -3395,6 +3570,10 @@
   }
   function drawReticle() {
     const a = me(); if (!a || a.status !== 'alive') return;
+    if (document.body.classList.contains('touch-ui') && Settings.scheme === 'easy') {
+      if (a.role === 'runner' && Easy.target) { ctx.strokeStyle = '#4ee47a'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(Easy.target.x, Easy.target.y, 13, 0, Math.PI * 2); ctx.stroke(); }
+      return;
+    }
     if (document.body.classList.contains('touch-ui') && !Input.touchAimActive && !Input.canvasTouchHold) return;
     const p = aimPoint(a.body);
     ctx.strokeStyle = a.role === 'hunter' ? '#ff2a40' : (Input.leftArmHold || Input.rightArmHold) ? '#4ee47a' : 'rgba(255,255,255,0.45)';
