@@ -107,12 +107,15 @@
   }
   .btn:hover { background: var(--blood); color: #fff; transform: translate(-2px, -2px); box-shadow: 6px 6px 0 #000; }
   .btn:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0 #000; }
+  .btn:disabled { opacity: 0.48; cursor: not-allowed; transform: none; }
   .btn.primary { background: var(--blood); color: #fff; font-size: 15px; }
   .btn.primary:hover { background: var(--blood-glow); }
   .btn.secondary { background: #221a2b; font-size: 12px; padding: 8px 10px; }
   .btn.active-opt { border-color: var(--amber); color: var(--amber); background: #2d1b28; }
   .btn.green { background: #1a4728; color: #b8ffd0; }
   .btn.green:hover { background: #236939; color: #fff; }
+  .btn.amber-btn { background: #3b2a0c; color: var(--amber); border-color: #000; }
+  .btn.amber-btn:hover { background: #b87c14; color: #000; }
 
   .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
@@ -162,7 +165,68 @@
     border-radius: 5px;
     display: flex;
     flex-direction: column;
-    gap: 7px;
+    gap: 8px;
+  }
+
+  .room-code-display {
+    background: #08050d;
+    border: 2px dashed var(--amber);
+    border-radius: 4px;
+    padding: 8px 10px;
+    text-align: center;
+    font-family: Impact, 'Arial Black', monospace;
+    font-size: 28px;
+    letter-spacing: 8px;
+    color: var(--toxic);
+    text-shadow: 0 0 12px rgba(78, 228, 122, 0.45);
+    user-select: text; -webkit-user-select: text;
+  }
+
+  .room-join-row {
+    display: flex;
+    gap: 8px;
+    align-items: stretch;
+  }
+  .room-input {
+    width: 130px;
+    flex-shrink: 0;
+    background: #0b0712;
+    color: #fff;
+    border: 3px solid #000;
+    box-shadow: inset 0 0 0 1px var(--border-ink);
+    font-family: Impact, 'Arial Black', monospace;
+    font-size: 22px;
+    letter-spacing: 4px;
+    text-align: center;
+    padding: 6px;
+    border-radius: 4px;
+    user-select: text; -webkit-user-select: text;
+    touch-action: auto;
+  }
+  .room-input::placeholder {
+    font-size: 12px;
+    letter-spacing: 1px;
+    font-family: 'Trebuchet MS', sans-serif;
+    color: var(--text-dim);
+  }
+
+  details.manual-fold {
+    background: rgba(0,0,0,0.28);
+    border: 1px solid var(--border-ink);
+    border-radius: 4px;
+    padding: 6px 10px;
+  }
+  details.manual-fold summary {
+    cursor: pointer;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    color: var(--text-dim);
+    text-transform: uppercase;
+  }
+  details.manual-fold[open] summary {
+    margin-bottom: 8px;
+    color: var(--amber);
   }
 
   .controls-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 4px 0; }
@@ -350,8 +414,8 @@
 
         <button class="btn primary" id="btn-play">PLAY SOLO (FULLSCREEN)</button>
         <div class="grid-2">
-          <button class="btn" id="btn-online-menu">ONLINE MATCH (P2P)</button>
-          <button class="btn green" id="btn-local-2p">1 PC / 2P VERSUS</button>
+          <button class="btn green" id="btn-online-menu">ONLINE MATCH (簡単マッチ)</button>
+          <button class="btn" id="btn-local-2p">1 PC / 2P VERSUS</button>
         </div>
         <div class="grid-3">
           <button class="btn secondary" id="btn-controls">CONTROLS</button>
@@ -363,42 +427,61 @@
     </div>
   </div>
 
-  <!-- QUICK MATCH / ONLINE LOBBY -->
+  <!-- EASY ONLINE LOBBY -->
   <div id="screen-online" class="overlay hidden">
     <div class="overlay-inner">
       <div class="menu-panel wide">
-        <h2 class="panel-title">QUICK ONLINE MATCH (3-TAP P2P)</h2>
+        <h2 class="panel-title">ONLINE MATCH (ワンタップ＆4桁ルーム)</h2>
         <div class="net-status" id="net-status-box">
-          <b>超かんたん3ステップ対戦 (PC ↔ スマホ対応):</b><br>
-          1. <b>ホスト:</b> 「CREATE &amp; SHARE」で招待を送る<br>
-          2. <b>相手:</b> 「PASTE &amp; JOIN」1タップで参加コード作成 → 返信<br>
-          3. <b>ホスト:</b> 「PASTE &amp; START」1タップで即スタート！
+          <b>オンライン対戦方法 (PC ↔ スマホ対応 / コピペ不要):</b><br>
+          • <b>だれかと即マッチ:</b> 下の緑ボタン1回で自動マッチング！<br>
+          • <b>友達と対戦:</b> 「CREATE ROOM」で出た<b>4桁の数字</b>を教えるだけ！
         </div>
 
-        <div class="section-lbl">HOST ROLE</div>
+        <div class="section-lbl">YOUR PREFERRED ROLE (ホスト時の役割)</div>
         <div class="grid-2">
-          <button class="btn secondary active-opt" id="host-role-runner">HOST = RUNNER (逃げる役)</button>
-          <button class="btn secondary" id="host-role-hunter">HOST = HUNTER (鬼役)</button>
+          <button class="btn secondary active-opt" id="host-role-runner">RUNNER (逃げる役)</button>
+          <button class="btn secondary" id="host-role-hunter">HUNTER (鬼役)</button>
+        </div>
+
+        <div class="grid-2">
+          <button class="btn green" id="btn-quick-match" style="font-size:15px;">⚡ QUICK MATCH (だれかと自動マッチ)</button>
+          <button class="btn secondary hidden" id="btn-cancel-match">✖ CANCEL SEARCH (検索中止)</button>
         </div>
 
         <div class="step-card">
+          <div class="section-lbl">FRIEND MATCH (4桁のあいことばで対戦)</div>
           <div class="grid-2">
-            <button class="btn primary" id="btn-host-rtc">1. CREATE ROOM</button>
-            <button class="btn green" id="btn-share-code">SHARE / COPY CODE</button>
+            <button class="btn primary" id="btn-auto-host">CREATE ROOM (4桁コード発行)</button>
+            <button class="btn amber-btn" id="btn-share-room" disabled>SHARE INVITE (招待を送る)</button>
           </div>
-          <div class="grid-2">
-            <button class="btn" id="btn-paste-join">2. PASTE &amp; JOIN (GUEST)</button>
-            <button class="btn primary" id="btn-paste-accept">3. PASTE &amp; START (HOST)</button>
+          <div id="room-code-box" class="room-code-display hidden">----</div>
+
+          <div class="room-join-row">
+            <input type="text" inputmode="numeric" maxlength="6" class="room-input" id="input-room-code" placeholder="4桁番号">
+            <button class="btn" id="btn-auto-join" style="flex:1;">JOIN ROOM (番号で参加)</button>
           </div>
         </div>
 
-        <button class="btn secondary" id="btn-tab-sync">SAME-BROWSER 2-TAB LINK (テスト用)</button>
+        <button class="btn secondary" id="btn-tab-sync">SAME-BROWSER 2-TAB LINK (同一ブラウザテスト用)</button>
 
-        <div class="section-lbl">MANUAL CODE BOX (IF CLIPBOARD IS BLOCKED)</div>
-        <div class="sdp-row">
-          <textarea class="sdp-box" id="sdp-local" readonly placeholder="Your compressed code appears here..."></textarea>
-          <textarea class="sdp-box" id="sdp-remote" placeholder="Paste friend's code here..."></textarea>
-        </div>
+        <details class="manual-fold">
+          <summary>MANUAL SDP CODE (サーバー通信不可時の手動接続)</summary>
+          <div style="display:flex; flex-direction:column; gap:7px;">
+            <div class="grid-2">
+              <button class="btn secondary" id="btn-host-rtc">1. CREATE MANUAL OFFER</button>
+              <button class="btn green" id="btn-share-code">COPY / SHARE CODE</button>
+            </div>
+            <div class="grid-2">
+              <button class="btn secondary" id="btn-paste-join">2. PASTE &amp; JOIN (GUEST)</button>
+              <button class="btn secondary" id="btn-paste-accept">3. PASTE &amp; START (HOST)</button>
+            </div>
+            <div class="sdp-row">
+              <textarea class="sdp-box" id="sdp-local" readonly placeholder="Your code..."></textarea>
+              <textarea class="sdp-box" id="sdp-remote" placeholder="Paste friend's code..."></textarea>
+            </div>
+          </div>
+        </details>
 
         <button class="btn secondary" id="btn-online-back">BACK TO TITLE</button>
       </div>
@@ -487,7 +570,7 @@
           2D Physical Arm-Locomotion Survival Horror.<br><br>
           • 5 handcrafted horror sectors<br>
           • Edge-to-edge dynamic fullscreen rendering<br>
-          • Solo, 1 PC 2P Versus, &amp; 3-Tap P2P Cross-Play
+          • Solo, 1 PC 2P Versus, &amp; Instant P2P Cross-Play
         </p>
         <button class="btn primary" id="btn-credits-back">BACK</button>
       </div>
@@ -788,7 +871,7 @@
   }
 
   // =========================================================================
-  // COMPRESSED OFFER/ANSWER CODEC (SHORTER & CHAT-APP SAFE!)
+  // COMPRESSED OFFER/ANSWER CODEC (MANUAL FALLBACK)
   // =========================================================================
   function toUrlB64(bytes) {
     let bin = '';
@@ -849,6 +932,164 @@
   }
 
   // =========================================================================
+  // ZERO-DEPENDENCY MQTT-OVER-WSS SIGNALING CLIENT (FOR INSTANT MATCHING)
+  // =========================================================================
+  class MqttLite {
+    constructor() {
+      this.ws = null;
+      this.rxBuf = new Uint8Array(0);
+      this.packetId = 1;
+      this.pingTimer = null;
+      this.connected = false;
+      this.closed = false;
+      this.onMessage = null;
+      this.onClose = null;
+      this.encoder = new TextEncoder();
+      this.decoder = new TextDecoder();
+    }
+
+    encodeVarInt(len) {
+      const out = [];
+      do {
+        let b = len % 128;
+        len = Math.floor(len / 128);
+        if (len > 0) b |= 0x80;
+        out.push(b);
+      } while (len > 0);
+      return out;
+    }
+
+    encodeStr(str) {
+      const bytes = this.encoder.encode(str);
+      return [(bytes.length >> 8) & 0xff, bytes.length & 0xff, ...bytes];
+    }
+
+    connect(urls) {
+      this.closed = false;
+      return new Promise(async (resolve, reject) => {
+        for (const url of urls) {
+          if (this.closed) return reject(new Error('Cancelled'));
+          try {
+            await this.trySingleBroker(url);
+            return resolve(url);
+          } catch (_) {
+            this.cleanupSocket();
+          }
+        }
+        reject(new Error('Could not reach signaling broker.'));
+      });
+    }
+
+    trySingleBroker(url) {
+      return new Promise((resolve, reject) => {
+        let settled = false;
+        const clientId = 'gh_' + Math.random().toString(36).slice(2, 11);
+        const ws = new WebSocket(url, 'mqtt');
+        ws.binaryType = 'arraybuffer';
+        this.ws = ws;
+        this.rxBuf = new Uint8Array(0);
+
+        const timeout = setTimeout(() => {
+          if (!settled) { settled = true; try { ws.close(); } catch (_) {} reject(new Error('Timeout')); }
+        }, 3500);
+
+        ws.onopen = () => {
+          const varHdr = [0x00, 0x04, 0x4d, 0x51, 0x54, 0x54, 0x04, 0x02, 0x00, 0x3c];
+          const payload = this.encodeStr(clientId);
+          const rem = this.encodeVarInt(varHdr.length + payload.length);
+          ws.send(new Uint8Array([0x10, ...rem, ...varHdr, ...payload]));
+        };
+
+        ws.onmessage = ev => {
+          const chunk = new Uint8Array(ev.data);
+          const merged = new Uint8Array(this.rxBuf.length + chunk.length);
+          merged.set(this.rxBuf);
+          merged.set(chunk, this.rxBuf.length);
+          this.rxBuf = merged;
+
+          while (this.rxBuf.length >= 2) {
+            let mul = 1, val = 0, idx = 1, completeHdr = false;
+            while (idx < this.rxBuf.length) {
+              const enc = this.rxBuf[idx++];
+              val += (enc & 127) * mul;
+              if ((enc & 128) === 0) { completeHdr = true; break; }
+              mul *= 128;
+            }
+            if (!completeHdr || this.rxBuf.length < idx + val) break;
+            const packet = this.rxBuf.slice(0, idx + val);
+            this.rxBuf = this.rxBuf.slice(idx + val);
+
+            const pType = packet[0] & 0xf0;
+            if (pType === 0x20) {
+              clearTimeout(timeout);
+              if (!settled) {
+                settled = true;
+                if (packet[3] === 0) {
+                  this.connected = true;
+                  this.pingTimer = setInterval(() => {
+                    if (this.ws && this.ws.readyState === 1) this.ws.send(new Uint8Array([0xc0, 0x00]));
+                  }, 25000);
+                  resolve();
+                } else reject(new Error('CONNACK error'));
+              }
+            } else if (pType === 0x30) {
+              let p = idx;
+              const topicLen = (packet[p] << 8) | packet[p + 1]; p += 2;
+              const topic = this.decoder.decode(packet.slice(p, p + topicLen)); p += topicLen;
+              if (((packet[0] & 0x06) >> 1) > 0) p += 2;
+              const payload = this.decoder.decode(packet.slice(p));
+              if (this.onMessage) this.onMessage(topic, payload);
+            }
+          }
+        };
+
+        ws.onerror = () => {
+          clearTimeout(timeout);
+          if (!settled) { settled = true; reject(new Error('WebSocket error')); }
+        };
+
+        ws.onclose = () => {
+          clearTimeout(timeout);
+          if (!settled) { settled = true; reject(new Error('Closed')); }
+          else if (this.connected) {
+            this.connected = false;
+            if (this.pingTimer) { clearInterval(this.pingTimer); this.pingTimer = null; }
+            if (this.onClose && !this.closed) this.onClose();
+          }
+        };
+      });
+    }
+
+    subscribe(topic) {
+      if (!this.ws || this.ws.readyState !== 1) return;
+      const pid = this.packetId++;
+      const varHdr = [(pid >> 8) & 0xff, pid & 0xff];
+      const payload = [...this.encodeStr(topic), 0x00];
+      const rem = this.encodeVarInt(varHdr.length + payload.length);
+      this.ws.send(new Uint8Array([0x82, ...rem, ...varHdr, ...payload]));
+    }
+
+    publish(topic, obj) {
+      if (!this.ws || this.ws.readyState !== 1) return;
+      const varHdr = this.encodeStr(topic);
+      const payload = this.encoder.encode(typeof obj === 'string' ? obj : JSON.stringify(obj));
+      const rem = this.encodeVarInt(varHdr.length + payload.length);
+      this.ws.send(new Uint8Array([0x30, ...rem, ...varHdr, ...payload]));
+    }
+
+    cleanupSocket() {
+      this.connected = false;
+      if (this.pingTimer) { clearInterval(this.pingTimer); this.pingTimer = null; }
+      if (this.ws) { try { this.ws.close(); } catch (_) {} this.ws = null; }
+    }
+
+    close() {
+      this.closed = true;
+      this.cleanupSocket();
+    }
+  }
+
+  // =========================================================================
   // INPUT SYSTEM (PC + 2P + SMARTPHONE TOUCH)
   // =========================================================================
   const Input = {
@@ -893,10 +1134,12 @@
   });
   window.addEventListener('keydown', e => {
     audio.init();
-    if (e.code === 'Space') { e.preventDefault(); if (!e.repeat) Input.spaceJustPressed = true; }
+    if (e.code === 'Space') {
+      if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
+      e.preventDefault(); if (!e.repeat) Input.spaceJustPressed = true;
+    }
     if ((e.code === 'KeyF' || e.code === 'KeyQ') && !e.repeat) Input.slashJustPressed = true;
     if (e.code === 'KeyE' && !e.repeat) Input.lungeJustPressed = true;
-    // 2P Hunter keys on same keyboard
     if (e.code === 'ArrowUp' && !e.repeat) Input.p2JumpJustPressed = true;
     if ((e.code === 'Enter' || e.code === 'Slash' || e.code === 'Numpad0') && !e.repeat) Input.p2SlashJustPressed = true;
     if (e.code === 'ShiftRight' && !e.repeat) Input.p2LungeJustPressed = true;
@@ -1731,17 +1974,55 @@
   }
 
   // =========================================================================
-  // ONLINE MULTIPLAYER ENGINE
+  // ONLINE MULTIPLAYER ENGINE (AUTO QUICK-MATCH + 4-DIGIT ROOM + FALLBACK)
   // =========================================================================
+  const SIGNAL_BROKERS = [
+    'wss://broker.emqx.io:8084/mqtt',
+    'wss://broker.hivemq.com:8884/mqtt'
+  ];
+
   const Net = {
     type: 'none', pc: null, dc: null, bc: null, connected: false, hostRole: 'runner',
+    mqtt: null, myId: 'p_' + Math.random().toString(36).slice(2, 10),
+    peerId: null, signalRoom: null, roomCode: null,
+    seekTimer: null, joinRetryTimer: null, pendingCandidates: [],
     remoteInput: { leftHold: false, rightHold: false, aimX: 0, aimY: 0, leanX: 0, leanY: 0, jump: false, slash: false, lunge: false },
     sendTimer: 0
   };
+
   const netStatusBox = document.getElementById('net-status-box');
   const sdpLocal = document.getElementById('sdp-local');
   const sdpRemote = document.getElementById('sdp-remote');
+  const roomCodeBox = document.getElementById('room-code-box');
+  const inputRoomCode = document.getElementById('input-room-code');
+  const btnQuickMatch = document.getElementById('btn-quick-match');
+  const btnCancelMatch = document.getElementById('btn-cancel-match');
+  const btnShareRoom = document.getElementById('btn-share-room');
+
   function setNetStatus(html) { netStatusBox.innerHTML = html; }
+
+  function stopSignalingOnly() {
+    if (Net.seekTimer) { clearInterval(Net.seekTimer); Net.seekTimer = null; }
+    if (Net.joinRetryTimer) { clearInterval(Net.joinRetryTimer); Net.joinRetryTimer = null; }
+    if (Net.mqtt) { Net.mqtt.close(); Net.mqtt = null; }
+    Net.signalRoom = null;
+    btnQuickMatch.disabled = false;
+    btnCancelMatch.classList.add('hidden');
+  }
+
+  function cleanupNetwork() {
+    stopSignalingOnly();
+    if (Net.dc) { try { Net.dc.close(); } catch (_) {} Net.dc = null; }
+    if (Net.pc) { try { Net.pc.close(); } catch (_) {} Net.pc = null; }
+    if (Net.bc) { try { Net.bc.close(); } catch (_) {} Net.bc = null; }
+    Net.connected = false;
+    Net.type = 'none';
+    Net.peerId = null;
+    Net.roomCode = null;
+    Net.pendingCandidates = [];
+    roomCodeBox.classList.add('hidden');
+    btnShareRoom.disabled = true;
+  }
 
   function handleNetMessage(data) {
     if (!data || !data.t) return;
@@ -1753,7 +2034,7 @@
     } else if (data.t === 'start') {
       GameState.stageIndex = data.stageIndex; GameState.localRole = data.guestRole; GameState.netMode = 'guest';
       loadStage(GameState.stageIndex); setOverlayState('PLAYING');
-      showToast(`ONLINE MATCH STARTED! YOU ARE: ${GameState.localRole.toUpperCase()}`, 3.0);
+      showToast(`MATCH STARTED! YOU ARE: ${GameState.localRole.toUpperCase()}`, 3.2);
     } else if (data.t === 'state' && GameState.netMode === 'guest') {
       applySnapshotFromHost(data.s);
     } else if (data.t === 'restart' && GameState.netMode === 'guest') {
@@ -1775,13 +2056,15 @@
   function setupDataChannel(dc) {
     Net.dc = dc;
     dc.onopen = () => {
-      Net.connected = true; setNetStatus('<b style="color:#4ee47a;">CONNECTED! Starting match...</b>');
+      Net.connected = true;
+      stopSignalingOnly();
+      setNetStatus('<b style="color:#4ee47a;">CONNECTED! Starting match...</b>');
       if (GameState.netMode === 'host') {
         const guestRole = Net.hostRole === 'runner' ? 'hunter' : 'runner';
         GameState.localRole = Net.hostRole;
         sendNet({ t: 'start', stageIndex: GameState.stageIndex, guestRole });
         loadStage(GameState.stageIndex); setOverlayState('PLAYING');
-        showToast(`P2P CONNECTED! YOU ARE: ${GameState.localRole.toUpperCase()}`, 3.0);
+        showToast(`P2P CONNECTED! YOU ARE: ${GameState.localRole.toUpperCase()}`, 3.2);
       }
     };
     dc.onmessage = ev => { try { handleNetMessage(JSON.parse(ev.data)); } catch (_) {} };
@@ -1796,15 +2079,226 @@
     });
   }
 
-  function createPeer() {
+  function createPeer(enableTrickle = false) {
     if (Net.pc) Net.pc.close();
-    Net.pc = new RTCPeerConnection({ iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] });
+    Net.pendingCandidates = [];
+    Net.pc = new RTCPeerConnection({
+      iceServers: [
+        { urls: 'stun:stun.l.google.com:19302' },
+        { urls: 'stun:stun1.l.google.com:19302' },
+        { urls: 'stun:stun.cloudflare.com:3478' }
+      ]
+    });
     Net.pc.ondatachannel = ev => setupDataChannel(ev.channel);
+    if (enableTrickle) {
+      Net.pc.onicecandidate = ev => {
+        if (ev.candidate && Net.mqtt && Net.mqtt.connected && Net.signalRoom && Net.peerId) {
+          Net.mqtt.publish(`grip3/r/${Net.signalRoom}`, {
+            type: 'ice', from: Net.myId, to: Net.peerId, cand: ev.candidate
+          });
+        }
+      };
+    }
     return Net.pc;
+  }
+
+  async function flushPendingIce() {
+    if (!Net.pc || !Net.pc.remoteDescription) return;
+    while (Net.pendingCandidates.length > 0) {
+      const c = Net.pendingCandidates.shift();
+      try { await Net.pc.addIceCandidate(c); } catch (_) {}
+    }
+  }
+
+  async function ensureMqttSignaling() {
+    stopSignalingOnly();
+    Net.mqtt = new MqttLite();
+    await Net.mqtt.connect(SIGNAL_BROKERS);
+    return Net.mqtt;
+  }
+
+  async function startRoomSignalingHost(roomId) {
+    Net.signalRoom = roomId;
+    GameState.netMode = 'host';
+    GameState.localRole = Net.hostRole;
+    Net.peerId = null;
+
+    Net.mqtt.onMessage = async (topic, payload) => {
+      if (topic !== `grip3/r/${roomId}`) return;
+      let msg;
+      try { msg = JSON.parse(payload); } catch (_) { return; }
+      if (!msg || msg.from === Net.myId) return;
+
+      if (msg.type === 'join' && !Net.peerId && !Net.connected) {
+        Net.peerId = msg.from;
+        setNetStatus(`<b style="color:#4ee47a;">相手が見つかりました！接続中...</b>`);
+        const pc = createPeer(true);
+        setupDataChannel(pc.createDataChannel('grip'));
+        const offer = await pc.createOffer();
+        await pc.setLocalDescription(offer);
+        Net.mqtt.publish(`grip3/r/${roomId}`, {
+          type: 'offer', from: Net.myId, to: Net.peerId, sdp: pc.localDescription
+        });
+      } else if (msg.type === 'answer' && msg.to === Net.myId && msg.from === Net.peerId && Net.pc && !Net.pc.remoteDescription) {
+        await Net.pc.setRemoteDescription(msg.sdp);
+        await flushPendingIce();
+      } else if (msg.type === 'ice' && msg.to === Net.myId && msg.from === Net.peerId && Net.pc) {
+        if (Net.pc.remoteDescription) { try { await Net.pc.addIceCandidate(msg.cand); } catch (_) {} }
+        else Net.pendingCandidates.push(msg.cand);
+      }
+    };
+
+    Net.mqtt.subscribe(`grip3/r/${roomId}`);
+  }
+
+  async function startRoomSignalingGuest(roomId) {
+    Net.signalRoom = roomId;
+    GameState.netMode = 'guest';
+    Net.peerId = null;
+
+    Net.mqtt.onMessage = async (topic, payload) => {
+      if (topic !== `grip3/r/${roomId}`) return;
+      let msg;
+      try { msg = JSON.parse(payload); } catch (_) { return; }
+      if (!msg || msg.from === Net.myId || (msg.to && msg.to !== Net.myId)) return;
+
+      if (msg.type === 'offer' && !Net.peerId) {
+        Net.peerId = msg.from;
+        if (Net.joinRetryTimer) { clearInterval(Net.joinRetryTimer); Net.joinRetryTimer = null; }
+        setNetStatus(`<b style="color:#4ee47a;">部屋に接続中...</b>`);
+        const pc = createPeer(true);
+        await pc.setRemoteDescription(msg.sdp);
+        await flushPendingIce();
+        const ans = await pc.createAnswer();
+        await pc.setLocalDescription(ans);
+        Net.mqtt.publish(`grip3/r/${roomId}`, {
+          type: 'answer', from: Net.myId, to: Net.peerId, sdp: pc.localDescription
+        });
+      } else if (msg.type === 'ice' && msg.from === Net.peerId && Net.pc) {
+        if (Net.pc.remoteDescription) { try { await Net.pc.addIceCandidate(msg.cand); } catch (_) {} }
+        else Net.pendingCandidates.push(msg.cand);
+      }
+    };
+
+    Net.mqtt.subscribe(`grip3/r/${roomId}`);
+    const sendJoin = () => {
+      if (Net.mqtt && Net.mqtt.connected && !Net.peerId) {
+        Net.mqtt.publish(`grip3/r/${roomId}`, { type: 'join', from: Net.myId });
+      }
+    };
+    setTimeout(sendJoin, 150);
+    Net.joinRetryTimer = setInterval(sendJoin, 1300);
+  }
+
+  async function startQuickMatch() {
+    try {
+      audio.init();
+      Net.type = 'rtc';
+      btnQuickMatch.disabled = true;
+      btnCancelMatch.classList.remove('hidden');
+      roomCodeBox.classList.add('hidden');
+      setNetStatus('<b>マッチングサーバーに接続中...</b>');
+      await ensureMqttSignaling();
+
+      const lobbyTopic = 'grip3/lobby';
+      let matched = false;
+      setNetStatus('<b style="color:#4ee47a;">だれかを探しています... (他のプレイヤーが押すと自動開始します)</b>');
+
+      Net.mqtt.onMessage = async (topic, payload) => {
+        if (matched || topic !== lobbyTopic) return;
+        let msg;
+        try { msg = JSON.parse(payload); } catch (_) { return; }
+        if (!msg || msg.from === Net.myId || msg.id === Net.myId) return;
+
+        if (msg.type === 'seek' && msg.id) {
+          if (Date.now() - (msg.ts || 0) > 8000) return;
+          if (Net.myId < msg.id) {
+            matched = true;
+            if (Net.seekTimer) { clearInterval(Net.seekTimer); Net.seekTimer = null; }
+            const roomId = 'qm_' + Net.myId + '_' + msg.id;
+            await startRoomSignalingHost(roomId);
+            Net.mqtt.publish(lobbyTopic, { type: 'match', from: Net.myId, to: msg.id, room: roomId });
+            setTimeout(() => {
+              if (Net.mqtt && Net.mqtt.connected && !Net.connected) {
+                Net.mqtt.publish(lobbyTopic, { type: 'match', from: Net.myId, to: msg.id, room: roomId });
+              }
+            }, 350);
+            setNetStatus('<b style="color:#4ee47a;">相手が見つかりました！P2P接続中...</b>');
+          }
+        } else if (msg.type === 'match' && msg.to === Net.myId && msg.room) {
+          matched = true;
+          if (Net.seekTimer) { clearInterval(Net.seekTimer); Net.seekTimer = null; }
+          await startRoomSignalingGuest(msg.room);
+          setNetStatus('<b style="color:#4ee47a;">マッチング成立！P2P接続中...</b>');
+        }
+      };
+
+      Net.mqtt.subscribe(lobbyTopic);
+      const sendSeek = () => {
+        if (!matched && Net.mqtt && Net.mqtt.connected) {
+          Net.mqtt.publish(lobbyTopic, { type: 'seek', id: Net.myId, ts: Date.now() });
+        }
+      };
+      setTimeout(sendSeek, 150);
+      Net.seekTimer = setInterval(sendSeek, 1500);
+    } catch (e) {
+      stopSignalingOnly();
+      setNetStatus('<b style="color:#ff2a40;">自動マッチに接続できませんでした:</b> ' + e.message + '<br>下の「手動コード接続」もお試しください。');
+    }
+  }
+
+  async function createAutoRoom() {
+    try {
+      audio.init();
+      Net.type = 'rtc';
+      btnCancelMatch.classList.remove('hidden');
+      setNetStatus('<b>4桁ルームを作成中...</b>');
+      await ensureMqttSignaling();
+
+      const code = String(Math.floor(1000 + Math.random() * 9000));
+      Net.roomCode = code;
+      roomCodeBox.textContent = code;
+      roomCodeBox.classList.remove('hidden');
+      btnShareRoom.disabled = false;
+
+      await startRoomSignalingHost(code);
+      setNetStatus(`<b style="color:#4ee47a;">部屋 [${code}] を作成しました！</b><br>友達に「<b>${code}</b>」を伝えるか「SHARE INVITE」を押してください。`);
+    } catch (e) {
+      stopSignalingOnly();
+      setNetStatus('<b style="color:#ff2a40;">ルーム作成失敗:</b> ' + e.message);
+    }
+  }
+
+  async function joinAutoRoom(codeRaw) {
+    const code = (codeRaw || '').trim().replace(/\s+/g, '');
+    if (!code) {
+      setNetStatus('<b style="color:#ff2a40;">4桁の番号を入力してください！</b>');
+      return;
+    }
+    try {
+      audio.init();
+      Net.type = 'rtc';
+      btnCancelMatch.classList.remove('hidden');
+      setNetStatus(`<b>部屋 [${code}] に接続中...</b>`);
+      await ensureMqttSignaling();
+      await startRoomSignalingGuest(code);
+      setNetStatus(`<b style="color:#4ee47a;">部屋 [${code}] でホストを待機中...</b>`);
+    } catch (e) {
+      stopSignalingOnly();
+      setNetStatus('<b style="color:#ff2a40;">参加失敗:</b> ' + e.message);
+    }
   }
 
   function applySnapshotFromHost(s) {
     if (!currentLevel) return;
+    if (s.rhp < runner.health - 5) {
+      audio.playSlash(true);
+      GameState.scareFlash = 0.25;
+      addCameraShake(10);
+    }
+    if (s.kc > keysCollectedCount) audio.playKey();
+    if (s.du && !doorUnlocked) audio.playDoorOpen();
+
     runner.x = lerp(runner.x, s.rx, 0.55); runner.y = lerp(runner.y, s.ry, 0.55);
     runner.vx = s.rvx; runner.vy = s.rvy; runner.facing = s.rf; runner.health = s.rhp;
     runner.arms.left.hx = s.rlx; runner.arms.left.hy = s.rly; runner.arms.left.gripping = s.rlg;
@@ -1956,7 +2450,10 @@
     if (Settings.autoFullscreen) enterFullscreen();
     setOverlayState('ONLINE');
   });
-  document.getElementById('btn-online-back').addEventListener('click', () => setOverlayState('TITLE'));
+  document.getElementById('btn-online-back').addEventListener('click', () => {
+    cleanupNetwork();
+    setOverlayState('TITLE');
+  });
   document.getElementById('btn-controls').addEventListener('click', () => setOverlayState('CONTROLS'));
   document.getElementById('btn-controls-back').addEventListener('click', () => setOverlayState('TITLE'));
   document.getElementById('btn-credits').addEventListener('click', () => setOverlayState('CREDITS'));
@@ -1971,25 +2468,54 @@
     if (GameState.netMode === 'host') sendNet({ t: 'restart', stageIndex: GameState.stageIndex });
     loadStage(GameState.stageIndex); setOverlayState('PLAYING');
   });
-  document.getElementById('btn-quit-title').addEventListener('click', () => { GameState.netMode = 'solo'; setOverlayState('TITLE'); });
+  document.getElementById('btn-quit-title').addEventListener('click', () => { cleanupNetwork(); GameState.netMode = 'solo'; setOverlayState('TITLE'); });
   document.getElementById('btn-retry-cp').addEventListener('click', respawnOrRestart);
-  document.getElementById('btn-caught-title').addEventListener('click', () => { GameState.netMode = 'solo'; setOverlayState('TITLE'); });
+  document.getElementById('btn-caught-title').addEventListener('click', () => { cleanupNetwork(); GameState.netMode = 'solo'; setOverlayState('TITLE'); });
   document.getElementById('btn-next-stage').addEventListener('click', () => {
     const nextIdx = (GameState.stageIndex + 1) % stages.length;
     if (GameState.netMode === 'host') sendNet({ t: 'restart', stageIndex: nextIdx });
     loadStage(nextIdx); setOverlayState('PLAYING');
   });
-  document.getElementById('btn-clear-title').addEventListener('click', () => { GameState.netMode = 'solo'; setOverlayState('TITLE'); });
+  document.getElementById('btn-clear-title').addEventListener('click', () => { cleanupNetwork(); GameState.netMode = 'solo'; setOverlayState('TITLE'); });
+
+  // Easy Online Buttons
+  btnQuickMatch.addEventListener('click', startQuickMatch);
+  btnCancelMatch.addEventListener('click', () => {
+    cleanupNetwork();
+    setNetStatus('検索を中止しました。もう一度「QUICK MATCH」または「CREATE ROOM」を押してください。');
+  });
+  document.getElementById('btn-auto-host').addEventListener('click', createAutoRoom);
+  document.getElementById('btn-auto-join').addEventListener('click', () => joinAutoRoom(inputRoomCode.value));
+  inputRoomCode.addEventListener('keydown', e => {
+    if (e.key === 'Enter') joinAutoRoom(inputRoomCode.value);
+  });
+
+  btnShareRoom.addEventListener('click', async () => {
+    if (!Net.roomCode) return;
+    const shareText = location.protocol.startsWith('http')
+      ? `${location.origin}${location.pathname}#room=${Net.roomCode}`
+      : `GRIP: THE HUNT ルーム番号: ${Net.roomCode}`;
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: 'GRIP: THE HUNT 対戦招待', text: shareText });
+        return;
+      } catch (_) {}
+    }
+    try {
+      await navigator.clipboard.writeText(shareText);
+      setNetStatus(`<b style="color:#4ee47a;">招待をコピーしました！</b> (${shareText})<br>友達に送って参加を待ってください。`);
+    } catch (_) {
+      setNetStatus(`<b style="color:#4ee47a;">番号 [${Net.roomCode}] を友達に教えてください！</b>`);
+    }
+  });
 
   sdpLocal.addEventListener('click', () => sdpLocal.select());
 
-  // 1-Tap Share / Copy (uses Web Share API on phones + HTTP invite URL if hosted!)
   document.getElementById('btn-share-code').addEventListener('click', async () => {
     const code = sdpLocal.value.trim();
-    if (!code) { setNetStatus('First click <b>1. CREATE ROOM</b> or <b>2. PASTE &amp; JOIN</b>!'); return; }
+    if (!code) { setNetStatus('先に「1. CREATE MANUAL OFFER」または「2. PASTE & JOIN」を押してください。'); return; }
     let sharePayload = code;
     if (location.protocol.startsWith('http') && code.length < 1800) {
-      // If hosted on web & code is an Offer, share a direct clickable invite URL!
       try {
         const parsed = await decodeSignal(code);
         if (parsed.type === 'offer') {
@@ -2000,16 +2526,15 @@
     if (navigator.share) {
       try {
         await navigator.share({ title: 'GRIP: THE HUNT Match', text: sharePayload });
-        setNetStatus('<b style="color:#4ee47a;">Shared!</b> Wait for friend to send their Answer back.');
         return;
       } catch (_) {}
     }
     try {
       await navigator.clipboard.writeText(sharePayload);
-      setNetStatus(`<b style="color:#4ee47a;">Copied! (${sharePayload.length} chars)</b> Send it to your friend.`);
+      setNetStatus(`<b style="color:#4ee47a;">コピー完了 (${sharePayload.length}文字)</b> 相手に送信してください。`);
     } catch (_) {
       sdpLocal.select(); document.execCommand('copy');
-      setNetStatus('<b style="color:#4ee47a;">Code highlighted!</b> Copy &amp; send to your friend.');
+      setNetStatus('<b style="color:#4ee47a;">コードを選択しました！</b> コピーして相手に送ってください。');
     }
   });
 
@@ -2020,7 +2545,7 @@
     Net.bc.onmessage = ev => handleNetMessage(ev.data);
     if (!Net.connected) {
       GameState.netMode = 'host'; GameState.localRole = Net.hostRole;
-      setNetStatus('Waiting for 2nd browser tab... Open this HTML in another tab and click <b>SAME-BROWSER 2-TAB LINK</b>!');
+      setNetStatus('別タブで同じページを開き、「SAME-BROWSER 2-TAB LINK」を押すと即接続します！');
       Net.bc.postMessage({ t: 'tab-hello' });
     }
   });
@@ -2028,13 +2553,13 @@
   document.getElementById('btn-host-rtc').addEventListener('click', async () => {
     try {
       audio.init(); Net.type = 'rtc'; GameState.netMode = 'host'; GameState.localRole = Net.hostRole;
-      const pc = createPeer(); setupDataChannel(pc.createDataChannel('grip'));
-      setNetStatus('Creating short room code...');
+      const pc = createPeer(false); setupDataChannel(pc.createDataChannel('grip'));
+      setNetStatus('手動コード生成中...');
       const offer = await pc.createOffer(); await pc.setLocalDescription(offer); await waitIceGathering(pc);
       const code = await encodeSignal(pc.localDescription);
       sdpLocal.value = code;
       try { await navigator.clipboard.writeText(code); } catch (_) {}
-      setNetStatus(`<b style="color:#4ee47a;">Room Created! (${code.length} chars, auto-copied)</b><br>Tap <b>SHARE / COPY CODE</b> to send to friend, then tap <b>3. PASTE &amp; START</b> when they reply!`);
+      setNetStatus(`<b style="color:#4ee47a;">Offer生成完了 (${code.length}文字・自動コピー済)</b> 相手に送ってください。`);
     } catch (e) { setNetStatus('WebRTC Error: ' + e.message); }
   });
 
@@ -2047,18 +2572,18 @@
       }
       const offer = await decodeSignal(raw);
       if (offer.type !== 'offer') {
-        setNetStatus('<b style="color:#ff2a40;">That is an ANSWER code!</b> If you are Host, tap <b>3. PASTE &amp; START</b>.');
+        setNetStatus('<b style="color:#ff2a40;">これはAnswerコードです！</b> ホストなら「3. PASTE & START」を押してください。');
         return;
       }
-      const pc = createPeer();
+      const pc = createPeer(false);
       await pc.setRemoteDescription(offer);
       const ans = await pc.createAnswer(); await pc.setLocalDescription(ans); await waitIceGathering(pc);
       const code = await encodeSignal(pc.localDescription);
       sdpLocal.value = code;
       try { await navigator.clipboard.writeText(code); } catch (_) {}
-      setNetStatus(`<b style="color:#4ee47a;">Joined! (${code.length} chars, auto-copied)</b><br>Tap <b>SHARE / COPY CODE</b> and send this reply to the Host!`);
+      setNetStatus(`<b style="color:#4ee47a;">参加コード作成完了！</b> ホストに返送してください。`);
     } catch (e) {
-      setNetStatus('<b style="color:#ff2a40;">Join failed:</b> ' + e.message + ' (Paste code into the right box first if clipboard was blocked)');
+      setNetStatus('<b style="color:#ff2a40;">参加失敗:</b> ' + e.message);
     }
   }
 
@@ -2066,30 +2591,38 @@
 
   document.getElementById('btn-paste-accept').addEventListener('click', async () => {
     try {
-      if (!Net.pc) { setNetStatus('Tap <b>1. CREATE ROOM</b> first!'); return; }
+      if (!Net.pc) { setNetStatus('先に「1. CREATE MANUAL OFFER」を押してください！'); return; }
       let raw = sdpRemote.value.trim();
       if (!raw && navigator.clipboard && navigator.clipboard.readText) {
         try { raw = (await navigator.clipboard.readText()).trim(); sdpRemote.value = raw; } catch (_) {}
       }
       const ans = await decodeSignal(raw);
       if (ans.type !== 'answer') {
-        setNetStatus('<b style="color:#ff2a40;">That is an OFFER code!</b> Guest should tap <b>2. PASTE &amp; JOIN</b>.');
+        setNetStatus('<b style="color:#ff2a40;">これはOfferコードです！</b> ゲストが「2. PASTE & JOIN」を押してください。');
         return;
       }
       await Net.pc.setRemoteDescription(ans);
-      setNetStatus('Connecting...');
+      setNetStatus('接続中...');
     } catch (e) {
-      setNetStatus('<b style="color:#ff2a40;">Accept failed:</b> ' + e.message + ' (Paste Answer into the right box if clipboard was blocked)');
+      setNetStatus('<b style="color:#ff2a40;">承認失敗:</b> ' + e.message);
     }
   });
 
-  // Auto-handle #offer=... invite links!
-  if (location.hash && location.hash.startsWith('#offer=')) {
-    const offerCode = decodeURIComponent(location.hash.slice(7));
-    history.replaceState(null, '', location.pathname + location.search);
-    setOverlayState('ONLINE');
-    sdpRemote.value = offerCode;
-    runPasteAndJoin(offerCode);
+  // Auto-handle #room=1234 or #offer=... invite links!
+  if (location.hash) {
+    if (location.hash.startsWith('#room=')) {
+      const code = decodeURIComponent(location.hash.slice(6)).trim();
+      history.replaceState(null, '', location.pathname + location.search);
+      setOverlayState('ONLINE');
+      inputRoomCode.value = code;
+      joinAutoRoom(code);
+    } else if (location.hash.startsWith('#offer=')) {
+      const offerCode = decodeURIComponent(location.hash.slice(7));
+      history.replaceState(null, '', location.pathname + location.search);
+      setOverlayState('ONLINE');
+      sdpRemote.value = offerCode;
+      runPasteAndJoin(offerCode);
+    }
   }
 
   document.getElementById('set-volume').addEventListener('input', e => { Settings.volume = parseFloat(e.target.value); audio.setVolume(Settings.volume); });
@@ -2139,6 +2672,7 @@
       document.getElementById('caught-title').style.color = isHunter ? '#4ee47a' : '#ff2a40';
       document.getElementById('caught-desc').textContent = isHunter ? 'You hunted down the Runner and tore them apart!' : 'The Hunter\'s claws tore through you.';
     }
+    document.getElementById('btn-retry-cp').textContent = GameState.netMode === 'guest' ? 'WAIT FOR HOST' : 'RETRY / PLAY AGAIN';
     setOverlayState('CAUGHT');
   }
 
