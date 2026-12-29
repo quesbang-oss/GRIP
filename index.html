@@ -581,6 +581,7 @@
         <div class="title-sub">10 Hunters | 5-Stage Horror | Cross-Play &amp; Mobile</div>
         <div class="title-ver-row">
           <span class="ver-pill" id="title-version">v2.0.0-beta</span>
+          <span class="ver-pill" id="online-count" aria-live="polite" style="color:#4ee47a;white-space:nowrap">● オンライン 確認中…</span>
           <span id="title-dev-note">開発中テスト版：通信環境や端末により不具合が発生する場合があります</span>
         </div>
       </div>
@@ -652,6 +653,7 @@
           <h3>【オンライン対戦について】</h3>
           <ul>
             <li>オンライン対戦にはインターネット接続が必要です。</li>
+            <li>オンライン人数の表示のため、ゲームを開いている間は無料の中継サーバーに接続し、ランダムなIDを送受信します（名前などは送りません）。人数はおおよその目安です。</li>
             <li>通信状況によって遅延や同期ズレが発生する場合があります。</li>
             <li>接続が切断された場合、試合が正常に進行できない場合があります。</li>
             <li>このゲームはP2P通信（WebRTC）を利用するため、同じ部屋の接続相手にIPアドレスが伝わる可能性があります。</li>
@@ -1251,6 +1253,52 @@
     g.gain.setValueAtTime(0.13, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.16);
     o.connect(g); g.connect(this.master); o.start(t); o.stop(t + 0.18);
   };
+  // 固有技の効果音（10体それぞれ別レシピ。音量はマスター音量に従う）
+  AudioEngine.prototype.tone = function (type, f0, f1, dur, vol, at = 0) {
+    if (!this.initialized) return;
+    const t = this.ctx.currentTime + at, o = this.ctx.createOscillator(), g = this.ctx.createGain();
+    o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + dur);
+    g.gain.setValueAtTime(0.001, t); g.gain.linearRampToValueAtTime(vol, t + 0.012); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    o.connect(g); g.connect(this.master); o.start(t); o.stop(t + dur + 0.02);
+  };
+  AudioEngine.prototype.noise = function (filter, f0, f1, dur, vol, at = 0, q = 1) {
+    if (!this.initialized) return;
+    if (!this.noiseBuf) {
+      this.noiseBuf = this.ctx.createBuffer(1, this.ctx.sampleRate, this.ctx.sampleRate);
+      const d = this.noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    }
+    const t = this.ctx.currentTime + at, src = this.ctx.createBufferSource(), f = this.ctx.createBiquadFilter(), g = this.ctx.createGain();
+    src.buffer = this.noiseBuf; f.type = filter; f.Q.value = q;
+    f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + dur);
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    src.connect(f); f.connect(g); g.connect(this.master); src.start(t, Math.random() * 0.3); src.stop(t + dur + 0.02);
+  };
+  AudioEngine.prototype.skill = function (k, phase) {
+    const T = (...a) => this.tone(...a), N = (...a) => this.noise(...a);
+    const R = [
+      // 0 影の突進
+      { prep: () => T('sawtooth', 70, 190, 0.28, 0.14), cast: () => { N('bandpass', 300, 2400, 0.35, 0.3); T('sawtooth', 190, 60, 0.3, 0.18); }, impact: () => { N('lowpass', 900, 80, 0.3, 0.4); T('square', 90, 30, 0.22, 0.2); } },
+      // 1 地割れ
+      { prep: () => { T('square', 55, 95, 0.42, 0.14); N('lowpass', 200, 500, 0.4, 0.12); }, cast: () => { T('sine', 130, 22, 0.55, 0.55); N('lowpass', 1400, 70, 0.6, 0.45); N('highpass', 2500, 900, 0.14, 0.18); }, impact: () => T('sine', 80, 30, 0.2, 0.3) },
+      // 2 糸
+      { prep: () => { for (let i = 0; i < 4; i++) T('square', 1700 - i * 90, 900, 0.035, 0.09, i * 0.06); }, cast: () => { N('highpass', 1800, 6500, 0.18, 0.25); T('triangle', 900, 1900, 0.14, 0.14); }, impact: () => T('triangle', 420, 90, 0.2, 0.22) },
+      // 3 ワープ
+      { prep: () => T('sine', 300, 1200, 0.3, 0.12), cast: () => { T('sine', 1400, 180, 0.35, 0.2); T('sine', 1480, 200, 0.35, 0.14, 0.04); }, impact: () => { N('bandpass', 700, 2600, 0.28, 0.25, 0, 3); } },
+      // 4 咆哮
+      { prep: () => N('bandpass', 250, 900, 0.38, 0.22, 0, 4), cast: () => { T('sawtooth', 190, 72, 0.9, 0.28); T('sawtooth', 197, 66, 0.9, 0.24); N('bandpass', 900, 350, 0.9, 0.3, 0, 2); }, impact: () => T('square', 160, 50, 0.2, 0.2) },
+      // 5 暗転
+      { prep: () => { T('sine', 900, 60, 0.34, 0.16); }, cast: () => { T('sine', 48, 36, 1.1, 0.4); N('lowpass', 3000, 60, 0.8, 0.2); }, impact: () => { T('triangle', 140, 40, 0.3, 0.3); N('bandpass', 500, 150, 0.25, 0.25); } },
+      // 6 血の矢
+      { prep: () => { N('bandpass', 1600, 700, 0.12, 0.18, 0, 5); N('bandpass', 1900, 800, 0.12, 0.18, 0.15, 5); }, cast: () => { for (let i = 0; i < 3; i++) { N('highpass', 3500, 900, 0.12, 0.22, i * 0.05); T('triangle', 780 - i * 80, 240, 0.12, 0.1, i * 0.05); } }, impact: () => T('sawtooth', 300, 70, 0.14, 0.2) },
+      // 7 鉄の罠
+      { prep: () => { for (let i = 0; i < 3; i++) T('square', 240, 200, 0.04, 0.12, i * 0.09); }, cast: () => { for (let i = 0; i < 3; i++) T('triangle', 500 + i * 160, 200, 0.12, 0.18, i * 0.07); }, impact: () => { N('highpass', 3000, 1200, 0.1, 0.35); T('square', 620, 110, 0.18, 0.2); N('lowpass', 1200, 90, 0.3, 0.3); } },
+      // 8 暴走
+      { prep: () => T('sawtooth', 90, 700, 0.26, 0.15), cast: () => { T('sawtooth', 220, 1300, 0.45, 0.16); N('highpass', 600, 5000, 0.5, 0.2); }, impact: () => { N('bandpass', 2600, 500, 0.14, 0.3); T('square', 260, 60, 0.12, 0.16); } },
+      // 9 地震
+      { prep: () => { T('sawtooth', 40, 75, 0.45, 0.2); N('lowpass', 150, 350, 0.45, 0.2); }, cast: () => T('triangle', 80, 260, 0.35, 0.22), impact: () => { T('sine', 90, 18, 0.8, 0.6); T('square', 55, 24, 0.4, 0.2); N('lowpass', 900, 40, 1.0, 0.5); } }
+    ];
+    if (R[k] && R[k][phase]) R[k][phase]();
+  };
   const audio = new AudioEngine();
 
   const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
@@ -1781,6 +1829,14 @@
         this.emit(x, y, Math.cos(a) * sp, Math.sin(a) * sp, color, size * (0.6 + Math.random() * 0.7), life * (0.6 + Math.random() * 0.6));
       }
     }
+    // 重力を受ける破片と砂埃（dir: 飛び散る向き -1〜1）
+    debris(x, y, count, color, speed = 300, dir = 0) {
+      if (lowFx) count = Math.ceil(count / 2);
+      for (let i = 0; i < count; i++) {
+        const sp = speed * (0.35 + Math.random() * 0.75);
+        this.emit(x + (Math.random() - 0.5) * 30, y, (Math.random() - 0.5 + dir * 0.6) * sp, -Math.random() * sp, color, 2.5 + Math.random() * 3.5, 0.45 + Math.random() * 0.35, 900);
+      }
+    }
     addSlashArc(x, y, angle, radius) { this.slashes.push({ x, y, angle, radius, life: 0.22, maxLife: 0.22 }); }
     ring(x, y, color, radius = 80, life = 0.35) { this.rings.push({ x, y, color, radius, life, maxLife: life }); }
     prep(x, y, color, radius, dur) { this.preps.push({ x, y, color, radius, life: dur, maxLife: dur }); }
@@ -1799,7 +1855,7 @@
         const k = clamp(1 - w.life / w.maxLife, 0, 1);
         c.globalAlpha = 0.72; c.strokeStyle = w.color; c.lineWidth = 3; c.setLineDash([8, 6]);
         c.beginPath(); c.arc(w.x, w.y, w.radius, 0, Math.PI * 2); c.stroke(); c.setLineDash([]);
-        c.globalAlpha = 0.25; c.fillStyle = w.color;
+        c.globalAlpha = w.radius > 300 ? 0.1 : 0.25; c.fillStyle = w.color;
         c.beginPath(); c.arc(w.x, w.y, w.radius * k, 0, Math.PI * 2); c.fill();
       }
       for (const s of this.slashes) {
@@ -1857,12 +1913,19 @@
       c.restore();
       trace(); c.strokeStyle = m.glow || '#14070f'; c.lineWidth = 2.2; c.lineJoin = 'round'; c.stroke();
     }
-    function bodyPath(c) {
-      c.beginPath(); c.moveTo(0, -25);
-      c.bezierCurveTo(14, -25, 21, -9, 21, 5); c.bezierCurveTo(21, 17, 12, 20, 0, 20);
-      c.bezierCurveTo(-12, 20, -21, 17, -21, 5); c.bezierCurveTo(-21, -9, -14, -25, 0, -25); c.closePath();
+    // 頭：てっぺんが2つのこぶになった、横に張り出したあごを持つ形
+    function headPath(c) {
+      c.beginPath(); c.moveTo(0, -18);
+      c.bezierCurveTo(4, -27, 17, -26, 16, -15); c.bezierCurveTo(22, -9, 24, 4, 22, 9);
+      c.bezierCurveTo(19, 19, 8, 19, 0, 19); c.bezierCurveTo(-9, 19, -20, 18, -22, 8);
+      c.bezierCurveTo(-24, 1, -20, -11, -15, -14); c.bezierCurveTo(-17, -25, -5, -27, 0, -18); c.closePath();
     }
-    function body(c, skin, t, hurt) {
+    // 胴体：肩が広く腰がくびれた短い胴
+    function torsoPath(c) {
+      c.beginPath(); c.moveTo(-11, -9); c.quadraticCurveTo(0, -13, 11, -9);
+      c.quadraticCurveTo(13, -1, 7, 9); c.quadraticCurveTo(0, 14, -7, 9); c.quadraticCurveTo(-13, -1, -11, -9); c.closePath();
+    }
+    function body(c, skin, t, hurt, bodyPath = headPath) {
       const v = skin.variant;
       let fill = skin.body;
       if (v === 'gold') { const g = c.createLinearGradient(-20, -24, 20, 20); g.addColorStop(0, '#fff0a8'); g.addColorStop(0.45, '#e5ae2e'); g.addColorStop(0.7, '#ffe27a'); g.addColorStop(1, '#a8701a'); fill = g; }
@@ -1895,35 +1958,98 @@
       else if (skin.expr === 'hum') { m.h *= 0.85 + Math.sin(t * 3) * 0.3; m.wave = 0.7; }
       return m;
     }
+    // 天井に頭がめり込まないよう、頭を下げる量（見た目だけ。当たり判定は半径18のまま）
+    function headClearance(r) {
+      if (!World.level) return 0;
+      let push = 0;
+      for (const q of World.level.rects) {
+        if (r.x + 14 < q.x || r.x - 14 > q.x + q.w) continue;
+        const under = q.y + q.h;
+        if (under <= r.y - 10 && under > r.y - 46) push = Math.max(push, under - (r.y - 46));
+      }
+      return Math.min(16, push);
+    }
+    // 短い脚：ひざを曲げながら足先まで
+    function leg(c, hx, hy, fx, fy, bend, color) {
+      const kx = (hx + fx) / 2 + bend, ky = (hy + fy) / 2;
+      c.lineCap = 'round'; c.lineJoin = 'round';
+      c.beginPath(); c.moveTo(hx, hy); c.quadraticCurveTo(kx, ky, fx, fy);
+      c.strokeStyle = '#000'; c.lineWidth = 9; c.stroke(); c.strokeStyle = color; c.lineWidth = 4.5; c.stroke();
+    }
+    function foot(c, x, y, f) {
+      c.fillStyle = '#14101b'; c.strokeStyle = '#000'; c.lineWidth = 2;
+      c.beginPath(); c.ellipse(x + f * 2, y - 2.5, 6.5, 3.8, 0, 0, TAU); c.fill(); c.stroke();
+      c.strokeStyle = '#d8d2e0'; c.lineWidth = 1.3; c.beginPath();
+      for (const n of [0, 3]) { c.moveTo(x + f * (5 + n), y - 2.5 - n * 0.4); c.lineTo(x + f * (8 + n * 0.6), y - 0.5); }
+      c.stroke();
+    }
     function draw(c, r) {
       let s = states.get(r);
       const t = GameState.time;
-      if (!s) { s = { t, vy: r.vy, land: 0 }; states.set(r, s); }
+      if (!s) { s = { t, vy: r.vy, land: 0, ang: 0, av: 0, lx: 0, ly: 0, spin: 0, spinDir: 1, hurtSeen: r.hurtAt, hx: 0, hy: 0, run: 0, down: 0 }; states.set(r, s); }
       const dt = clamp(t - s.t, 0, 0.05); s.t = t;
+      const downed = r.health <= 0;
+      let grip = null;
+      for (const side of ['left', 'right']) if (r.arms[side].gripping) { const a = r.arms[side]; grip = grip ? { x: (grip.x + a.gripX) / 2, y: (grip.y + a.gripY) / 2 } : { x: a.gripX, y: a.gripY }; }
       if (dt > 0) {
-        if (s.vy > 260 && Math.abs(r.vy) < 90) s.land = 0.2;
+        if (s.vy > 260 && Math.abs(r.vy) < 90) s.land = 0.22;
         s.vy = r.vy; s.land = Math.max(0, s.land - dt);
+        // 攻撃を受けた瞬間：衝撃方向へ傾き、空中なら一回転
+        if (r.hurtAt !== undefined && r.hurtAt !== s.hurtSeen) {
+          s.hurtSeen = r.hurtAt;
+          const dir = Math.sign(r.hurtKx || -r.facing) || 1;
+          s.av += dir * 11; s.spin = Math.abs(r.hurtKx || 0) > 250 ? 0.45 : 0; s.spinDir = dir;
+        }
+        // 高速移動で後ろへ傾く。空中でぶら下がると、つかんだ方向に体が向く
+        let target = clamp(-r.vx / 2200, -0.45, 0.45);
+        if (grip && !r.grounded) target = clamp(Math.atan2(grip.x - r.x, Math.max(40, r.y - grip.y)) * 0.6 - r.vx / 5000, -0.6, 0.6);
+        s.av += (target - s.ang) * 130 * dt; s.av *= Math.pow(0.002, dt); s.ang = clamp(s.ang + s.av * dt, -1, 1);
+        // 脚は胴より遅れて付いてくる
+        const k = Math.min(1, 7 * dt);
+        s.lx = lerp(s.lx, r.grounded ? 0 : clamp(-r.vx * 0.016, -13, 13), k);
+        s.ly = lerp(s.ly, r.grounded ? 0 : clamp(-r.vy * 0.012, -8, 5), k);
+        // 頭は腕の伸びる方向へ引かれる
+        const mx = (r.arms.left.hx + r.arms.right.hx) / 2 - r.x, my = (r.arms.left.hy + r.arms.right.hy) / 2 - r.y;
+        s.hx = lerp(s.hx, clamp(mx * 0.045, -4, 4), Math.min(1, 12 * dt));
+        s.hy = lerp(s.hy, clamp(my * 0.03, -2.5, 2.5), Math.min(1, 12 * dt));
+        if (s.spin > 0) s.spin = Math.max(0, s.spin - dt);
+        s.run += Math.min(Math.abs(r.vx), 650) * dt * 0.06;
+        s.down = lerp(s.down, headClearance(r), Math.min(1, 18 * dt));
       }
-      const skin = r.skin, speed = Math.hypot(r.vx, r.vy), downed = r.health <= 0;
+      const skin = r.skin, speed = Math.hypot(r.vx, r.vy);
       const hurt = r.hitFlash > 0 || (r.hurtAt !== undefined && t - r.hurtAt < 0.4);
       let near = r.surprisedAt !== undefined && t - r.surprisedAt < 0.8;
       if (!near && World.level) near = huntersOf().some(h => dist(h.body.x, h.body.y, r.x, r.y) < 200);
       const mood = downed ? 'shiver' : hurt ? 'hurt' : near ? 'surprised' : 'calm';
-      let sy = 1 + Math.sin(t * 2.2) * 0.028;                                   // 呼吸
-      if (Math.abs(r.vy) > 140 && !r.grounded) sy += clamp(Math.abs(r.vy) / 2600, 0, 0.2);   // ジャンプで伸びる
-      if (s.land > 0) sy -= Math.sin((s.land / 0.2) * Math.PI) * 0.28;          // 着地で縮む
-      const run = clamp(Math.abs(r.vx) / 220, 0, 1);
+      let sy = 1 + Math.sin(t * 2.2) * 0.022;                                   // 呼吸
+      if (Math.abs(r.vy) > 140 && !r.grounded) sy += clamp(Math.abs(r.vy) / 2600, 0, 0.22);   // ジャンプで伸びる
+      if (s.land > 0) sy -= Math.sin((s.land / 0.22) * Math.PI) * 0.26;         // 着地で縮む
+      const run = r.grounded ? clamp(Math.abs(r.vx) / 200, 0, 1) : 0, f = r.facing < 0 ? -1 : 1;
       c.save(); c.translate(r.x, r.y);
-      if (r.invuln > 0 && Math.floor(r.invuln * 12) % 2) c.globalAlpha *= 0.45;
+      if (r.invuln > 0 && Math.floor(r.invuln * 12) % 2) c.globalAlpha *= 0.55;
       if (downed) c.translate(Math.sin(t * 46) * 1.2, 0);
-      c.fillStyle = '#14101b'; c.strokeStyle = '#000'; c.lineWidth = 2.5;
-      for (const i of [-1, 1]) { const lift = r.grounded ? Math.max(0, Math.sin(t * 13 + i * 1.57)) * 4 * run : 0; c.beginPath(); c.ellipse(i * 9, 18 - lift, 6, 4.5, 0, 0, TAU); c.fill(); c.stroke(); }
-      c.translate(0, 19); c.rotate(Math.sin(t * 13) * 0.085 * run); c.scale(1 / Math.sqrt(sy), sy); c.translate(0, -19);
+      if (s.spin > 0) c.rotate(s.spinDir * TAU * (1 - s.spin / 0.45));
+      // 脚（胴の後ろ側）
+      const legCol = skin.arm;
+      for (const i of [-1, 1]) {
+        const ph = s.run + (i > 0 ? Math.PI : 0);
+        let fx = i * 8, fy = 18, bend = i * 3;
+        if (r.grounded) { fx += Math.sin(ph) * 7 * run; fy -= Math.max(0, Math.cos(ph)) * 6 * run; if (s.land > 0) bend = i * 8; }
+        else { fx += s.lx + i * (r.vy < -200 ? -3 : 1); fy += s.ly + (r.vy < -250 ? 3 : 0); bend = i * (r.vy > 100 ? 7 : 2) - f * 2; }
+        leg(c, i * 5 - s.ang * 8, 7, fx, fy - 3, bend, legCol); foot(c, fx, fy, f);
+      }
+      // 胴体と頭（腰を軸に傾き・伸び縮み）
+      c.translate(0, 8); c.rotate(s.ang + Math.sin(s.run * 2) * 0.05 * run); c.scale(1 / Math.sqrt(sy), sy); c.translate(0, -8);
+      c.save(); if (s.down > 0) c.translate(0, s.down * 0.25); body(c, skin, t, hurt, torsoPath); c.restore();
+      const bob = Math.abs(Math.sin(s.run)) * 2 * run;
+      c.save(); c.translate(f * 2.5 + s.hx, -23 + s.hy - bob + s.down); if (s.down > 0) c.scale(1 + s.down / 90, 1 - s.down / 60);
+      c.scale(0.86, 0.86);
       body(c, skin, t, hurt);
-      const fx = r.facing * 4;
-      mouth(c, fx, -1, moodMouth(skin, mood, t, speed), skin.teeth, skin.eye, t);
-      if (skin.expr === 'tongue' && mood === 'calm' && t % 4 < 1) { c.fillStyle = skin.eye; c.strokeStyle = '#000'; c.lineWidth = 1.6; c.beginPath(); c.ellipse(fx + 5, 8, 3.6, 4.6, -0.3, 0, TAU); c.fill(); c.stroke(); }
-      drawAccessory(c, skin.acc, skin.accColor, 0, -14, 12, r.facing);
+      const fx = f * 5;
+      mouth(c, fx, 3, moodMouth(skin, mood, t, speed), skin.teeth, skin.eye, t);
+      if (skin.expr === 'tongue' && mood === 'calm' && t % 4 < 1) { c.fillStyle = skin.eye; c.strokeStyle = '#000'; c.lineWidth = 1.6; c.beginPath(); c.ellipse(fx + 5, 12, 3.6, 4.6, -0.3, 0, TAU); c.fill(); c.stroke(); }
+      drawAccessory(c, skin.acc, skin.accColor, 0, -12, 12, f);
+      c.restore();
       c.restore();
     }
     return { draw, body, mouth, SHAPES };
@@ -1943,7 +2069,7 @@
       this.x = x; this.y = y; this.vx = 0; this.vy = 0; this.health = this.maxHealth;
       this.grounded = false; this.coyoteTimer = 0; this.jumpCooldown = 0; this.jumpBuffer = 0; this.hitFlash = 0; this.invuln = 0;
       this.blindUntil = 0; this.hurtAt = undefined; this.surprisedAt = undefined;
-      this.facing = 1; this.noiseLevel = 0; this.aiArmPhase = 0; this.slow = 0; this.combo = 0; this.airGrace = 0; this.groundTime = 0;
+      this.facing = 1; this.blast = 0; this.noiseLevel = 0; this.aiArmPhase = 0; this.slow = 0; this.combo = 0; this.airGrace = 0; this.groundTime = 0;
       for (const side of ['left', 'right']) { const a = this.arms[side]; a.gripping = false; a.hx = x + a.shoulderOffX; a.hy = y + 25; }
       this.solveArms();
     }
@@ -1986,6 +2112,7 @@
       if (this.invuln > 0) this.invuln -= dt;
       if (this.grounded) this.coyoteTimer = 0.16; else if (this.coyoteTimer > 0) this.coyoteTimer -= dt;
       if (this.airGrace > 0) this.airGrace -= dt;
+      if (this.blast > 0) this.blast -= dt;
       this.groundTime = this.grounded ? this.groundTime + dt : 0;
       if (this.groundTime > 0.3) this.combo = 0;
       if (this.slow > 0) {
@@ -2047,6 +2174,9 @@
             if (this.airGrace > 0 && !this.grounded && Math.hypot(this.vx, this.vy) > 240) {
               this.combo++; this.airGrace = 0;
               if (this.combo >= 2) fx({ e: 'combo', x: this.x, y: this.y - 40, n: this.combo });
+            }
+            if (this.blast > 0 && !this.grounded) {   // 吹き飛び中につかむと勢いを殺して復帰
+              this.blast = 0; this.vx *= 0.7; this.vy *= 0.7; fx({ e: 'recover', x: cp.x, y: cp.y });
             }
             this.noiseLevel = Math.min(1, this.noiseLevel + 0.16);
             fx({ e: 'grip', x: cp.x, y: cp.y, metal: r.style === 'metal' || r.style === 'pipe' ? 1 : 0 });
@@ -2112,8 +2242,16 @@
       }
       c.lineCap = 'round'; c.lineJoin = 'round';
       c.beginPath(); c.moveTo(sx, sy); c.lineTo(arm.ex, arm.ey); c.lineTo(arm.hx, arm.hy);
-      c.strokeStyle = '#000'; c.lineWidth = 14; c.stroke();
-      c.strokeStyle = color; c.lineWidth = 8.5; c.stroke();
+      c.strokeStyle = '#000'; c.lineWidth = 13; c.stroke();
+      c.strokeStyle = color; c.lineWidth = 7.5; c.stroke();
+      // ふくらんだ前腕・ひじのこぶ・3本の爪
+      c.beginPath(); c.moveTo(lerp(arm.ex, arm.hx, 0.3), lerp(arm.ey, arm.hy, 0.3)); c.lineTo(lerp(arm.ex, arm.hx, 0.8), lerp(arm.ey, arm.hy, 0.8));
+      c.strokeStyle = '#000'; c.lineWidth = 15; c.stroke(); c.strokeStyle = color; c.lineWidth = 10; c.stroke();
+      c.fillStyle = color; c.strokeStyle = '#000'; c.lineWidth = 2.5; c.beginPath(); c.arc(arm.ex, arm.ey, 5.5, 0, Math.PI * 2); c.fill(); c.stroke();
+      const g = Math.atan2(arm.hy - arm.ey, arm.hx - arm.ex);
+      c.beginPath();
+      for (const o of [-0.8, 0, 0.8]) { c.moveTo(arm.hx, arm.hy); c.lineTo(arm.hx + Math.cos(g + o) * 13, arm.hy + Math.sin(g + o) * 13); }
+      c.strokeStyle = '#000'; c.lineWidth = 5; c.stroke(); c.strokeStyle = '#d6c8dc'; c.lineWidth = 2; c.stroke();
       c.fillStyle = arm.gripping ? '#4ee47a' : '#4a3d5e'; c.strokeStyle = '#000'; c.lineWidth = 2.5;
       c.beginPath(); c.arc(arm.hx, arm.hy, arm.gripping ? 8 : 6.5, 0, Math.PI * 2); c.fill(); c.stroke();
     }
@@ -2123,16 +2261,16 @@
   // 10 HUNTERS (5 UPGRADED CLASSICS + 5 NEW HUNTERS)
   // =========================================================================
   const KINDS = [
-    { name: 'タックル',   roleTag: '接近・奇襲型', desc: '異常に長い手足で這う怪物。低く構えて影をまとい高速突進。体当たりで弾き飛ばし＋20ダメージ。', sp: 'シャドウタックル', spCd: 3.4, speed: 1.04, move: 1.20, range: 215, dmg: 38, atkCd: 0.62, stats: [4, 3, 4], body: '#4a3552', arm: '#6b4d74', eye: '#ff9922' },
-    { name: 'シュタイン', roleTag: '怪力・重撃型', desc: '左右非対称の継ぎ接ぎ怪物。太い片腕の一撃は長く重い。0.38sの予兆後に周囲225pxへ衝撃波（後隙あり）。', sp: 'メガスマッシュ', spCd: 6.2, speed: 0.90, move: 1.08, range: 260, dmg: 52, atkCd: 0.98, stats: [2, 5, 2], body: '#4c514d', arm: '#737d42', eye: '#c6e04a' },
-    { name: 'スパイデー', roleTag: '壁移動・拘束型', desc: '人の腕と節のある脚を持つ異形。素早い壁登りと拘束糸に加え、回避できる蜘蛛の巣罠（最大2個）を設置。', sp: 'スパイダーウェブ', spCd: 4.2, speed: 1.08, move: 1.28, range: 205, dmg: 30, atkCd: 0.55, stats: [4, 2, 4], body: '#3b2556', arm: '#5c5470', eye: '#ff4fd8' },
-    { name: 'ポリー',     roleTag: '浮遊・奇襲型', desc: '袋の頭と垂れる布の怪異。宙を漂い、0.28sの予兆のあと壁を避けて瞬間移動＋着地周囲を鈍化。', sp: 'ポルターワープ', spCd: 4.6, speed: 0.98, move: 1.16, range: 210, dmg: 34, atkCd: 0.68, stats: [3, 3, 4], body: '#cfd9e2', arm: '#e4ebf1', eye: '#7fd8ff' },
-    { name: 'シャウト',   roleTag: '最強・狂乱型', desc: '頭の大半が口の怪物。0.28s予兆の広範囲咆哮＋5秒間の狂乱状態（高速・連撃／終了後息切れ）。', sp: 'アビスシャウト', spCd: 8.0, speed: 1.06, move: 1.20, range: 235, dmg: 42, atkCd: 0.70, stats: [4, 4, 4], body: '#4a0d16', arm: '#6e1522', eye: '#ffb02e' },
-    { name: 'ブリンク', roleTag: '視界妨害型',   desc: '輪郭が崩れる影の怪物。体が細かく崩れる0.35sの予兆後、半径520px以内の明かりを3.2秒間奪う（移動はしない）。', sp: 'ブラックアウト', spCd: 8.0, speed: 0.98, move: 1.16, range: 210, dmg: 36, atkCd: 0.68, stats: [4, 3, 4], body: '#0c0f17', arm: '#1a2230', eye: '#a8dcff' },
-    { name: 'トラッカー', roleTag: '追跡特化型',   desc: '長い首と感覚器官で追う怪物。移動痕跡（時間で消える足跡と方向）を読み取る。発動中5秒間は速くなり痕跡が鮮明化。', sp: 'ブラッドトレース', spCd: 6.5, speed: 1.02, move: 1.18, range: 215, dmg: 34, atkCd: 0.62, stats: [4, 3, 5], body: '#8a6f2a', arm: '#3f5230', eye: '#d8f25a' },
-    { name: 'トラップマスター', roleTag: '罠設置型',     desc: '背中の器官から罠を生む生物。金属トラバサミを最大3個設置。飛び越えれば回避でき、踏むと18ダメージ＋2.2s拘束。', sp: 'ベアトラップ', spCd: 3.8, speed: 0.97, move: 1.15, range: 210, dmg: 35, atkCd: 0.68, stats: [3, 3, 4], body: '#5a3b28', arm: '#8a6a4c', eye: '#ffaa33' },
-    { name: 'スピードデーモン', roleTag: '高速追跡型',   desc: '高速移動に特化した細長い怪物。3秒間1.52倍速（旋回はやや鈍い）。終了後1.1秒は疲労して減速。', sp: 'ハイパードライブ', spCd: 6.8, speed: 1.06, move: 1.22, range: 205, dmg: 30, atkCd: 0.55, stats: [5, 2, 4], body: '#57111f', arm: '#8a1d31', eye: '#ff3346' },
-    { name: 'タイタン',   roleTag: '重量・高リーチ型', desc: '岩と装甲の巨体。最長295pxリーチ＆50ダメージ。動きは重め。0.42s溜め後に260pxの地震衝撃波。', sp: 'タイタンクエイク', spCd: 6.5, speed: 0.84, move: 1.04, range: 295, dmg: 50, atkCd: 1.05, stats: [1, 5, 2], body: '#59564f', arm: '#77726a', eye: '#e6b431' }
+    { name: 'タックル',   roleTag: '接近・奇襲型', desc: '低く構えて影をまとい高速突進。体当たり24ダメージで弾き飛ばす。壁に激突すると影の衝撃波（半径125px）で瓦礫を撒き、直後に隙ができる。', sp: 'シャドウタックル', spCd: 3.4, prep: 0.3, tip: '赤い直線の予告を跳び越えるか、上へ逃げる。壁際に立たない。', speed: 1.04, move: 1.20, range: 215, dmg: 38, atkCd: 0.62, stats: [4, 3, 4], body: '#4a3552', arm: '#6b4d74', eye: '#ff9922' },
+    { name: 'シュタイン', roleTag: '怪力・重撃型', desc: '両腕を振り上げて地面を叩き割る。周囲225pxの衝撃波（34）＋床を左右に走る地割れ波（18）。使用後は後隙あり。', sp: 'メガスマッシュ', spCd: 6.2, prep: 0.45, tip: '円の外へ出る。地割れ波はジャンプか壁につかまって回避。', speed: 0.90, move: 1.08, range: 260, dmg: 52, atkCd: 0.98, stats: [2, 5, 2], body: '#4c514d', arm: '#737d42', eye: '#c6e04a' },
+    { name: 'スパイデー', roleTag: '壁移動・拘束型', desc: '直線480pxに糸を撃ち、当たった相手を自分の方へ引き寄せて拘束（2.8秒鈍化）。射線の中間と先端に蜘蛛の巣を連鎖設置（最大3個）。', sp: 'スパイダーウェブ', spCd: 4.2, prep: 0.28, tip: '予告線から外れる。壁の裏は糸が通らない。巣は跳び越える。', speed: 1.08, move: 1.28, range: 205, dmg: 30, atkCd: 0.55, stats: [4, 2, 4], body: '#3b2556', arm: '#5c5470', eye: '#ff4fd8' },
+    { name: 'ポリー',     roleTag: '浮遊・奇襲型', desc: '壁を避けて瞬間移動し、着地周囲を鈍化。一拍おいて布を広げて回転し、半径155pxを薙ぎ払う。', sp: 'ポルターワープ', spCd: 4.6, prep: 0.3, tip: '出現先の円を見て、すぐに離れる。', speed: 0.98, move: 1.16, range: 210, dmg: 34, atkCd: 0.68, stats: [3, 3, 4], body: '#cfd9e2', arm: '#e4ebf1', eye: '#7fd8ff' },
+    { name: 'シャウト',   roleTag: '最強・狂乱型', desc: '最大420pxへ広がる咆哮の輪（当たると吹き飛び＋鈍化）を放ち、5秒間の狂乱状態（高速・連撃／終了後息切れ）。', sp: 'アビスシャウト', spCd: 8.0, prep: 0.4, tip: '壁の裏に隠れるか、輪が届く前に420pxの外へ。', speed: 1.06, move: 1.20, range: 235, dmg: 42, atkCd: 0.70, stats: [4, 4, 4], body: '#4a0d16', arm: '#6e1522', eye: '#ffb02e' },
+    { name: 'ブリンク', roleTag: '視界妨害型',   desc: '半径520px以内の明かりを3.2秒奪う。さらに足元に赤紫の印が現れ、0.9秒後に影の腕が突き出して掴む（移動はしない）。', sp: 'ブラックアウト', spCd: 8.4, prep: 0.35, tip: '暗くなったら止まらない。足元の印から離れる。', speed: 0.98, move: 1.16, range: 210, dmg: 36, atkCd: 0.68, stats: [4, 3, 4], body: '#0c0f17', arm: '#1a2230', eye: '#a8dcff' },
+    { name: 'トラッカー', roleTag: '追跡特化型',   desc: '嗅ぎ取った方向へ血の矢を3本発射（壁で消える）。5秒間は速くなり、移動痕跡が鮮明になる。', sp: 'ブラッドトレース', spCd: 6.6, prep: 0.3, tip: '3本の予告線の間か上下へ。壁を盾にする。', speed: 1.02, move: 1.18, range: 215, dmg: 34, atkCd: 0.62, stats: [4, 3, 5], body: '#8a6f2a', arm: '#3f5230', eye: '#d8f25a' },
+    { name: 'トラップマスター', roleTag: '罠設置型',     desc: 'トラバサミを前方へ3個投げる（最大5個）。1つ作動すると170px以内の罠が連鎖爆発する。踏むと18ダメージ＋拘束。', sp: 'ベアトラップ', spCd: 5.0, prep: 0.32, tip: '罠は跳び越える。密集した罠のそばで踏まない。', speed: 0.97, move: 1.15, range: 210, dmg: 35, atkCd: 0.68, stats: [3, 3, 4], body: '#5a3b28', arm: '#8a6a4c', eye: '#ffaa33' },
+    { name: 'スピードデーモン', roleTag: '高速追跡型',   desc: '3秒間1.52倍速。そばを通り抜けるたびに斬り抜け（14）、終了時に衝撃波（半径150px）。その後1.1秒は疲労。', sp: 'ハイパードライブ', spCd: 6.8, prep: 0.26, tip: '通過の瞬間を跳んでかわし、終了の衝撃波の前に離れる。疲労中が逃げ時。', speed: 1.06, move: 1.22, range: 205, dmg: 30, atkCd: 0.55, stats: [5, 2, 4], body: '#57111f', arm: '#8a1d31', eye: '#ff3346' },
+    { name: 'タイタン',   roleTag: '重量・高リーチ型', desc: '溜めてから高く跳び、急降下で260pxの地震（30）。着地後に周囲へ岩が降ってくる。', sp: 'タイタンクエイク', spCd: 7.2, prep: 0.42, tip: '着地予告の円から出る。落石は地面の印を避ける。', speed: 0.84, move: 1.04, range: 295, dmg: 50, atkCd: 1.05, stats: [1, 5, 2], body: '#59564f', arm: '#77726a', eye: '#e6b431' }
   ];
   const validKind = k => Number.isInteger(k) && k >= 0 && k < KINDS.length;
 
@@ -2549,6 +2687,7 @@
         shape(c, [-30, 2, -6, -12, 40, -8, 8, 2, 16, 24, -2, 8, -16, 26], '#ff2a40', 0); c.restore();
       }
       place(c, h, f); c.rotate(rot);
+      motion(c, h, a, k, R);
       if (k === 0 && h.lungeTimer > 0) c.globalAlpha *= 0.55;
       if (k === 3) c.globalAlpha *= 0.93;
       DESIGNS[k](c, a);
@@ -2568,6 +2707,25 @@
         c.fill();
       }
       c.restore();
+    }
+    // 固有技ごとの発動モーション（wind: 予備動作の進み 0→1 ／ go: 発動直後 1→0）
+    function motion(c, h, a, k, R) {
+      const w = h.spWindup > 0 ? clamp(1 - h.spWindup / KINDS[k].prep, 0, 1) : 0;
+      const go = a.cast < 0.45 ? 1 - a.cast / 0.45 : 0, t = GameState.time;
+      const air = k === 9 && !h.grounded && a.cast < 1.4 && h.vy !== 0;
+      if (!w && !go && !air) return;
+      let sx = 1, sy = 1, rot = 0, dx = 0;
+      if (k === 0) { sy = 1 - w * 0.3; sx = 1 + w * 0.2 + go * 0.25; rot = go * 0.18; dx = -w * 10; }          // 這いつくばって溜め→伸びる
+      else if (k === 1) { sy = 1 + w * 0.18 - go * 0.28; sx = 1 - w * 0.08 + go * 0.24; rot = -w * 0.16 + go * 0.2; }  // のけぞって叩きつけ
+      else if (k === 2) { rot = -w * 0.4 + go * 0.22; dx = -w * 8 + go * 6; }                                  // 上体を起こして糸を吐く
+      else if (k === 3) { sx = 1 - w * 0.75 + go * 0.2; sy = 1 + w * 0.35; if (go) sx *= Math.max(0.25, Math.abs(Math.cos(a.cast * 22))); } // 細くなって消え、回転して現れる
+      else if (k === 4) { const p = w * 0.22 + go * 0.18; sx = sy = 1 + p; dx = Math.sin(t * 60) * (w + go) * 3; rot = -w * 0.18; }  // 膨らんで震え咆哮
+      else if (k === 5) { sy = 1 + w * 0.4 - go * 0.1; sx = 1 - w * 0.25 + go * 0.3; dx = Math.sin(t * 90) * w * 4; }  // 縦に伸びて崩れる
+      else if (k === 6) { rot = -w * 0.28 + go * 0.25; sy = 1 + w * 0.12; dx = go * 8; }                        // 首を反らして撃ち出す
+      else if (k === 7) { sy = 1 - w * 0.24; rot = w * 0.3 - go * 0.34; }                                      // かがんで投げ上げる
+      else if (k === 8) { rot = w * 0.3 + go * 0.2; dx = Math.sin(t * 80) * w * 2.5 - w * 7; sy = 1 - w * 0.12; }      // 前傾で震えて急発進
+      else if (k === 9) { if (air) { sy = 1.14; sx = 0.92; rot = h.vy > 0 ? 0.26 : -0.14; } else { sy = 1 - w * 0.28; sx = 1 + w * 0.2; } } // 深く沈んで跳躍
+      c.translate(dx, R); c.rotate(rot); c.scale(sx, sy); c.translate(0, -R);
     }
     // 選択画面用の静止サムネイル
     function portrait(cv, kind) {
@@ -2611,7 +2769,7 @@
       this.spWindup = 0; this.spAngle = 0; this.spWx = x; this.spWy = y; this.spPending = null;
       this.slashWindup = 0; this.slashPending = null;
       this.boostTimer = 0; this.fatigueTimer = 0; this.enrageTimer = 0; this.senseTimer = 0; this.recoverTimer = 0; this.mouthOpenTimer = 0;
-      this.tackleHitAt = new Map(); this.fxCastAt = undefined;
+      this.tackleHitAt = new Map(); this.fxCastAt = undefined; this.slam = 0; this.boom = false; this.dashDir = 0;
       this.lastKnownX = x; this.lastKnownY = y;
       for (const a of this.arms) { a.hx = x; a.hy = y; a.tx = x; a.ty = y; }
       if (this.rig) this.rig.resetAt(x, y);
@@ -2695,16 +2853,25 @@
         else fx({ e: 'dodge', x: r.x, y: r.y - 40 }, r);
       }
     }
-    damage(r, dmg, kx, ky, fx) {
+    damage(r, dmg, kx, ky, fx, k = this.kind) {
       r.health = Math.max(0, r.health - dmg); r.vx += kx; r.vy += ky; r.hitFlash = 0.25; r.invuln = 0.35; r.combo = 0; r.release();
-      fx({ e: 'hurt', x: r.x, y: r.y, kx, ky, dmg }, r);
+      r.blast = 1.2;
+      fx({ e: 'hurt', x: r.x, y: r.y, kx, ky, dmg, k }, r);
+    }
+    // 難易度に応じた追加技のダメージ
+    power(base) { return Math.round(base * (this.isAi ? (AI_DIFFS[this.aiDiff] || AI_DIFFS.normal).dmgMul : 1)); }
+    // x の位置で y の近くにある床の高さ（なければ null）
+    floorAt(level, x, y) {
+      let best = null;
+      for (const q of level.rects) if (x >= q.x && x <= q.x + q.w && q.y >= y - 24 && q.y <= y + 170 && (best === null || q.y < best)) best = q.y;
+      return best;
     }
     findSafeWarp(ox, oy, angle, maxD, level) {
       const c = Math.cos(angle), s = Math.sin(angle);
       for (let d = maxD; d >= 45; d -= 15) {
         const nx = ox + c * d, ny = oy + s * d;
         if (nx < this.radius + 6 || ny < this.radius + 6 || nx > level.width - this.radius - 6 || ny > level.height - this.radius - 6) continue;
-        if (level.rects.some(r => { const p = closestPointOnRect(nx, ny, r); return Math.hypot(nx - p.x, ny - p.y) < this.radius + 2; })) continue;
+        if (level.rects.some(r => { const p = closestPointOnRect(nx, ny, r); return Math.hypot(nx - p.x, ny - p.y) < this.radius - 1; })) continue;
         return { x: nx, y: ny };
       }
       return { x: ox, y: oy };
@@ -2725,17 +2892,17 @@
       this.lungeCooldown = this.type.spCd * cooldownScale;
       const ox = this.x, oy = this.y;
       this.facing = Math.cos(angle) >= 0 ? 1 : -1;
-      const prepDurs = { 0: 0.14, 1: 0.38, 3: 0.28, 4: 0.28, 5: 0.35, 9: 0.42 };
-      const dur = prepDurs[this.kind] || 0;
+      const dur = this.type.prep;
       let wx = ox, wy = oy;
       if (this.kind === 3) {
         const w = this.findSafeWarp(ox, oy, angle, 280, level);
         wx = w.x; wy = w.y;
       }
       const p = { angle, level, runners, fx, posAt, wx, wy };
+      if (this.kind === 7) p.pts = [70, 160, 250].map(d => this.findTrapSpot(ox + this.facing * d, oy, level)).filter(Boolean);
       if (dur > 0) {
         this.spWindup = dur; this.spAngle = angle; this.spWx = wx; this.spWy = wy; this.spPending = p;
-        fx({ e: 'sp_prep', kind: this.kind, x: ox, y: oy, wx, wy, dur });
+        fx({ e: 'sp_prep', kind: this.kind, x: ox, y: oy, wx, wy, dur, a: angle, pts: p.pts });
         return;
       }
       this.finishSpecial(p);
@@ -2744,67 +2911,116 @@
       const { angle, level, runners, fx, posAt, wx, wy } = p;
       const c = Math.cos(angle), s = Math.sin(angle), ox = this.x, oy = this.y;
       let x2 = ox, y2 = oy;
+      const auth = GameState.netMode !== 'guest';   // 判定を持つのはホスト／オフラインだけ
+      const spawn = list => { if (auth && list.length) fx({ e: 'hz', list }); };
       const slow = (r, t) => { r.slow = Math.max(r.slow, t); r.release(); fx({ e: 'slow', x: r.x, y: r.y, dur: t }, r); };
-      if (this.kind === 0) {
-        this.lungeTimer = 0.95; this.release();
-        this.vx = c * 560; this.vy = s * 300 - 40;
-      } else if (this.kind === 1) {
-        const hit = [];
-        for (const r of runners) { const rp = posAt(r); if (r.invuln <= 0 && dist(ox, oy, rp.x, rp.y) < 225) hit.push(r); }
-        for (const r of hit) this.damage(r, 34, Math.sign(r.x - ox || 1) * 440, -510, fx);
-        this.recoverTimer = 0.35;
-      } else if (this.kind === 2) {
+      const within = (x, y, rad) => runners.filter(r => { const rp = posAt(r); return dist(x, y, rp.x, rp.y) < rad; });
+      if (this.kind === 0) {          // シャドウタックル
+        this.lungeTimer = 0.95; this.release(); this.dashDir = Math.sign(c) || this.facing;
+        this.vx = c * 640; this.vy = s * 320 - 60;
+      } else if (this.kind === 1) {   // メガスマッシュ
+        for (const r of within(ox, oy, 225)) if (r.invuln <= 0) this.damage(r, 34, Math.sign(r.x - ox || 1) * 500, -540, fx);
+        const fy = this.floorAt(level, ox, oy + this.radius);
+        if (fy !== null) spawn([-1, 1].map(d => ({ h: 'wave', k: 1, x: Math.round(ox + d * 50), y: fy, vx: d * 540, life: 0.75, dmg: this.power(18) })));
+        this.recoverTimer = 0.45;
+      } else if (this.kind === 2) {   // スパイダーウェブ
         x2 = ox + c * 480; y2 = oy + s * 480;
         let best = null, t = 2;
         for (const r of runners) {
           const rp = posAt(r), seg = pointToSegmentDist(rp.x, rp.y, ox, oy, x2, y2);
           if (seg.d < r.radius + 26 && seg.t < t && hasLineOfSight(ox, oy, rp.x, rp.y, level.rects)) { best = r; t = seg.t; }
         }
-        if (best) { const bp = posAt(best); x2 = bp.x; y2 = bp.y; slow(best, 2.8); }
-        if (runners.length || GameState.netMode !== 'guest') {
-          const spot = this.findTrapSpot(best ? x2 : ox + c * 150, best ? y2 : oy + s * 150, level);
+        if (best) {
+          const bp = posAt(best); x2 = bp.x; y2 = bp.y;
+          if (best.invuln <= 0) this.damage(best, this.power(8), Math.sign(ox - best.x || 1) * clamp((Math.abs(ox - best.x) - 130) * 2.2, 0, 460), -240, fx);   // 引き寄せ（体には密着させない）
+          slow(best, 2.8);
+        }
+        if (auth) for (const q of [0.5, 1]) {
+          const spot = this.findTrapSpot(lerp(ox, best ? x2 : ox + c * 260, q), lerp(oy, best ? y2 : oy + s * 260, q), level);
           if (spot) addTrap('web', spot.x, spot.y, this);
         }
-      } else if (this.kind === 3) {
+      } else if (this.kind === 3) {   // ポルターワープ
         const dest = this.findSafeWarp(ox, oy, angle, 280, level);
         this.x = dest.x; this.y = dest.y; this.vx = c * 110; this.vy = 0; this.release();
         x2 = this.x; y2 = this.y;
-        for (const r of runners) { const rp = posAt(r); if (dist(x2, y2, rp.x, rp.y) < 150) slow(r, 1.2); }
-      } else if (this.kind === 4) {
+        for (const r of within(x2, y2, 150)) slow(r, 1.2);
+        spawn([{ h: 'spin', k: 3, x: Math.round(x2), y: Math.round(y2), r: 155, delay: 0.32, life: 0.3, dmg: this.power(16) }]);
+      } else if (this.kind === 4) {   // アビスシャウト
         this.enrageTimer = 5.0; this.mouthOpenTimer = 0.8;
-        for (const r of runners) { const rp = posAt(r); if (dist(ox, oy, rp.x, rp.y) < 400) slow(r, 1.4); }
-      } else if (this.kind === 5) {
+        spawn([{ h: 'ring', k: 4, x: Math.round(ox), y: Math.round(oy), r: 420, life: 0.55, dmg: this.power(10) }]);
+      } else if (this.kind === 5) {   // ブラックアウト
         this.recoverTimer = 0.22;
-        for (const r of runners) {
-          const rp = posAt(r);
-          if (dist(ox, oy, rp.x, rp.y) < 520) { r.blindUntil = GameState.time + 3.2; fx({ e: 'blind', x: r.x, y: r.y, dur: 3.2 }, r); }
+        const hands = [];
+        for (const r of within(ox, oy, 520)) {
+          r.blindUntil = GameState.time + 3.2; fx({ e: 'blind', x: r.x, y: r.y, dur: 3.2 }, r);
+          hands.push({ h: 'hand', k: 5, x: Math.round(r.x), y: Math.round(r.y), r: 46, delay: 0.9, life: 0.4, dmg: this.power(16) });
         }
-      } else if (this.kind === 6) {
+        spawn(hands);
+      } else if (this.kind === 6) {   // ブラッドトレース
         this.senseTimer = 5.0;
-      } else if (this.kind === 7) {
-        if (runners.length || GameState.netMode !== 'guest') {
-          const spot = this.findTrapSpot(ox + this.facing * 24, oy, level);
-          if (spot) { addTrap('trap', spot.x, spot.y, this); x2 = spot.x; y2 = spot.y; }
-        }
-      } else if (this.kind === 8) {
-        this.boostTimer = 3.0; this.fatigueTimer = 0;
-      } else if (this.kind === 9) {
-        const hit = [];
-        for (const r of runners) { const rp = posAt(r); if (r.invuln <= 0 && dist(ox, oy, rp.x, rp.y) < 260) hit.push(r); }
-        for (const r of hit) { this.damage(r, 30, Math.sign(r.x - ox || 1) * 460, -480, fx); slow(r, 1.2); }
-        this.recoverTimer = 0.45;
+        spawn([-0.19, 0, 0.19].map(o => ({ h: 'dart', k: 6, x: Math.round(ox + c * 30), y: Math.round(oy - 8 + s * 30), vx: Math.round(Math.cos(angle + o) * 660), vy: Math.round(Math.sin(angle + o) * 660), life: 0.9, dmg: this.power(10) })));
+      } else if (this.kind === 7) {   // ベアトラップ
+        const pts = p.pts || [];
+        if (pts.length) { x2 = pts[0].x; y2 = pts[0].y; }
+        spawn(pts.map((q, i) => ({ h: 'toss', k: 7, x: Math.round(ox), y: Math.round(oy - 20), tx: q.x, ty: q.y, delay: i * 0.07, life: 0.34 })));
+      } else if (this.kind === 8) {   // ハイパードライブ
+        this.boostTimer = 3.0; this.fatigueTimer = 0; this.boom = true; this.tackleHitAt.clear();
+      } else if (this.kind === 9) {   // タイタンクエイク（跳躍→急降下）
+        this.slam = 0.001; this.release(); this.grounded = false;
+        this.vy = -720; this.vx = c * 330;
+        for (const r of runners) { const dx = posAt(r).x - ox; if (Math.sign(dx) === this.facing && Math.abs(dx) < 420) { this.vx = dx / 1.3; break; } }
+        if (this.rig) { this.rig.grounded = false; this.rig.coyoteTimer = 0; }
       }
       fx({ e: 'special', kind: this.kind, x: ox, y: oy, x2, y2 });
     }
-    checkTackleCollision(runners, fx) {
-      if (this.kind !== 0 || this.lungeTimer <= 0.15) return;
-      const now = GameState.time;
-      for (const r of runners) {
-        if (r.invuln > 0) continue;
-        if (now - (this.tackleHitAt.get(r) || 0) < 0.7) continue;
-        if (dist(this.x, this.y, r.x, r.y) < this.radius + r.radius + 10) {
-          this.tackleHitAt.set(r, now);
-          this.damage(r, 20, Math.sign(this.vx || this.facing) * 420, -240, fx);
+    // 技の継続効果（突進の接触・壁激突、急降下の着地、斬り抜け）
+    skillTick(dt, level, runners, fx) {
+      const auth = GameState.netMode !== 'guest', now = GameState.time;
+      const spawn = list => { if (auth) fx({ e: 'hz', list }); };
+      const touch = (pad, cd, dmg, ky) => {
+        for (const r of runners) {
+          if (r.invuln > 0 || now - (this.tackleHitAt.get(r) || -9) < cd) continue;
+          if (dist(this.x, this.y, r.x, r.y) < this.radius + r.radius + pad) {
+            this.tackleHitAt.set(r, now);
+            this.damage(r, dmg, Math.sign(this.vx || this.facing) * 480, ky, fx);
+          }
+        }
+      };
+      if (this.kind === 0 && this.lungeTimer > 0.15) {
+        touch(10, 0.7, 24, -280);
+        const px = this.x + this.dashDir * (this.radius + 16);
+        if (this.lungeTimer < 0.88 && level.rects.some(q => px >= q.x && px <= q.x + q.w && this.y >= q.y && this.y <= q.y + q.h)) {
+          this.lungeTimer = 0; this.recoverTimer = 0.5; this.vx = -this.dashDir * 170; this.vy = -200;
+          fx({ e: 'impact', k: 0, x: px, y: this.y, r: 125 });
+          spawn([{ h: 'burst', k: 0, x: Math.round(px), y: Math.round(this.y), r: 125, life: 0.25, dmg: this.power(14) }]);
+        }
+      }
+      if (this.kind === 8) {
+        if (this.boostTimer > 0) {
+          for (const r of runners) if (r.invuln <= 0 && now - (this.tackleHitAt.get(r) || -9) > 0.9 && dist(this.x, this.y, r.x, r.y) < this.radius + r.radius + 34) fx({ e: 'impact', k: 8, x: r.x, y: r.y, r: 46 });
+          touch(34, 0.9, this.power(14), -300);
+        } else if (this.boom) {
+          this.boom = false;
+          fx({ e: 'impact', k: 8, x: this.x, y: this.y, r: 150 });
+          spawn([{ h: 'burst', k: 8, x: Math.round(this.x), y: Math.round(this.y), r: 150, delay: 0.3, life: 0.25, dmg: this.power(12) }]);
+        }
+      }
+      if (this.slam > 0) {
+        this.slam += dt;
+        if (this.vy > 0) this.vy += 1300 * dt;
+        if ((this.slam > 0.2 && this.grounded) || this.slam > 2) {
+          this.slam = 0; this.recoverTimer = 0.55;
+          for (const r of runners) if (r.invuln <= 0 && dist(this.x, this.y, r.x, r.y) < 260) {
+            this.damage(r, 30, Math.sign(r.x - this.x || 1) * 540, -520, fx);
+            r.slow = Math.max(r.slow, 1.2); fx({ e: 'slow', x: r.x, y: r.y, dur: 1.2 }, r);
+          }
+          fx({ e: 'impact', k: 9, x: this.x, y: this.y + this.radius, r: 260 });
+          const rocks = [];
+          [-330, -180, 180, 330].forEach((d, i) => {
+            const x = this.x + d, fy = this.floorAt(level, x, this.y);
+            if (fy !== null) rocks.push({ h: 'rock', k: 9, x: Math.round(x), y: fy, r: 48, delay: 0.25 + (i % 2) * 0.18, life: 0.5, dmg: this.power(16) });
+          });
+          if (rocks.length) spawn(rocks);
         }
       }
     }
@@ -2836,7 +3052,7 @@
         this.climbStep(dt, ctrl, level, fx);
         if (ctrl.lunge) this.special(atk(), level, runners, fx, 1, posAt);
         if (ctrl.slash) this.slash(atk(), runners, fx, posAt);
-        this.checkTackleCollision(runners, fx);
+        this.skillTick(dt, level, runners, fx);
         this.animateArms(dt);
         if (this.slashActiveTimer <= 0) {
           if (ctrl.rightHold) { this.arms[0].hx = this.rig.arms.right.hx; this.arms[0].hy = this.rig.arms.right.hy; }
@@ -2846,9 +3062,10 @@
       }
       const top = 395 * this.speedMul();
       const turnAccel = this.kind === 9 ? 4.5 : this.boostTimer > 0 ? 5.2 : 10;
-      if (Math.abs(ctrl.leanX) > 0.1) { this.facing = Math.sign(ctrl.leanX); this.vx = lerp(this.vx, ctrl.leanX * top, Math.min(1, turnAccel * dt)); }
+      if (this.slam > 0) { /* 急降下中は勢いを保つ */ }
+      else if (Math.abs(ctrl.leanX) > 0.1) { this.facing = Math.sign(ctrl.leanX); this.vx = lerp(this.vx, ctrl.leanX * top, Math.min(1, turnAccel * dt)); }
       else this.vx *= Math.pow(this.boostTimer > 0 ? 0.35 : 0.08, dt);
-      if (ctrl.jump || ctrl.leanY < -0.35) {
+      if (this.slam <= 0 && (ctrl.jump || ctrl.leanY < -0.35)) {
         if (this.wallAhead(level, 20)) this.vy = lerp(this.vy, -390, Math.min(1, 10 * dt));
         else if (this.grounded) { this.vy = -660; this.grounded = false; fx({ e: 'jump', x: this.x, y: this.y + 30 }); }
       }
@@ -2857,7 +3074,7 @@
       this.collide(dt, level);
       if (ctrl.lunge) this.special(atk(), level, runners, fx, 1, posAt);
       if (ctrl.slash) this.slash(atk(), runners, fx, posAt);
-      this.checkTackleCollision(runners, fx);
+      this.skillTick(dt, level, runners, fx);
       this.animateArms(dt);
     }
     aiStep(dt, level, runners, fx) {
@@ -2898,14 +3115,14 @@
       } else if (this.state === 'WAIT') { if (canSee || heard || d < df.wake) chase(); }
       else if (this.state === 'PATROL') {
         if (canSee) chase(); else if (heard) investigate(df.searchTime);
-        if (this.kind === 7 && this.lungeCooldown <= 0 && this.grounded && Math.random() < 0.015) this.special(0, level, runners, fx, df.spCdScale);
+        if (this.kind === 7 && this.lungeCooldown <= 0 && this.grounded && Math.random() < 0.015) this.special(this.facing < 0 ? Math.PI : 0, level, runners, fx, df.spCdScale);
       }
       else if (this.state === 'INVESTIGATE') {
         if (canSee) chase();
         else if (dist(this.x, this.y, this.lastKnownX, this.lastKnownY) < 60 || this.stateTimer <= 0) { this.state = 'SEARCH'; this.stateTimer = df.searchTime; }
       } else if (this.state === 'SEARCH') {
         if (canSee) chase(); else if (heard) investigate(df.searchTime * 0.85); else if (this.stateTimer <= 0) this.state = 'PATROL';
-        if (this.kind === 6 && this.lungeCooldown <= 0) this.special(0, level, runners, fx, df.spCdScale);
+        if (this.kind === 6 && this.lungeCooldown <= 0) this.special(Math.atan2(this.lastKnownY - this.y, this.lastKnownX - this.x), level, runners, fx, df.spCdScale);
       }
       else if (this.state === 'CHASE') {
         if (!canSee && dist(this.x, this.y, this.lastKnownX, this.lastKnownY) < 55) { this.state = 'SEARCH'; this.stateTimer = df.searchTime; }
@@ -2914,21 +3131,21 @@
         }
         if (this.state === 'CHASE' && canSee && this.lungeCooldown <= 0 && this.spWindup <= 0) {
           const use = [
-            d > 200 && d < 480, // 0 タックル
+            d > 180 && d < 520, // 0 タックル
             d < 200,            // 1 シュタイン
             d > 190 && d < 460, // 2 スパイデー
             d > 210 && d < 500, // 3 ポリー
             d < 380,            // 4 シャウト
             d < 460,            // 5 ブリンク
-            d > 180,            // 6 トラッカー
-            this.grounded && d > 150 && d < 420, // 7 トラップマスター
+            d > 150 && d < 620, // 6 トラッカー
+            this.grounded && d > 120 && d < 420, // 7 トラップマスター
             d > 220 && d < 650, // 8 スピードデーモン
-            d < 235             // 9 タイタン
+            d < 380             // 9 タイタン
           ][this.kind];
           if (use) this.special(Math.atan2(target.y - this.y, target.x - this.x), level, runners, fx, df.spCdScale);
         }
       }
-      this.checkTackleCollision(runners, fx);
+      this.skillTick(dt, level, runners, fx);
       let tx = this.x, ty = this.y, sp = 0;
       if (this.state === 'PATROL') {
         const wp = level.waypoints[this.patrolIndex % level.waypoints.length];
@@ -2945,10 +3162,12 @@
       const dx = tx - this.x, dy = ty - this.y;
       if (Math.abs(dx) > 12) this.facing = Math.sign(dx);
       const accel = this.kind === 9 ? 4.5 : this.boostTimer > 0 ? 5.2 : 7.5;
-      if (sp > 0) this.vx = lerp(this.vx, Math.sign(dx) * Math.min(sp, Math.abs(dx) * 4), Math.min(1, accel * dt));
+      if (this.slam > 0) { /* 急降下中は勢いを保つ */ }
+      else if (sp > 0) this.vx = lerp(this.vx, Math.sign(dx) * Math.min(sp, Math.abs(dx) * 4), Math.min(1, accel * dt));
       else this.vx *= Math.pow(0.15, dt);
       const climbBoost = this.kind === 2 ? 1.25 : 1;
-      if ((this.wallAhead(level, 18) || Math.abs(dy) > 75) && dy < -30 && sp > 0) this.vy = lerp(this.vy, df.climbSp * climbBoost, Math.min(1, 8 * dt));
+      if (this.slam > 0) this.vy += 880 * dt;
+      else if ((this.wallAhead(level, 18) || Math.abs(dy) > 75) && dy < -30 && sp > 0) this.vy = lerp(this.vy, df.climbSp * climbBoost, Math.min(1, 8 * dt));
       else if (this.grounded && dy < -95 && sp > 0) { this.vy = df.leapSp; this.grounded = false; }
       else this.vy += (this.kind === 3 ? 680 : 880) * dt;
       this.collide(dt, level);
@@ -3028,7 +3247,7 @@
   // WORLD, TRAPS & SCENT CRUMBS
   // =========================================================================
   const MAX_PLAYERS = 6, MAX_HUNTERS = 1, STEP = 1 / 120;
-  const World = { level: null, actors: [], keys: 0, door: false, cp: { x: 0, y: 0 }, round: 0, over: null, hist: [], histTimer: 0, traps: [], trapSeq: 1, crumbs: [], crumbTimer: 0 };
+  const World = { level: null, actors: [], keys: 0, door: false, cp: { x: 0, y: 0 }, round: 0, over: null, hist: [], histTimer: 0, traps: [], trapSeq: 1, crumbs: [], crumbTimer: 0, hz: [] };
   let myId = 'me';
   const me = () => World.actors.find(a => a.id === myId) || null;
   const runnersOf = () => World.actors.filter(a => a.role === 'runner');
@@ -3037,7 +3256,7 @@
   const isOnline = () => GameState.netMode === 'host' || GameState.netMode === 'guest';
 
   function addTrap(kind, x, y, owner) {
-    const max = kind === 'web' ? 2 : 3;
+    const max = kind === 'web' ? 3 : 5;
     const owned = World.traps.filter(t => t.kind === kind);
     while (owned.length >= max) {
       const oldest = owned.shift();
@@ -3071,7 +3290,7 @@
     World.actors = roster.map(p => makeActor(p, p.role === 'runner' ? ri++ : hi++));
     World.keys = 0; World.door = false; World.over = null;
     World.cp = { x: World.level.spawn.x, y: World.level.spawn.y };
-    World.hist = []; World.histTimer = 0; World.traps = []; World.trapSeq = 1; World.crumbs = []; World.crumbTimer = 0;
+    World.hist = []; World.histTimer = 0; World.traps = []; World.trapSeq = 1; World.crumbs = []; World.crumbTimer = 0; World.hz = [];
     particles.clear(); acc = 0;
     GameState.scareFlash = 0; GameState.glitchTimer = 0; GameState.hitstop = 0; GameState.slowmo = 0;
     const f = focusActor().body;
@@ -3104,6 +3323,121 @@
   }
 
   // =========================================================================
+  // HAZARDS — 固有技の衝撃・飛び道具。発生イベント1回だけを送り、動きは各端末で同じ計算をする
+  // =========================================================================
+  function updateHazards(dt, auth) {
+    const lv = World.level, src = huntersOf()[0];
+    if (!lv || !src) return;
+    const solid = (x, y) => lv.rects.some(q => x > q.x && x < q.x + q.w && y > q.y && y < q.y + q.h);
+    const runners = runnersOf().filter(a => a.status === 'alive');
+    for (let i = World.hz.length - 1; i >= 0; i--) {
+      const z = World.hz[i];
+      if (z.h === 'aim') {
+        const by = World.actors.find(a => a.id === z.o); if (by) { z.x = by.body.x; z.y = by.body.y; }
+      }
+      if (z.delay > 0) { z.delay -= dt; continue; }
+      z.t += dt;
+      let dead = z.t >= z.life;
+      if (z.h === 'wave') { z.x += z.vx * dt; if (solid(z.x, z.y - 14) || !solid(z.x, z.y + 3)) dead = true; }
+      else if (z.h === 'dart') { z.x += z.vx * dt; z.y += z.vy * dt; if (solid(z.x, z.y)) { dead = true; particles.burst(z.x, z.y, 6, '#ff5068', 120, 2.5, 0.25); } }
+      if (z.h === 'toss' && dead && auth) addTrap('trap', z.tx, z.ty, src.body);
+      if (z.h === 'rock' && !z.landed && z.t > 0.02) { z.landed = 1; particles.debris(z.x, z.y, 14, '#8d877c', 320); particles.ring(z.x, z.y, '#e6b431', 60, 0.25); audio.playHeavyThud(); addCameraShake(5); }
+      if (z.h === 'hand' && !z.landed) { z.landed = 1; audio.skill(5, 'impact'); particles.burst(z.x, z.y + 14, 14, '#3f5872', 220, 4, 0.4); }
+      if (z.dmg) for (const a of runners) {
+        const r = a.body;
+        if (z.hit.has(r)) continue;
+        const d = dist(z.x, z.y, r.x, r.y);
+        let hit = false, close = false, kx = 0, ky = 0;
+        if (z.h === 'wave') {
+          const dx = Math.abs(r.x - z.x), low = r.y + r.radius > z.y - 34 && r.y - r.radius < z.y + 6;
+          hit = dx < r.radius + 16 && low; close = dx < 30; kx = Math.sign(z.vx) * 420; ky = -460;
+        } else if (z.h === 'ring') {
+          const R = z.r * Math.min(1, z.t / z.life);
+          hit = Math.abs(d - R) < r.radius + 14 && hasLineOfSight(z.x, z.y, r.x, r.y, lv.rects); close = d < z.r + 100;
+          kx = (r.x - z.x) / (d || 1) * 620; ky = (r.y - z.y) / (d || 1) * 320 - 260;
+        } else if (z.h === 'dart') {
+          hit = d < r.radius + 9; close = d < r.radius + 55; kx = Math.sign(z.vx) * 260; ky = -180;
+        } else if (z.h === 'spin') {
+          hit = d < z.r; close = d < z.r + 90; kx = Math.sign(r.x - z.x || 1) * 520; ky = -380;
+        } else {   // burst / hand / rock : 出た瞬間だけ当たる
+          hit = z.t < 0.16 && d < z.r + r.radius * 0.5; close = d < z.r + 80;
+          kx = z.h === 'hand' ? 0 : Math.sign(r.x - z.x || 1) * 440; ky = z.h === 'hand' ? -220 : -420;
+        }
+        if (hit && r.invuln <= 0) {
+          z.hit.add(r); z.near.delete(r);
+          if (auth) {
+            const fx = fxFor(src);
+            src.body.damage(r, z.dmg, kx, ky, fx, z.k);
+            const t = z.k === 4 ? 1.4 : z.k === 5 ? 1.6 : z.k === 3 ? 1.2 : z.k === 6 ? 1.0 : 0;
+            if (t) { r.slow = Math.max(r.slow, t); fx({ e: 'slow', x: r.x, y: r.y, dur: t }, r); }
+          }
+          if (z.h === 'dart') dead = true;
+        } else if (close && !hit) z.near.set(r, 1);
+      }
+      if (dead) {
+        if (auth && z.dmg) for (const r of z.near.keys()) if (!z.hit.has(r) && r.invuln <= 0) fxFor(src)({ e: 'dodge', x: r.x, y: r.y - 40 }, r);
+        World.hz.splice(i, 1);
+      }
+    }
+  }
+  function chainTraps(x, y, owner) {
+    const linked = World.traps.filter(t => t.kind === 'trap' && dist(x, y, t.x, t.y) < 170);
+    if (!linked.length) return;
+    World.traps = World.traps.filter(t => !linked.includes(t));
+    emit(owner, { e: 'hz', list: linked.map((t, i) => ({ h: 'burst', k: 7, x: t.x, y: t.y - 8, r: 62, delay: 0.22 + i * 0.1, life: 0.25, dmg: owner.body.power(10) })) });
+  }
+  // 危険範囲は暗闇の上に描く（避けられるように常に見える）
+  function drawHazards(c) {
+    const TAU = Math.PI * 2;
+    for (const z of World.hz) {
+      const k = clamp(z.t / z.life, 0, 1), col = KINDS[z.k].eye;
+      c.save(); c.lineCap = 'round'; c.lineJoin = 'round';
+      const line = (pts, w, color) => { c.beginPath(); c.moveTo(pts[0], pts[1]); for (let n = 2; n < pts.length; n += 2) c.lineTo(pts[n], pts[n + 1]); c.strokeStyle = color; c.lineWidth = w; c.stroke(); };
+      const circle = (x, y, r, color, w) => { c.beginPath(); c.arc(x, y, r, 0, TAU); c.strokeStyle = color; c.lineWidth = w; c.stroke(); };
+      if (z.h === 'aim') {
+        c.globalAlpha = 0.35 + 0.45 * k; c.setLineDash([12, 9]);
+        for (const o of z.k === 6 ? [-0.19, 0, 0.19] : [0]) line([z.x, z.y, z.x + Math.cos(z.a + o) * z.len, z.y + Math.sin(z.a + o) * z.len], z.k === 0 ? 8 : 3, z.k === 0 ? '#ff2a40' : col);
+      } else if (z.delay > 0) {
+        if (z.h === 'hand' || z.h === 'rock') {   // 出現予告
+          c.globalAlpha = 0.85; c.setLineDash([7, 6]); circle(z.x, z.y, z.r, z.h === 'hand' ? '#d838ff' : '#e6b431', 3); c.setLineDash([]);
+          c.globalAlpha = 0.22; c.fillStyle = z.h === 'hand' ? '#d838ff' : '#e6b431'; c.beginPath(); c.arc(z.x, z.y, z.r * clamp(1 - z.delay, 0.15, 1), 0, TAU); c.fill();
+        } else if (z.h === 'spin' || z.h === 'burst') { c.globalAlpha = 0.7; c.setLineDash([7, 6]); circle(z.x, z.y, z.r, col, 3); }
+      } else if (z.h === 'wave') {
+        const d = Math.sign(z.vx);
+        c.fillStyle = '#c9bfa8'; c.strokeStyle = '#000'; c.lineWidth = 2.5;
+        for (let n = 0; n < 3; n++) { const x = z.x - d * n * 18, h = 38 - n * 9; c.globalAlpha = (1 - k * 0.5) * (1 - n * 0.25); c.beginPath(); c.moveTo(x - 11, z.y); c.lineTo(x + d * 5, z.y - h); c.lineTo(x + 11, z.y); c.closePath(); c.fill(); c.stroke(); }
+        line([z.x, z.y, z.x - d * 60, z.y], 4, '#c6e04a');
+      } else if (z.h === 'ring') {
+        const R = z.r * k;
+        c.globalAlpha = 1 - k * 0.6; circle(z.x, z.y, R, '#ff7a22', 10); circle(z.x, z.y, Math.max(1, R - 18), '#ff2a40', 4);
+        if (!lowFx) for (let n = 0; n < 14; n++) { const a = n * TAU / 14 + z.t * 3; line([z.x + Math.cos(a) * (R - 36), z.y + Math.sin(a) * (R - 36), z.x + Math.cos(a) * (R - 8), z.y + Math.sin(a) * (R - 8)], 3, '#ffdd88'); }
+      } else if (z.h === 'spin') {
+        c.globalAlpha = 1 - k * 0.5;
+        for (let n = 0; n < 3; n++) { const a = k * 11 + n * TAU / 3; c.beginPath(); c.arc(z.x, z.y, z.r * (0.62 + n * 0.16), a, a + 1.7); c.strokeStyle = n === 1 ? '#7fd8ff' : '#e4ebf1'; c.lineWidth = 15 - n * 3; c.stroke(); }
+      } else if (z.h === 'dart') {
+        const g = Math.atan2(z.vy, z.vx);
+        c.translate(z.x, z.y); c.rotate(g); line([-44, 0, 0, 0], 5, 'rgba(255,42,64,0.45)'); line([-18, 0, 4, 0], 4, '#d8f25a');
+        c.fillStyle = '#ff2a40'; c.beginPath(); c.moveTo(14, 0); c.lineTo(0, -6); c.lineTo(3, 0); c.lineTo(0, 6); c.closePath(); c.fill();
+      } else if (z.h === 'toss') {
+        const x = lerp(z.x, z.tx, k), y = lerp(z.y, z.ty, k) - Math.sin(k * Math.PI) * 90;
+        c.translate(x, y); c.rotate(z.t * 18); line([-13, 0, 13, 0], 7, '#000'); line([-13, 0, 13, 0], 4, '#ffaa33'); line([-9, 0, -6, -8, -3, 0, 3, 0, 6, -8, 9, 0], 2.5, '#e8e2d8');
+      } else if (z.h === 'hand') {
+        const up = Math.sin(Math.min(1, k * 1.6) * Math.PI / 2) * 74;
+        c.globalAlpha = 1 - Math.max(0, k - 0.6) * 2;
+        for (const i of [-1, 0, 1]) { const x = z.x + i * 22, y = z.y + 26; line([x, y, x - i * 8, y - up * 0.55, x - i * 16, y - up], 11, '#000'); line([x, y, x - i * 8, y - up * 0.55, x - i * 16, y - up], 6, '#3f5872'); for (const o of [-9, 0, 9]) line([x - i * 16, y - up, x - i * 16 + o, y - up - 13], 3, '#a8dcff'); }
+      } else if (z.h === 'rock') {
+        const y = z.y - Math.max(0, 1 - z.t * 9) * 220;
+        c.globalAlpha = 1 - Math.max(0, k - 0.5) * 2; c.fillStyle = '#77726a'; c.strokeStyle = '#000'; c.lineWidth = 3;
+        c.beginPath(); c.moveTo(z.x - 32, y); c.lineTo(z.x - 22, y - 40); c.lineTo(z.x - 2, y - 52); c.lineTo(z.x + 26, y - 34); c.lineTo(z.x + 34, y); c.closePath(); c.fill(); c.stroke(); line([z.x - 6, y - 46, z.x + 4, y - 24, z.x - 4, y - 6], 2, '#e6b431');
+      } else if (z.h === 'burst') {
+        c.globalAlpha = 1 - k; circle(z.x, z.y, z.r * (0.35 + k * 0.65), col, 9 * (1 - k) + 2);
+        for (let n = 0; n < 9; n++) { const a = n * TAU / 9; line([z.x + Math.cos(a) * z.r * 0.25, z.y + Math.sin(a) * z.r * 0.25, z.x + Math.cos(a) * z.r * (0.45 + k * 0.5), z.y + Math.sin(a) * z.r * (0.45 + k * 0.5)], 4, col); }
+      }
+      c.restore();
+    }
+  }
+
+  // =========================================================================
   // EFFECTS
   // =========================================================================
   function buzz(ms) { if (Settings.vibrate && isTouchDevice && navigator.vibrate) { try { navigator.vibrate(ms); } catch (_) {} } }
@@ -3112,7 +3446,8 @@
     const f = focusActor(); if (!f) return;
     const mine = ev.by === myId || ev.id === myId;
     if (ev.e === 'special') { const by = World.actors.find(a => a.id === ev.by); if (by) by.body.fxCastAt = GameState.time; }
-    if (who && ev.e === 'hurt') who.body.hurtAt = GameState.time;
+    if (ev.e === 'hz') { for (const z of ev.list) World.hz.push(Object.assign({}, z, { o: ev.by, t: 0, hit: new Set(), near: new Map() })); return; }
+    if (who && ev.e === 'hurt') { who.body.hurtAt = GameState.time; who.body.hurtKx = ev.kx; }
     if (who && ev.e === 'spotted') who.body.surprisedAt = GameState.time;
     const d = dist(f.body.x, f.body.y, ev.x || f.body.x, ev.y || f.body.y);
     const near = mine || d < 750, offline = !isOnline();
@@ -3133,31 +3468,41 @@
         particles.text(ev.x, ev.y - 34, ev.by === myId ? 'HIT!' : `-${ev.dmg || 38}`, '#ff2a40', 30);
         if (ev.id === myId) { GameState.scareFlash = 0.26; GameState.glitchTimer = 0.18; addCameraShake(16); buzz(60); }
         else if (ev.by === myId) { addCameraShake(12); buzz(35); }
-        if (Settings.hitstop && offline && mine) GameState.hitstop = 0.075;
+        // 吹き飛ぶ向きへ広がる衝撃と、技ごとの色の破片
+        const dir = Math.sign(ev.kx || 0), col = KINDS[ev.k] ? KINDS[ev.k].eye : '#ff2a40';
+        particles.debris(ev.x, ev.y, 18, col, 420, dir); particles.debris(ev.x, ev.y + 10, 8, '#a89bb8', 260, dir);
+        particles.ring(ev.x, ev.y, col, 60, 0.3);
+        for (let i = 1; i <= (lowFx ? 4 : 9); i++) particles.emit(ev.x + dir * i * 11, ev.y - i * 3, (ev.kx || 0) * 0.5, -60, '#fff', 4.5 - i * 0.35, 0.16 + i * 0.012, 0);
+        if (Settings.hitstop && offline && mine) GameState.hitstop = (ev.dmg || 0) >= 30 ? 0.1 : 0.07;
         break;
       }
-      case 'dodge': if (ev.id === myId) { particles.text(ev.x, ev.y, 'DODGE!', '#45c8ff', 28); audio.playCombo(7); if (offline && GameState.netMode === 'solo') GameState.slowmo = 0.3; } break;
+      case 'recover': particles.ring(ev.x, ev.y, '#45c8ff', 56, 0.3); if (mine) { particles.text(ev.x, ev.y - 34, 'RECOVER!', '#4ee47a', 24); audio.playCombo(4); addCameraShake(4); } break;
+      case 'dodge': if (ev.id === myId) { particles.ring(ev.x, ev.y + 40, '#45c8ff', 74, 0.3); particles.burst(ev.x, ev.y + 40, 14, '#9fe8ff', 260, 3, 0.35); particles.text(ev.x, ev.y, 'DODGE!', '#45c8ff', 28); audio.playCombo(7); if (offline && GameState.netMode === 'solo') GameState.slowmo = 0.3; } break;
+      case 'impact': {   // 壁激突・着地・斬り抜けの衝撃
+        const col = KINDS[ev.k].eye;
+        particles.ring(ev.x, ev.y, col, ev.r, 0.4); particles.ring(ev.x, ev.y, '#ede6f2', ev.r * 0.6, 0.25);
+        particles.debris(ev.x, ev.y, ev.r > 100 ? 34 : 10, ev.k === 9 ? '#8d877c' : '#a89bb8', ev.r > 100 ? 440 : 240);
+        if (near) { audio.skill(ev.k, 'impact'); addCameraShake(ev.k === 9 ? 22 : ev.r > 100 ? 14 : 6); }
+        break;
+      }
       case 'sp_prep': {
-        if (near) audio.playTelegraph();
+        if (near) { if (ev.kind === 99) audio.playTelegraph(); else audio.skill(ev.kind, 'prep'); }
         if (ev.kind === 99) { particles.prep(ev.wx, ev.wy, '#ff2a40', 80, ev.dur); break; }
         const col = KINDS[ev.kind] ? KINDS[ev.kind].eye : '#f5b942';
-        const rad = [70, 225, 60, 120, 220, 520][ev.kind] || 180;
-        particles.prep(ev.x, ev.y, col, ev.kind === 9 ? 260 : rad, ev.dur);
-        if (ev.kind === 3) particles.prep(ev.wx, ev.wy, col, 48, ev.dur);
+        const rad = [46, 225, 46, 46, 420, 520, 46, 46, 62, 260][ev.kind];
+        particles.prep(ev.x, ev.y, col, rad, ev.dur);
+        if (ev.kind === 3) particles.prep(ev.wx, ev.wy, col, 155, ev.dur);
+        if (ev.pts) for (const q of ev.pts) particles.prep(q.x, q.y, col, 30, ev.dur + 0.4);
+        if (ev.kind === 0 || ev.kind === 2 || ev.kind === 6) World.hz.push({ h: 'aim', k: ev.kind, o: ev.by, x: ev.x, y: ev.y, a: ev.a, len: ev.kind === 2 ? 480 : 540, t: 0, life: ev.dur, hit: new Set(), near: new Map() });
         break;
       }
       case 'special': {
         const k = ev.kind, col = KINDS[k] ? KINDS[k].eye : '#fff';
-        if (near) {
-          if (k === 1 || k === 9 || k === 5) audio.playHeavyThud();
-          else if (k === 2 || k === 3) audio.playCombo(k === 2 ? 2 : 10);
-          else if (k === 7) audio.playGrip(true);
-          else audio.playHunterScreech();
-        }
+        if (near) audio.skill(k, 'cast');
         if (ev.by === myId) { addCameraShake(k === 1 || k === 9 ? 16 : 8); buzz(20); }
         particles.text(ev.x, ev.y - 70, KINDS[k].sp + '!', col, 26);
-        if (k === 0) particles.ring(ev.x, ev.y, '#ff2a40', 120, 0.38);
-        else if (k === 1) { particles.ring(ev.x, ev.y, '#b6ff3b', 225, 0.42); particles.burst(ev.x, ev.y + 30, 44, '#a89bb8', 400, 5, 0.6); if (near) addCameraShake(18); }
+        if (k === 0) { particles.ring(ev.x, ev.y, '#ff2a40', 120, 0.38); particles.debris(ev.x, ev.y + 30, 16, '#2a1d33', 300); }
+        else if (k === 1) { particles.ring(ev.x, ev.y, '#b6ff3b', 225, 0.42); particles.burst(ev.x, ev.y + 30, 30, '#a89bb8', 400, 5, 0.6); particles.debris(ev.x, ev.y + 30, 34, '#6e6a58', 520); if (near) addCameraShake(20); }
         else if (k === 2) { const n = 34; for (let i = 0; i <= n; i++) particles.emit(lerp(ev.x, ev.x2, i / n), lerp(ev.y, ev.y2, i / n), 0, 0, '#eef0ff', 2.6, 0.35, 0); particles.ring(ev.x2, ev.y2, '#eef0ff', 50, 0.3); }
         else if (k === 5) { particles.ring(ev.x, ev.y, col, 520, 0.6); particles.burst(ev.x, ev.y - 10, 40, '#07090f', 300, 6, 0.6); }
         else if (k === 3) { particles.burst(ev.x, ev.y, 26, col, 200, 4, 0.45); particles.burst(ev.x2, ev.y2, 32, col, 220, 4, 0.5); particles.ring(ev.x2, ev.y2, col, 90, 0.32); }
@@ -3165,12 +3510,12 @@
         else if (k === 6) { particles.ring(ev.x, ev.y, '#4ee47a', 140, 0.4); }
         else if (k === 7) { particles.ring(ev.x2, ev.y2, '#ffaa33', 48, 0.3); }
         else if (k === 8) { particles.ring(ev.x, ev.y, '#45e6ff', 130, 0.35); particles.burst(ev.x, ev.y, 24, '#45e6ff', 260, 3.5, 0.4); }
-        else if (k === 9) { particles.ring(ev.x, ev.y, '#ff4838', 260, 0.5); particles.burst(ev.x, ev.y + 34, 48, '#a89bb8', 420, 5.5, 0.65); if (near) addCameraShake(20); }
+        else if (k === 9) { particles.ring(ev.x, ev.y + 30, '#e6b431', 90, 0.3); particles.debris(ev.x, ev.y + 34, 24, '#8d877c', 360); }
         break;
       }
       case 'trap_hit': particles.burst(ev.x, ev.y, 22, ev.kind === 'web' ? '#eef0ff' : '#ffaa33', 220, 4, 0.45);
         particles.text(ev.x, ev.y - 30, ev.kind === 'web' ? 'WEB!' : 'TRAPPED!', '#ff2a40', 26);
-        if (near) audio.playGrip(ev.kind !== 'web'); break;
+        if (near) audio.skill(ev.kind === 'web' ? 2 : 7, 'impact'); break;
       case 'blind': if (ev.id === myId) { particles.text(ev.x, ev.y - 34, 'BLACKOUT!', '#a8dcff', 28); buzz(40); } break;
       case 'slow': particles.burst(ev.x, ev.y, 14, '#eef0ff', 120, 3, 0.4); if (ev.id === myId) { particles.text(ev.x, ev.y - 34, 'SLOW!', '#eef0ff', 26); buzz(40); } break;
       case 'spotted': audio.playHunterScreech(); if (ev.id === myId) { GameState.scareFlash = 0.28; GameState.glitchTimer = 0.22; addCameraShake(9); buzz(40); } break;
@@ -3184,7 +3529,7 @@
       case 'escape': particles.burst(ev.x, ev.y, 34, '#4ee47a', 260, 4.5, 0.7); if (who && isOnline()) showToast(`${who.name} ESCAPED!`, 2.2); audio.playDoorOpen(); break;
     }
   }
-  const COSMETIC_FX = new Set(['jump', 'grip', 'release', 'land', 'combo']);
+  const COSMETIC_FX = new Set(['jump', 'grip', 'release', 'land', 'combo', 'recover']);
   function emit(actor, ev, targetBody) {
     ev.by = actor.id;
     if (targetBody) { const t = World.actors.find(a => a.body === targetBody); if (t) ev.id = t.id; }
@@ -3304,10 +3649,12 @@
           const src = huntersOf()[0] || a;
           emit(src, { e: 'trap_hit', kind: tr.kind, x: tr.x, y: tr.y }, r);
           World.traps.splice(i, 1);
+          if (tr.kind === 'trap' && huntersOf()[0]) { chainTraps(tr.x, tr.y, huntersOf()[0]); i = Math.min(i, World.traps.length); }
           break;
         }
       }
     }
+    updateHazards(dt, true);
 
     for (const a of runnersOf()) {
       const r = a.body;
@@ -4131,7 +4478,7 @@
 
     event(ev) {
       const own = ev.by === myId;
-      if (own && ['jump', 'grip', 'release', 'land'].includes(ev.e)) return;
+      if (own && ['jump', 'grip', 'release', 'land', 'recover', 'impact'].includes(ev.e)) return;
       if (own && ev.e === 'sp_prep') return;
       if (own && ev.e === 'special' && ![2, 3, 5, 7].includes(ev.kind)) return;
       if (ev.e === 'slow') { const t = World.actors.find(a => a.id === ev.id); if (t) { t.body.slow = Math.max(t.body.slow, ev.dur); t.body.release(); } }
@@ -4144,7 +4491,7 @@
         }
       }
       if (ev.e === 'hurt' && ev.id === myId) {
-        const a = me(); if (a) { a.body.vx += ev.kx; a.body.vy += ev.ky; a.body.hitFlash = 0.25; a.body.release(); }
+        const a = me(); if (a) { a.body.vx += ev.kx; a.body.vy += ev.ky; a.body.hitFlash = 0.25; a.body.blast = 1.2; a.body.release(); }
       }
       playFx(ev);
     }
@@ -4523,7 +4870,8 @@
       const bars = document.createElement('div'); bars.className = 'stat-bars';
       bars.append(mkBar('速度', k.stats[0]), mkBar('攻撃', k.stats[1]), mkBar('追跡', k.stats[2]));
       const ds = document.createElement('small'); ds.textContent = k.desc;
-      card.append(hd, pic, sp, ds, bars);
+      const tp = document.createElement('small'); tp.textContent = `回避: ${k.tip}`; tp.style.color = '#8fe3ff';
+      card.append(hd, pic, sp, ds, tp, bars);
       card.onclick = () => selectHunterKind(idx);
       grid.appendChild(card);
     });
@@ -4535,7 +4883,7 @@
       const k = KINDS[cur];
       const title = document.createElement('b'); title.style.color = k.eye;
       title.textContent = `選択中: ${k.name}（${k.roleTag}） — 固有能力: ${k.sp}（CD ${k.spCd}s）`;
-      const desc = document.createElement('div'); desc.style.fontSize = '12px'; desc.style.color = 'var(--text-dim)'; desc.textContent = k.desc;
+      const desc = document.createElement('div'); desc.style.fontSize = '12px'; desc.style.color = 'var(--text-dim)'; desc.textContent = `${k.desc} ／ 回避: ${k.tip}`;
       detail.append(title, desc);
     }
   }
@@ -4557,7 +4905,7 @@
     box.textContent = '';
     KINDS.forEach((k, i) => {
       const p = document.createElement('div');
-      p.innerHTML = `<b style="color:${k.eye}">${i + 1}. ${k.name}</b> [${k.roleTag} / 能力:${k.sp} / CD:${k.spCd}s] — ${k.desc}`;
+      p.innerHTML = `<b style="color:${k.eye}">${i + 1}. ${k.name}</b> [${k.roleTag} / 能力:${k.sp} / CD:${k.spCd}s] — ${k.desc}（回避: ${k.tip}）`;
       box.appendChild(p);
     });
   }
@@ -4776,7 +5124,7 @@
     }
     if (customKind === 'runner') {
       pctx.scale(1.45, 1.45);
-      const b = previewRunner; b.skin = s; b.x = 0; b.y = 6; b.facing = 1; b.grounded = true;
+      const b = previewRunner; b.skin = s; b.x = 0; b.y = 13; b.facing = 1; b.grounded = true;
       Object.assign(b.arms.left, { hx: -96, hy: 14 + Math.sin(t * 3) * 8 }); Object.assign(b.arms.right, { hx: 92, hy: -36 + Math.cos(t * 3) * 8 });
       b.solveArms(); b.draw(pctx);
     } else {
@@ -4899,7 +5247,7 @@
     a.body.resetAt(World.cp.x, World.cp.y); a.body.invuln = 1.5; a.status = 'alive'; World.over = null;
     const h = huntersOf()[0].body, lv = World.level;
     if (dist(h.x, h.y, World.cp.x, World.cp.y) < 560) h.reset(lv.hunterSpawn.x, lv.hunterSpawn.y, false); else h.state = 'PATROL';
-    particles.clear(); setOverlayState('PLAYING'); showToast('RESPAWNED AT CHECKPOINT', 2);
+    particles.clear(); World.hz = []; setOverlayState('PLAYING'); showToast('RESPAWNED AT CHECKPOINT', 2);
   }
   on('btn-respawn-cp', respawn);
   on('btn-retry-cp', respawn);
@@ -5049,6 +5397,7 @@
     if (GameState.netMode === 'guest') {
       GuestSync.interpolate(dt);
       updateCrumbs(dt);
+      updateHazards(sdt, false);
     }
     particles.update(sdt);
     for (const a of World.actors) {
@@ -5169,6 +5518,7 @@
       ctx.beginPath(); ctx.arc(tr.x, tr.y - 4, 4, 0, Math.PI * 2); ctx.fill();
     }
     drawCrumbs();
+    drawHazards(ctx);
     for (const a of huntersOf()) {
       ctx.save(); if (a.visOffX || a.visOffY) ctx.translate(a.visOffX, a.visOffY);
       a.body.drawEyes(ctx); ctx.restore();
@@ -5199,7 +5549,7 @@
     }
   }
   function drawTag(a) {
-    const b = a.body, bx = b.x + (a.visOffX || 0), by = b.y + (a.visOffY || 0), y = by - (a.role === 'hunter' ? HunterArt.height(b) + 10 : 42);
+    const b = a.body, bx = b.x + (a.visOffX || 0), by = b.y + (a.visOffY || 0), y = by - (a.role === 'hunter' ? HunterArt.height(b) + 10 : 56);
     ctx.font = 'bold 13px "Trebuchet MS", sans-serif'; ctx.textAlign = 'center';
     ctx.lineWidth = 3.5; ctx.strokeStyle = '#000'; ctx.strokeText(a.name, bx, y);
     ctx.fillStyle = a.id === myId ? '#4ee47a' : a.role === 'hunter' ? '#ff6b7a' : '#ede6f2'; ctx.fillText(a.name, bx, y);
@@ -5395,7 +5745,7 @@
       const a = World.actors.find(q => q.id === id); if (!a || a.status === 'escaped') return null;
       const k = canvas.clientWidth / VIEW_W, j = canvas.clientHeight / VIEW_H;
       const x = ((a.body.x + (a.visOffX || 0) - Camera.x - VIEW_W / 2) * Camera.zoom + VIEW_W / 2) * k;
-      const y = ((a.body.y + (a.visOffY || 0) - (a.role === 'hunter' ? HunterArt.height(a.body) + 4 : 36) - Camera.y - VIEW_H / 2) * Camera.zoom + VIEW_H / 2) * j;
+      const y = ((a.body.y + (a.visOffY || 0) - (a.role === 'hunter' ? HunterArt.height(a.body) + 4 : 52) - Camera.y - VIEW_H / 2) * Camera.zoom + VIEW_H / 2) * j;
       return x < 0 || x > canvas.clientWidth || y < 0 || y > canvas.clientHeight ? null : { x, y };
     }
   };
@@ -6090,6 +6440,70 @@
   };
   const lobbyList = $('lobby-list');
   if (lobbyList) new MutationObserver(() => { if (GameState.mode === 'LOBBY') Ext.mode('LOBBY'); }).observe(lobbyList, { childList: true });
+})();
+</script>
+<script>
+// オンライン人数（ゲームを開いている端末の数）。無料の中継サーバーで生存通知を送り合って数える
+(() => {
+  'use strict';
+  const G = window.GripCore, label = document.getElementById('online-count');
+  if (!G || !label) return;
+  const TOPIC = 'grip4/presence/v1', BEAT = 25000, EXPIRE = 75000;
+  let id = G.store.get('grip_presence_id');
+  if (typeof id !== 'string' || !/^p[a-z0-9]{10}$/.test(id)) {
+    id = 'p' + Array.from(crypto.getRandomValues(new Uint8Array(10)), n => (n % 36).toString(36)).join('');
+    G.store.set('grip_presence_id', id);
+  }
+  const others = new Map();   // id -> 最後に受信した時刻
+  const links = G.SIGNAL_BROKERS.map(url => ({ url, mq: null, busy: false, wait: 2000, timer: 0 }));
+  let replyTimer = 0, settled = false, leaving = false;
+
+  const send = (t, only) => { for (const l of only ? [only] : links) if (l.mq && l.mq.connected) l.mq.publish(TOPIC, { t, id }); };
+  function show() {
+    const now = Date.now();
+    for (const [k, at] of others) if (now - at > EXPIRE) others.delete(k);
+    const up = links.some(l => l.mq && l.mq.connected);
+    const text = !settled ? '● オンライン 確認中…' : up ? `● オンライン ${others.size + 1}人` : '○ オンライン数を取得できません';
+    if (label.textContent !== text) { label.textContent = text; label.style.color = up || !settled ? '#4ee47a' : '#9a8fa8'; }
+  }
+  function receive(topic, raw) {
+    let m; try { m = JSON.parse(raw); } catch (_) { return; }
+    if (topic !== TOPIC || !m || typeof m.id !== 'string' || !/^p[a-z0-9]{10}$/.test(m.id)) return;
+    if (m.id === id) { if (m.t === 'bye' && !leaving) send('here'); return; }   // 同じ端末の別タブが閉じた
+    if (m.t === 'bye') others.delete(m.id);
+    else if (m.t === 'hi' || m.t === 'here') {
+      if (others.size < 5000 || others.has(m.id)) others.set(m.id, Date.now());
+      // 新しく来た人に自分の存在を知らせる（一斉送信を避けて少しずらす）
+      if (m.t === 'hi' && !replyTimer) replyTimer = setTimeout(() => { replyTimer = 0; send('here'); }, 200 + Math.random() * 1500);
+    }
+    show();
+  }
+  async function connect(l) {
+    clearTimeout(l.timer); l.timer = 0;
+    if (leaving || l.busy || (l.mq && l.mq.connected) || !G.store.get('grip_notice_ack')) return;   // 注意事項の同意後に接続
+    l.busy = true;
+    const mq = new G.MqttLite();
+    const retry = () => { if (!leaving && !l.timer) { l.timer = setTimeout(() => connect(l), l.wait); l.wait = Math.min(l.wait * 2, 60000); } };
+    try {
+      await mq.connect([l.url]);
+      if (leaving) { mq.close(); return; }
+      l.mq = mq; l.wait = 2000;
+      mq.onMessage = receive;
+      mq.onClose = () => { show(); retry(); };
+      mq.subscribe(TOPIC); send('hi', l);
+      setTimeout(() => { settled = true; show(); }, 2200);
+    } catch (_) { retry(); setTimeout(() => { settled = true; show(); }, 4000); }
+    finally { l.busy = false; }
+  }
+  function refresh() { for (const l of links) { l.wait = 2000; connect(l); } send('hi'); }
+  setInterval(() => { send('here'); show(); }, BEAT);
+  setInterval(show, 5000);
+  window.addEventListener('pagehide', () => { leaving = true; send('bye'); for (const l of links) { clearTimeout(l.timer); l.timer = 0; if (l.mq) l.mq.close(); l.mq = null; } });
+  window.addEventListener('pageshow', e => { if (e.persisted) { leaving = false; refresh(); } });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && !leaving) refresh(); });
+  window.addEventListener('online', refresh);
+  document.getElementById('btn-notice-agree').addEventListener('click', () => setTimeout(refresh, 0));
+  refresh();
 })();
 </script>
 </body>
