@@ -2152,7 +2152,11 @@
     const x = spawn.x + (index % 4) * (role === 'runner' ? 34 : 60);
     const kind = validKind(info.kind) ? info.kind : GameState.stageIndex;
     const wait = !!info.ai && GameState.netMode === 'solo' && GameState.soloRole === 'runner' && lv.hunterStartWait;
-    const body = role === 'runner' ? new Runner(x, spawn.y, skin) : new Hunter(x, spawn.y, wait, skin, kind, isOnline() && !info.ai);
+    // Human-controlled Hunter uses the online runner-style arm locomotion in solo too.
+    // AI Hunters keep their existing autonomous navigation behavior.
+    const playerHunterClimb = role === 'hunter' && !info.ai &&
+      (isOnline() || GameState.netMode === 'solo');
+    const body = role === 'runner' ? new Runner(x, spawn.y, skin) : new Hunter(x, spawn.y, wait, skin, kind, playerHunterClimb);
     return { id: info.id, name: info.name || '', role, ai: !!info.ai, skins: info.skins, body, status: 'alive', revive: 0,
       input: null, seq: 0, inAt: 0, jc: 0, sc: 0, lc: 0, pj: false, ps: false, pl: false, buf: [], trailT: 0 };
   }
