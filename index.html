@@ -120,12 +120,14 @@
 
   .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
   .stage-select-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; }
   @media (max-width: 540px) {
     .stage-select-row { grid-template-columns: repeat(3, 1fr); }
     .grid-2 { grid-template-columns: 1fr; }
   }
   .stage-btn { font-size: 10px; padding: 8px 4px; letter-spacing: 0.4px; }
+  .diff-btn { font-size: 11px; padding: 8px 4px; letter-spacing: 0.6px; }
 
   h2.panel-title {
     margin: 0 0 4px 0; font-family: Impact, 'Arial Black', sans-serif;
@@ -537,6 +539,14 @@
           <button class="btn secondary" id="role-hunter">HUNTER (鬼役)</button>
         </div>
 
+        <div class="section-lbl">AI DIFFICULTY (敵AIの強さ)</div>
+        <div class="grid-4">
+          <button class="btn secondary diff-btn" data-diff="easy">EASY</button>
+          <button class="btn secondary diff-btn active-opt" data-diff="normal">NORMAL</button>
+          <button class="btn secondary diff-btn" data-diff="hard">HARD</button>
+          <button class="btn secondary diff-btn" data-diff="extra">EXTRA</button>
+        </div>
+
         <div class="section-lbl">SELECT STAGE</div>
         <div class="stage-select-row">
           <button class="btn secondary stage-btn active-opt" data-stage="0">1. PARK</button>
@@ -649,6 +659,8 @@
         <div class="section-lbl">鬼の種類（鬼役が選ぶ。AIの鬼はホストが選ぶ）</div>
         <div class="chips" id="lobby-kinds"></div>
         <div id="lobby-kind-desc"></div>
+        <div class="section-lbl" id="lobby-diff-lbl">AI 鬼の強さ（AIの鬼の時・ホスト選択）</div>
+        <div class="chips" id="lobby-diffs"></div>
         <div class="section-lbl">STAGE (ホストが選択)</div>
         <div class="stage-select-row"><button class="btn secondary stage-btn lobby-stage" data-stage="0">1. PARK</button><button class="btn secondary stage-btn lobby-stage" data-stage="1">2. FACILITY</button><button class="btn secondary stage-btn lobby-stage" data-stage="2">3. SEWERS</button><button class="btn secondary stage-btn lobby-stage" data-stage="3">4. LABS</button><button class="btn secondary stage-btn lobby-stage" data-stage="4">5. THE HUNT</button></div>
         <button class="btn primary" id="btn-lobby-start">START MATCH</button>
@@ -899,14 +911,12 @@
     </div>
   </div>
 </div>
-
-<!-- === PART 1 END === -->
+<!-- === PART 1/4 END === -->
 <script>
 (() => {
   'use strict';
 
   const $ = id => document.getElementById(id);
-  // Optional community features register here; an error in them never stops the game.
   const Ext = {};
   const ext = (name, ...args) => { try { return Ext[name] ? Ext[name](...args) : undefined; } catch (e) { console.warn('community', e); } };
   const canvas = $('gameCanvas');
@@ -923,8 +933,17 @@
     { volume: 0.65, darkness: 0.88, shake: true, showVectors: true, autoFullscreen: true, touchMode: 'auto', quality: 'auto', vibrate: true, hitstop: true, scheme: 'easy', padScale: 1, showFps: true },
     store.get('grip_settings') || {}
   );
+  const AI_DIFFS = {
+    easy:   { label: 'EASY',   vision: 660,  hear: 430,  wake: 360, patrolSp: 170, investSp: 230, searchSp: 155, chaseSp: 295, climbSp: -280, leapSp: -530, windup: 1.45, recover: 0.62, atkCdMul: 1.45, spCdScale: 3.4,  dmgMul: 0.72, lead: 0.08, searchTime: 3.0, runnerFlee: 230, runnerPhase: 0.03,  runnerJumpProb: 0.008 },
+    normal: { label: 'NORMAL', vision: 920,  hear: 650,  wake: 490, patrolSp: 210, investSp: 295, searchSp: 190, chaseSp: 375, climbSp: -340, leapSp: -590, windup: 1.0,  recover: 0.38, atkCdMul: 1.0,  spCdScale: 2.2,  dmgMul: 1.0,  lead: 0.30, searchTime: 4.5, runnerFlee: 340, runnerPhase: 0.04,  runnerJumpProb: 0.015 },
+    hard:   { label: 'HARD',   vision: 1120, hear: 850,  wake: 620, patrolSp: 255, investSp: 345, searchSp: 235, chaseSp: 430, climbSp: -395, leapSp: -635, windup: 0.78, recover: 0.26, atkCdMul: 0.85, spCdScale: 1.55, dmgMul: 1.15, lead: 0.45, searchTime: 6.2, runnerFlee: 440, runnerPhase: 0.05,  runnerJumpProb: 0.025 },
+    extra:  { label: 'EXTRA',  vision: 1350, hear: 1050, wake: 780, patrolSp: 290, investSp: 390, searchSp: 265, chaseSp: 475, climbSp: -440, leapSp: -670, windup: 0.64, recover: 0.20, atkCdMul: 0.72, spCdScale: 1.2,  dmgMul: 1.28, lead: 0.55, searchTime: 8.0, runnerFlee: 520, runnerPhase: 0.058, runnerJumpProb: 0.035 }
+  };
+  const validDiff = d => !!AI_DIFFS[d];
+  const savedDiff = store.get('grip_ai_diff');
   const GameState = {
     mode: 'TITLE', stageIndex: 0, prevMenu: 'TITLE', soloRole: 'runner', netMode: 'solo',
+    aiDiff: validDiff(savedDiff) ? savedDiff : 'normal',
     time: 0, toastTimer: 0, scareFlash: 0, glitchTimer: 0, whisperTimer: 3.5, hitstop: 0, slowmo: 0
   };
 
@@ -1670,6 +1689,7 @@
       return true;
     }
     computeAIControl(level, hunter, doorUnlocked) {
+      const df = AI_DIFFS[this.aiDiff] || AI_DIFFS.normal;
       let goalX = level.exitDoor.x + 35, goalY = level.exitDoor.y + 70;
       if (!doorUnlocked) {
         let bestD = Infinity;
@@ -1677,10 +1697,12 @@
       }
       const dH = dist(this.x, this.y, hunter.x, hunter.y);
       let moveX = Math.sign(goalX - this.x);
-      if (dH < 340) moveX = Math.sign(this.x - hunter.x) || 1;
-      this.aiArmPhase += 0.04;
-      const wantJump = (this.grounded || this.arms.left.gripping) && (goalY < this.y - 70 || dH < 240 || Math.random() < 0.015);
-      return { leftHold: Math.sin(this.aiArmPhase) > 0, rightHold: Math.sin(this.aiArmPhase) <= 0, aimX: this.x + moveX * 95, aimY: this.y + (goalY < this.y - 60 ? -95 : 85), leanX: moveX, leanY: goalY < this.y - 50 ? -0.8 : 0, jump: wantJump };
+      const fleeing = dH < df.runnerFlee;
+      if (fleeing) moveX = Math.sign(this.x - hunter.x) || 1;
+      this.aiArmPhase += df.runnerPhase;
+      const highAim = goalY < this.y - 60 || (fleeing && hunter.y >= this.y - 30 && (this.aiDiff === 'hard' || this.aiDiff === 'extra'));
+      const wantJump = (this.grounded || this.arms.left.gripping) && (goalY < this.y - 70 || dH < df.runnerFlee * 0.72 || Math.random() < df.runnerJumpProb);
+      return { leftHold: Math.sin(this.aiArmPhase) > 0, rightHold: Math.sin(this.aiArmPhase) <= 0, aimX: this.x + moveX * 95, aimY: this.y + (highAim ? -95 : 85), leanX: moveX, leanY: highAim ? -0.85 : 0, jump: wantJump };
     }
     step(dt, ctrl, level, fx) {
       if (ctrl.jump) this.jumpBuffer = 0.13;
@@ -1902,8 +1924,8 @@
     }
     slash(angle, runners, fx, posAt = r => r) {
       if (this.attackCooldown > 0) return;
-      const T = this.type;
-      this.attackCooldown = T.atkCd; this.slashActiveTimer = 0.22; this.slashAngle = angle;
+      const T = this.type, df = this.isAi ? (AI_DIFFS[this.aiDiff] || AI_DIFFS.normal) : AI_DIFFS.normal;
+      this.attackCooldown = T.atkCd * df.atkCdMul; this.slashActiveTimer = 0.22; this.slashAngle = angle;
       this.facing = Math.cos(angle) >= 0 ? 1 : -1;
       this.vx += Math.cos(angle) * 230; this.vy += Math.sin(angle) * 140;
       const tx = this.x + Math.cos(angle) * T.range, ty = this.y + Math.sin(angle) * T.range;
@@ -1916,8 +1938,9 @@
         else if (d <= r.radius + 110) near.push([r, false]);
       }
       fx({ e: 'slash', x: this.x, y: this.y, a: angle, hit });
+      const dmg = Math.round(T.dmg * df.dmgMul);
       for (const [r, isHit] of near) {
-        if (isHit) this.damage(r, T.dmg, Math.cos(angle) * 430, Math.sin(angle) * 260 - 180, fx);
+        if (isHit) this.damage(r, dmg, Math.cos(angle) * 430, Math.sin(angle) * 260 - 180, fx);
         else fx({ e: 'dodge', x: r.x, y: r.y - 40 }, r);
       }
     }
@@ -2000,56 +2023,63 @@
     }
     aiStep(dt, level, runners, fx) {
       this.tickTimers(dt);
+      const df = AI_DIFFS[this.aiDiff] || AI_DIFFS.normal;
       let target = null, best = Infinity, canSee = false, heard = null;
       for (const r of runners) {
         const d = dist(this.x, this.y, r.x, r.y);
-        const see = d < 920 && hasLineOfSight(this.x, this.y - 14, r.x, r.y, level.rects);
+        const see = d < df.vision && hasLineOfSight(this.x, this.y - 14, r.x, r.y, level.rects);
         const score = see ? d : d + 5000;
         if (score < best) { best = score; target = r; canSee = see; }
-        if (d < 650 && r.noiseLevel > 0.3) heard = r;
+        if (d < df.hear && r.noiseLevel > (this.aiDiff === 'extra' ? 0.16 : 0.3)) heard = r;
       }
       const d = target ? dist(this.x, this.y, target.x, target.y) : 9999;
-      if (canSee) { this.lastKnownX = target.x; this.lastKnownY = target.y; }
+      if (canSee) {
+        this.lastKnownX = target.x + (this.aiDiff === 'extra' ? clamp(target.vx * 0.18, -90, 90) : 0);
+        this.lastKnownY = target.y;
+      }
       const chase = () => { this.state = 'CHASE'; if (this.screechCooldown <= 0) { this.screechCooldown = 4.5; fx({ e: 'spotted', x: this.x, y: this.y }, target); } };
       const investigate = t => { this.lastKnownX = heard.x; this.lastKnownY = heard.y; this.state = 'INVESTIGATE'; this.stateTimer = t; };
-      if (this.state === 'RECOVER') { if (this.stateTimer <= 0) { this.state = canSee ? 'CHASE' : 'SEARCH'; this.stateTimer = 4; } }
+      if (this.state === 'RECOVER') { if (this.stateTimer <= 0) { this.state = canSee ? 'CHASE' : 'SEARCH'; this.stateTimer = df.searchTime; } }
       else if (this.state === 'WINDUP') {
         if (this.stateTimer <= 0) {
-          if (target) this.slash(Math.atan2(target.y - this.y, target.x - this.x), runners, fx);
-          this.state = 'RECOVER'; this.stateTimer = 0.38;
+          if (target) {
+            const leadT = (this.aiDiff === 'hard' || this.aiDiff === 'extra') ? 0.08 : 0;
+            this.slash(Math.atan2(target.y + target.vy * leadT - this.y, target.x + target.vx * leadT - this.x), runners, fx);
+          }
+          this.state = 'RECOVER'; this.stateTimer = df.recover;
         }
-      } else if (this.state === 'WAIT') { if (canSee || heard || d < 490) chase(); }
-      else if (this.state === 'PATROL') { if (canSee) chase(); else if (heard) investigate(4); }
+      } else if (this.state === 'WAIT') { if (canSee || heard || d < df.wake) chase(); }
+      else if (this.state === 'PATROL') { if (canSee) chase(); else if (heard) investigate(df.searchTime); }
       else if (this.state === 'INVESTIGATE') {
         if (canSee) chase();
-        else if (dist(this.x, this.y, this.lastKnownX, this.lastKnownY) < 60 || this.stateTimer <= 0) { this.state = 'SEARCH'; this.stateTimer = 4; }
-      } else if (this.state === 'SEARCH') { if (canSee) chase(); else if (heard) investigate(3.5); else if (this.stateTimer <= 0) this.state = 'PATROL'; }
+        else if (dist(this.x, this.y, this.lastKnownX, this.lastKnownY) < 60 || this.stateTimer <= 0) { this.state = 'SEARCH'; this.stateTimer = df.searchTime; }
+      } else if (this.state === 'SEARCH') { if (canSee) chase(); else if (heard) investigate(df.searchTime * 0.85); else if (this.stateTimer <= 0) this.state = 'PATROL'; }
       else if (this.state === 'CHASE') {
-        if (!canSee && dist(this.x, this.y, this.lastKnownX, this.lastKnownY) < 55) { this.state = 'SEARCH'; this.stateTimer = 4.5; }
-        else if (d < this.type.range - 10 && this.attackCooldown <= 0 && canSee) { this.state = 'WINDUP'; this.stateTimer = this.kind === 1 ? 0.36 : 0.24; }
+        if (!canSee && dist(this.x, this.y, this.lastKnownX, this.lastKnownY) < 55) { this.state = 'SEARCH'; this.stateTimer = df.searchTime; }
+        else if (d < this.type.range - 10 && this.attackCooldown <= 0 && canSee) { this.state = 'WINDUP'; this.stateTimer = (this.kind === 1 ? 0.36 : 0.24) * df.windup; }
         if (this.state === 'CHASE' && canSee && this.lungeCooldown <= 0) {
-          const use = [d > 220 && d < 450, d < 170, d > 200 && d < 440, d > 260 && d < 600, d < 380][this.kind];
-          if (use) this.special(Math.atan2(target.y - this.y, target.x - this.x), level, runners, fx, 2.2);
+          const use = [d > 200 && d < 480, d < 185, d > 190 && d < 460, d > 250 && d < 620, d < 400][this.kind];
+          if (use) this.special(Math.atan2(target.y - this.y, target.x - this.x), level, runners, fx, df.spCdScale);
         }
       }
       let tx = this.x, ty = this.y, sp = 0;
       if (this.state === 'PATROL') {
         const wp = level.waypoints[this.patrolIndex % level.waypoints.length];
-        tx = wp.x; ty = wp.y; sp = 210;
+        tx = wp.x; ty = wp.y; sp = df.patrolSp;
         if (dist(this.x, this.y, wp.x, wp.y) < 75) this.patrolIndex = (this.patrolIndex + 1) % level.waypoints.length;
-      } else if (this.state === 'INVESTIGATE') { tx = this.lastKnownX; ty = this.lastKnownY; sp = 295; }
-      else if (this.state === 'SEARCH') { tx = this.lastKnownX + Math.sin(GameState.time * 2.2) * 140; ty = this.lastKnownY; sp = 190; }
+      } else if (this.state === 'INVESTIGATE') { tx = this.lastKnownX; ty = this.lastKnownY; sp = df.investSp; }
+      else if (this.state === 'SEARCH') { tx = this.lastKnownX + Math.sin(GameState.time * 2.2) * (this.aiDiff === 'extra' ? 210 : 140); ty = this.lastKnownY; sp = df.searchSp; }
       else if (this.state === 'CHASE') {
-        if (canSee) { tx = target.x + clamp(target.vx * 0.3, -140, 140); ty = target.y + clamp(target.vy * 0.2, -90, 90); }
+        if (canSee) { tx = target.x + clamp(target.vx * df.lead, -190, 190); ty = target.y + clamp(target.vy * (df.lead * 0.67), -120, 120); }
         else { const wp = this.bestWaypoint(level.waypoints, this.lastKnownX, this.lastKnownY); tx = wp.x; ty = wp.y; }
-        sp = 375 * this.type.speed * (this.lungeTimer > 0 ? 1.35 : 1) * (1 + 0.04 * Math.max(0, runners.length - 1));
-      } else if (this.state === 'WINDUP' && target) { tx = target.x; ty = target.y; sp = 120; }
+        sp = df.chaseSp * this.type.speed * (this.lungeTimer > 0 ? 1.35 : 1) * (1 + 0.04 * Math.max(0, runners.length - 1));
+      } else if (this.state === 'WINDUP' && target) { tx = target.x; ty = target.y; sp = this.aiDiff === 'extra' ? 200 : 120; }
       const dx = tx - this.x, dy = ty - this.y;
       if (Math.abs(dx) > 12) this.facing = Math.sign(dx);
       if (sp > 0) this.vx = lerp(this.vx, Math.sign(dx) * Math.min(sp, Math.abs(dx) * 4), Math.min(1, 7.5 * dt));
       else this.vx *= Math.pow(0.15, dt);
-      if ((this.wallAhead(level, 18) || Math.abs(dy) > 75) && dy < -30 && sp > 0) this.vy = lerp(this.vy, -340, Math.min(1, 8 * dt));
-      else if (this.grounded && dy < -95 && sp > 0) { this.vy = -590; this.grounded = false; }
+      if ((this.wallAhead(level, 18) || Math.abs(dy) > 75) && dy < -30 && sp > 0) this.vy = lerp(this.vy, df.climbSp, Math.min(1, 8 * dt));
+      else if (this.grounded && dy < -95 && sp > 0) { this.vy = df.leapSp; this.grounded = false; }
       else this.vy += 880 * dt;
       this.collide(dt, level);
       this.animateArms(dt, target, d);
@@ -2189,8 +2219,8 @@
       c.restore();
     }
   }
-
-  const glowCache = new Map();
+// === PART 2/4 END ===
+const glowCache = new Map();
   function glowSprite(color) {
     let s = glowCache.get(color);
     if (!s) {
@@ -2230,9 +2260,10 @@
     const y = info.y !== undefined ? info.y : spawn.y;
     const kind = validKind(info.kind) ? info.kind : GameState.stageIndex;
     const wait = !!info.ai && GameState.netMode === 'solo' && GameState.soloRole === 'runner' && lv.hunterStartWait;
-    const playerHunterClimb = role === 'hunter' && !info.ai &&
-      (isOnline() || GameState.netMode === 'solo');
+    const playerHunterClimb = role === 'hunter' && !info.ai && (isOnline() || GameState.netMode === 'solo');
     const body = role === 'runner' ? new Runner(x, y, skin) : new Hunter(x, y, wait, skin, kind, playerHunterClimb);
+    body.isAi = !!info.ai;
+    body.aiDiff = validDiff(info.diff) ? info.diff : (GameState.aiDiff || 'normal');
     return { id: info.id, name: info.name || '', role, ai: !!info.ai, skins: info.skins, body, status: 'alive', revive: 0,
       input: null, seq: 0, inAt: 0, jc: 0, sc: 0, lc: 0, pj: false, ps: false, pl: false, atkVt: undefined,
       buf: [], trailT: 0, visOffX: 0, visOffY: 0, poseReady: false };
@@ -2255,16 +2286,17 @@
     Camera.zoom = 1; Camera.shake = 0;
     GuestSync.reset();
     const boss = huntersOf()[0];
-    showToast(boss ? `${World.level.name}  ／  鬼: ${boss.body.type.name}` : World.level.name, 2.8);
+    const diffTag = boss && boss.ai ? ` [${(AI_DIFFS[boss.body.aiDiff] || AI_DIFFS.normal).label}]` : '';
+    showToast(boss ? `${World.level.name}  ／  鬼: ${boss.body.type.name}${diffTag}` : World.level.name, 2.8);
     updateTouchVisibility(); updateHUD(true);
   }
 
   function soloRoster() {
-    const role = GameState.soloRole;
+    const role = GameState.soloRole, diff = GameState.aiDiff || 'normal';
     const mine = { id: 'me', name: '', role, skins: Profile.skins };
     return role === 'runner'
-      ? [mine, { id: 'ai', role: 'hunter', ai: true, skins: cleanSkins(null) }]
-      : [{ id: 'ai', role: 'runner', ai: true, skins: cleanSkins(null) }, mine];
+      ? [mine, { id: 'ai', role: 'hunter', ai: true, diff, skins: cleanSkins(null) }]
+      : [{ id: 'ai', role: 'runner', ai: true, diff, skins: cleanSkins(null) }, mine];
   }
   const versusRoster = () => [
     { id: 'me', name: '1P', role: 'runner', skins: Profile.skins },
@@ -2282,7 +2314,7 @@
   // =========================================================================
   function buzz(ms) { if (Settings.vibrate && isTouchDevice && navigator.vibrate) { try { navigator.vibrate(ms); } catch (_) {} } }
   function playFx(ev) {
-    const by = World.actors.find(a => a.id === ev.by), who = World.actors.find(a => a.id === ev.id);
+    const who = World.actors.find(a => a.id === ev.id);
     const f = focusActor(); if (!f) return;
     const mine = ev.by === myId || ev.id === myId;
     const d = dist(f.body.x, f.body.y, ev.x || f.body.x, ev.y || f.body.y);
@@ -2427,7 +2459,8 @@
       let touched = false;
       for (const h of huntersOf()) {
         if (r.invuln <= 0 && dist(h.body.x, h.body.y, r.x, r.y) < h.body.radius + r.radius + 6) {
-          touched = true; r.health = Math.max(0, r.health - 62 * dt); r.vx *= Math.pow(0.3, dt);
+          const mul = h.ai ? (AI_DIFFS[h.body.aiDiff] || AI_DIFFS.normal).dmgMul : 1;
+          touched = true; r.health = Math.max(0, r.health - 62 * mul * dt); r.vx *= Math.pow(0.3, dt);
           if (a.id === myId) { addCameraShake(1.5); GameState.glitchTimer = 0.08; }
         }
       }
@@ -2541,7 +2574,7 @@
       GameState.netMode = 'host'; myId = 'host';
       ext('ensureIdentity');
       const pref = prefRole === 'hunter' ? 'hunter' : 'runner';
-      this.lobby = { stage: GameState.stageIndex, aiKind: -1, players: [{ id: 'host', name: Profile.name, role: pref, kind: -1, skins: Profile.skins, ping: 0, fid: ext('fid') || null }], playing: false };
+      this.lobby = { stage: GameState.stageIndex, aiKind: -1, aiDiff: GameState.aiDiff || 'normal', players: [{ id: 'host', name: Profile.name, role: pref, kind: -1, skins: Profile.skins, ping: 0, fid: ext('fid') || null }], playing: false };
       this.kind = kind;
       this.every(1000, () => this.hostHeartbeat());
       setOverlayState('LOBBY');
@@ -2597,7 +2630,7 @@
         return { id: p.id, name: p.name, role, kind: role === 'hunter' ? p.kind : undefined, skins: p.skins };
       });
       if (!roster.some(p => p.role === 'runner')) { roster[roster.length - 1].role = 'runner'; hunters--; }
-      if (!hunters) roster.push({ id: 'ai', name: 'AI', role: 'hunter', kind: L.aiKind, ai: true, skins: cleanSkins(null) });
+      if (!hunters) roster.push({ id: 'ai', name: 'AI', role: 'hunter', kind: L.aiKind, diff: L.aiDiff || 'normal', ai: true, skins: cleanSkins(null) });
       World.round++; this.roster = roster; this.events = []; this.relEvents = []; this.rtEvents = []; this.snapSeq = 0;
       loadStage(L.stage, roster);
       for (const l of this.links.values()) l.rel({ t: 'start', stage: L.stage, roster, round: World.round, you: l.id });
@@ -2682,7 +2715,7 @@
           World.actors = World.actors.filter(a => a.id !== link.id);
           if (this.roster) this.roster = this.roster.filter(a => a.id !== link.id);
           this.broadcast({ t: 'gone', id: link.id });
-          if (!huntersOf().length) { const info = { id: 'ai', name: 'AI', role: 'hunter', kind: this.lobby.aiKind, ai: true, skins: cleanSkins(null) }; World.actors.push(makeActor(info, 0)); this.roster.push(info); this.broadcast({ t: 'roster', roster: this.roster }); }
+          if (!huntersOf().length) { const info = { id: 'ai', name: 'AI', role: 'hunter', kind: this.lobby.aiKind, diff: this.lobby.aiDiff || 'normal', ai: true, skins: cleanSkins(null) }; World.actors.push(makeActor(info, 0)); this.roster.push(info); this.broadcast({ t: 'roster', roster: this.roster }); }
           if (!runnersOf().length) this.backToLobby();
         }
         this.resetCountdown(); this.broadcastLobby();
@@ -2957,8 +2990,8 @@
       return base;
     });
   }
-// === PART 2 END ===
- // =========================================================================
+
+  // =========================================================================
   // GUEST: client-side prediction + reconciliation + Hermite interpolation
   // =========================================================================
   const hermite = (p0, v0, p1, v1, t, span) => {
@@ -3512,8 +3545,8 @@
     Input.p2Jump = Input.p2Slash = Input.p2Lunge = false;
     return c;
   }
-
-  // =========================================================================
+// === PART 3/4 END ===
+// =========================================================================
   // SCREENS / HUD / FPS BADGE
   // =========================================================================
   const screens = {};
@@ -3598,6 +3631,24 @@
     }
     const shown = validKind(picked) ? picked : L.stage;
     $('lobby-kind-desc').textContent = (validKind(picked) ? '' : 'ステージの鬼: ') + `${KINDS[shown].name} — ${KINDS[shown].desc}`;
+
+    const showAiDiff = !hunterP;
+    $('lobby-diff-lbl').classList.toggle('hidden', !showAiDiff);
+    const diffBox = $('lobby-diffs');
+    diffBox.classList.toggle('hidden', !showAiDiff);
+    diffBox.textContent = '';
+    if (showAiDiff) {
+      const curDiff = validDiff(L.aiDiff) ? L.aiDiff : 'normal';
+      for (const dk of ['easy', 'normal', 'hard', 'extra']) {
+        const db = document.createElement('button');
+        db.className = 'btn secondary chip' + (curDiff === dk ? ' active-opt' : '');
+        db.textContent = AI_DIFFS[dk].label;
+        db.disabled = !isHost;
+        db.onclick = () => { if (GameState.netMode === 'host') { Net.lobby.aiDiff = dk; Net.broadcastLobby(); } };
+        diffBox.appendChild(db);
+      }
+    }
+
     $('lobby-hunter').disabled = !!hunterP && hunterP.id !== myId;
     document.querySelectorAll('.lobby-stage').forEach(b => { b.classList.toggle('active-opt', +b.dataset.stage === L.stage); b.disabled = !isHost; });
     const start = $('btn-lobby-start');
@@ -3642,7 +3693,7 @@
     let role = mine.role === 'hunter' ? `鬼: ${mine.body.type.name}` : 'RUNNER (逃げる役)';
     if (mine.role === 'hunter') $('touch-lunge-btn').style.opacity = mine.body.lungeCooldown > 0 ? 0.4 : 1;
     if (GameState.netMode === 'local2p') role = '1P RUNNER vs 2P HUNTER';
-    else role += isOnline() ? (GameState.netMode === 'guest' ? ` · ${Net.ping}ms` : ' · HOST') : ' · SOLO';
+    else role += isOnline() ? (GameState.netMode === 'guest' ? ` · ${Net.ping}ms` : ' · HOST') : ` · SOLO (${(AI_DIFFS[GameState.aiDiff] || AI_DIFFS.normal).label})`;
     if (mine.role === 'runner' && mine.status !== 'alive') role = mine.status === 'down' ? 'DOWN - 仲間の蘇生待ち' : 'ESCAPED - 観戦中';
     setText('hud-role-pill', role);
     setText('hud-tip-text', GameState.netMode === 'local2p' ? '1P: WASD + Mouse + Space | 2P: Arrows + Enter/Slash + R-Shift'
@@ -3747,6 +3798,16 @@
   const pickGroup = (ids, sel) => ids.forEach(i => $(i).classList.toggle('active-opt', i === sel));
   on('role-runner', () => { GameState.soloRole = 'runner'; pickGroup(['role-runner', 'role-hunter'], 'role-runner'); });
   on('role-hunter', () => { GameState.soloRole = 'hunter'; pickGroup(['role-runner', 'role-hunter'], 'role-hunter'); });
+
+  const syncDiffBtns = () => document.querySelectorAll('.diff-btn').forEach(b => b.classList.toggle('active-opt', b.dataset.diff === GameState.aiDiff));
+  syncDiffBtns();
+  document.querySelectorAll('.diff-btn').forEach(btn => btn.addEventListener('click', () => {
+    if (!validDiff(btn.dataset.diff)) return;
+    GameState.aiDiff = btn.dataset.diff;
+    store.set('grip_ai_diff', GameState.aiDiff);
+    syncDiffBtns();
+  }));
+
   for (const [id, r] of [['host-role-auto', 'auto'], ['host-role-runner', 'runner'], ['host-role-hunter', 'hunter']])
     on(id, () => { prefRole = r; pickGroup(['host-role-auto', 'host-role-runner', 'host-role-hunter'], id); });
   document.querySelectorAll('.stage-btn:not(.lobby-stage)').forEach(btn => btn.addEventListener('click', () => {
@@ -4268,7 +4329,7 @@
     requestAnimationFrame(frame);
   }
 
-  window.__grip = { World, Net, GameState, Settings, GuestSync };
+  window.__grip = { World, Net, GameState, Settings, GuestSync, AI_DIFFS };
   window.GripCore = {
     Ext, Net, GameState, World, Profile, MqttLite, SIGNAL_BROKERS, MAX_PLAYERS, store, cleanName, cleanSkin,
     setOverlayState, setNetStatus, showToast, lobbyNote, renderLobby, myId: () => myId,
