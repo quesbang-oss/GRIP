@@ -3808,4 +3808,764 @@
     const threat = Math.max(f.role === 'runner' ? clamp((550 - (World.near || 9999)) / 550, 0, 0.25) : 0, clamp((100 - hp) / 140, 0, 0.45));
     if (threat > 0.02) {
       const g = ctx.createRadialGradient(VIEW_W / 2, VIEW_H / 2, VIEW_H * 0.22, VIEW_W / 2, VIEW_H / 2, Math.max(VIEW_W, VIEW_H) * 0.72);
-      g.addColorStop(0, 'rgba(0,0,0,0)'
+      g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, `rgba(170, 8, 24, ${threat})`);
+      ctx.fillStyle = g; ctx.fillRect(0, 0, VIEW_W, VIEW_H);
+    }
+  }
+  function drawTag(a) {
+    const b = a.body, y = b.y - (a.role === 'hunter' ? 68 : 40);
+    ctx.font = 'bold 13px "Trebuchet MS", sans-serif'; ctx.textAlign = 'center';
+    ctx.lineWidth = 3.5; ctx.strokeStyle = '#000'; ctx.strokeText(a.name, b.x, y);
+    ctx.fillStyle = a.id === myId ? '#4ee47a' : a.role === 'hunter' ? '#ff6b7a' : '#ede6f2'; ctx.fillText(a.name, b.x, y);
+    if (a.status === 'down') {
+      ctx.lineWidth = 5; ctx.strokeStyle = 'rgba(255,42,64,0.6)'; ctx.beginPath(); ctx.arc(b.x, b.y, 34, 0, Math.PI * 2); ctx.stroke();
+      ctx.strokeStyle = '#4ee47a'; ctx.beginPath(); ctx.arc(b.x, b.y, 34, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * clamp(a.revive / 2, 0, 1)); ctx.stroke();
+    }
+  }
+  function drawOffscreen() {
+    const m = me(); if (!m || m.role !== 'runner') return;
+    for (const a of runnersOf()) {
+      if (a === m || a.status === 'escaped') continue;
+      const x = (a.body.x - Camera.x - VIEW_W / 2) * Camera.zoom + VIEW_W / 2, y = (a.body.y - Camera.y - VIEW_H / 2) * Camera.zoom + VIEW_H / 2;
+      if (x > 0 && x < VIEW_W && y > 0 && y < VIEW_H) continue;
+      const g = Math.atan2(y - VIEW_H / 2, x - VIEW_W / 2);
+      ctx.save(); ctx.translate(clamp(x, 40, VIEW_W - 40), clamp(y, VIEW_H * 0.2, VIEW_H * 0.66)); ctx.rotate(g);
+      ctx.fillStyle = a.status === 'down' ? '#ff2a40' : '#4ee47a';
+      ctx.beginPath(); ctx.moveTo(18, 0); ctx.lineTo(-10, -12); ctx.lineTo(-10, 12); ctx.closePath(); ctx.fill(); ctx.restore();
+    }
+  }
+  function drawSpeedLines(f) {
+    const b = f.body, speed = Math.hypot(b.vx, b.vy);
+    if (lowFx || speed < 650 || GameState.mode !== 'PLAYING') return;
+    const g = Math.atan2(b.vy, b.vx), R = Math.hypot(VIEW_W, VIEW_H) / 2;
+    ctx.strokeStyle = `rgba(255,255,255,${clamp((speed - 650) / 2400, 0, 0.28)})`; ctx.lineWidth = 2;
+    ctx.beginPath();
+    for (let i = 0; i < 16; i++) {
+      const off = (Math.random() - 0.5) * VIEW_H * 1.6, along = (0.45 + Math.random() * 0.4) * R * (Math.random() < 0.5 ? -1 : 1), len = 60 + Math.random() * 140;
+      const x = VIEW_W / 2 + Math.cos(g) * along - Math.sin(g) * off, y = VIEW_H / 2 + Math.sin(g) * along + Math.cos(g) * off;
+      if (Math.abs(off) < 120) continue;
+      ctx.moveTo(x, y); ctx.lineTo(x + Math.cos(g) * len, y + Math.sin(g) * len);
+    }
+    ctx.stroke();
+  }
+  function drawTitleBackdrop() {
+    ctx.fillStyle = '#050308'; ctx.fillRect(0, 0, VIEW_W, VIEW_H);
+    ctx.fillStyle = '#110a17'; ctx.beginPath(); ctx.arc(VIEW_W * 0.78, VIEW_H * 0.55, Math.min(VIEW_W, VIEW_H) * 0.3, 0, Math.PI * 2); ctx.fill();
+    const g = glowSprite('#ff2a40');
+    for (const [x, y, r] of [[0.74, 0.48, 9], [0.81, 0.49, 6.5]]) {
+      ctx.drawImage(g, VIEW_W * x - r * 4, VIEW_H * y - r * 4, r * 8, r * 8);
+      ctx.fillStyle = '#ff2a40'; ctx.beginPath(); ctx.arc(VIEW_W * x, VIEW_H * y, r, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+  function drawParallax() {
+    const theme = World.level.theme;
+    ctx.save(); ctx.translate(-Camera.x * 0.22, -Camera.y * 0.15);
+    if (theme === 'playground') {
+      ctx.strokeStyle = '#191024'; ctx.lineWidth = 8;
+      ctx.beginPath(); ctx.arc(620, 360, 230, 0, Math.PI * 2); ctx.stroke();
+      for (let i = 0; i < 10; i++) {
+        const a = (i / 10) * Math.PI * 2 + GameState.time * 0.03;
+        ctx.beginPath(); ctx.moveTo(620, 360); ctx.lineTo(620 + Math.cos(a) * 230, 360 + Math.sin(a) * 230); ctx.stroke();
+        ctx.fillStyle = '#21142f'; ctx.fillRect(608 + Math.cos(a) * 230, 360 + Math.sin(a) * 230, 24, 22);
+      }
+      ctx.fillStyle = '#130b1d';
+      for (let x = 200; x < 1600; x += 480) { ctx.beginPath(); ctx.moveTo(x, 760); ctx.lineTo(x + 120, 480); ctx.lineTo(x + 240, 760); ctx.closePath(); ctx.fill(); }
+    } else if (theme === 'facility') {
+      ctx.fillStyle = '#0b161d'; ctx.strokeStyle = '#142a36'; ctx.lineWidth = 4;
+      for (let x = 260; x < 1800; x += 380) { ctx.fillRect(x, 180, 110, 480); ctx.strokeRect(x, 180, 110, 480); }
+    } else if (theme === 'sewer') {
+      ctx.fillStyle = '#0a1711';
+      for (let x = 120; x < 1800; x += 300) { ctx.fillRect(x, 0, 36, 900); ctx.fillRect(x - 40, 160, 120, 28); }
+    } else {
+      ctx.strokeStyle = '#210910'; ctx.lineWidth = 6;
+      for (let x = 140; x < 1900; x += 240) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, 1000); ctx.stroke(); }
+    }
+    ctx.restore();
+  }
+  const BLOCKS = { carnival: ['#2b1623', '#612034'], wood: ['#332018', '#5e3d2b'], metal: ['#1b222b', '#354457'], pipe: ['#1e2c26', '#3a594a'], ground: ['#15111c', '#282036'] };
+  function drawBlock(r) {
+    const [fill, top] = BLOCKS[r.style] || ['#201929', '#352845'];
+    ctx.fillStyle = fill; ctx.fillRect(r.x, r.y, r.w, r.h);
+    ctx.fillStyle = top; ctx.fillRect(r.x, r.y, r.w, Math.min(10, r.h));
+    if (r.style === 'carnival' && r.w > 120) {
+      ctx.fillStyle = 'rgba(217, 38, 56, 0.16)';
+      for (let x = r.x + 12; x < r.x + r.w - 20; x += 48) ctx.fillRect(x, r.y + 10, 18, Math.min(40, r.h - 10));
+    }
+    ctx.strokeStyle = '#000'; ctx.lineWidth = 3.5; ctx.strokeRect(r.x, r.y, r.w, r.h);
+  }
+  function drawCheckpoint(cp) {
+    ctx.fillStyle = '#181d26'; ctx.strokeStyle = '#000'; ctx.lineWidth = 3;
+    ctx.fillRect(cp.x - 16, cp.y - 54, 32, 54); ctx.strokeRect(cp.x - 16, cp.y - 54, 32, 54);
+    ctx.fillStyle = cp.activated ? '#4ee47a' : '#f5b942';
+    ctx.beginPath(); ctx.arc(cp.x, cp.y - 36, 7, 0, Math.PI * 2); ctx.fill();
+  }
+  function drawKey(k) {
+    ctx.save(); ctx.translate(k.x, k.y + Math.sin(GameState.time * 4 + k.id) * 6);
+    ctx.fillStyle = '#f5b942'; ctx.strokeStyle = '#000'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(-8, 0, 10, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillRect(0, -3, 20, 6); ctx.strokeRect(0, -3, 20, 6); ctx.fillRect(12, 3, 5, 7); ctx.strokeRect(12, 3, 5, 7);
+    ctx.restore();
+  }
+  function drawExitDoor(ed) {
+    const open = World.door;
+    ctx.fillStyle = open ? '#123821' : '#331218'; ctx.strokeStyle = '#000'; ctx.lineWidth = 4;
+    ctx.fillRect(ed.x, ed.y, ed.w, ed.h); ctx.strokeRect(ed.x, ed.y, ed.w, ed.h);
+    ctx.fillStyle = open ? '#4ee47a' : '#ff2a40'; ctx.font = 'bold 13px Impact, sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText(open ? 'EXIT OPEN' : 'LOCKED', ed.x + ed.w / 2, ed.y - 10);
+    if (!open) {
+      ctx.strokeStyle = '#f5b942'; ctx.beginPath();
+      ctx.moveTo(ed.x + 10, ed.y + 30); ctx.lineTo(ed.x + ed.w - 10, ed.y + ed.h - 30);
+      ctx.moveTo(ed.x + ed.w - 10, ed.y + 30); ctx.lineTo(ed.x + 10, ed.y + ed.h - 30); ctx.stroke();
+    }
+  }
+  function drawReticle() {
+    const a = me(); if (!a || a.status !== 'alive') return;
+    if (document.body.classList.contains('touch-ui') && Settings.scheme === 'easy') {
+      if (a.role === 'runner' && Easy.target) { ctx.strokeStyle = '#4ee47a'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(Easy.target.x, Easy.target.y, 13, 0, Math.PI * 2); ctx.stroke(); }
+      return;
+    }
+    if (document.body.classList.contains('touch-ui') && !Input.touchAimActive && !Input.canvasTouchHold) return;
+    const p = aimPoint(a.body);
+    ctx.strokeStyle = a.role === 'hunter' ? '#ff2a40' : (Input.leftArmHold || Input.rightArmHold) ? '#4ee47a' : 'rgba(255,255,255,0.45)';
+    ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(p.x, p.y, 10, 0, Math.PI * 2); ctx.stroke();
+    if (a.role === 'runner' || a.body.rig) {
+      ctx.strokeStyle = 'rgba(255,255,255,0.08)'; ctx.lineWidth = 1.5; ctx.setLineDash([6, 6]);
+      ctx.beginPath(); ctx.arc(a.body.x, a.body.y, (a.body.rig || a.body).arms.left.maxLen, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
+    }
+  }
+  // Half-resolution light mask with pre-rendered sprites: far cheaper than gradients per frame.
+  function drawDarkness(sx, sy) {
+    const f = focusActor(), near = World.near || 9999;
+    const dim = f.role === 'runner' ? clamp((450 - near) / 450, 0, 0.08) : 0;
+    lightCtx.setTransform(0.5, 0, 0, 0.5, 0, 0);
+    lightCtx.globalCompositeOperation = 'source-over';
+    lightCtx.clearRect(0, 0, VIEW_W, VIEW_H);
+    lightCtx.fillStyle = `rgba(3, 2, 6, ${clamp(Settings.darkness + dim, 0.4, 0.96)})`;
+    lightCtx.fillRect(0, 0, VIEW_W + 2, VIEW_H + 2);
+    lightCtx.globalCompositeOperation = 'destination-out';
+    const toS = (x, y) => [(x - Camera.x - VIEW_W / 2) * Camera.zoom + VIEW_W / 2 + sx, (y - Camera.y - VIEW_H / 2) * Camera.zoom + VIEW_H / 2 + sy];
+    const hole = (img, x, y, r) => { if (x + r > 0 && x - r < VIEW_W && y + r > 0 && y - r < VIEW_H) lightCtx.drawImage(img, x - r, y - r, r * 2, r * 2); };
+    const pulse = Math.sin(GameState.time * 4.5) * 14;
+    const lit = GameState.netMode === 'local2p' ? World.actors : [f];
+    for (const a of lit) hole(actorHole, ...toS(a.body.x, a.body.y), ((a.role === 'hunter' ? 430 : 320) + pulse) * Camera.zoom);
+    if (isOnline()) for (const a of World.actors) if (a !== f && a.role === f.role && a.status !== 'escaped') hole(actorHole, ...toS(a.body.x, a.body.y), 180 * Camera.zoom);
+    const flicker = near < 500 && Math.sin(GameState.time * 31) > 0.72 ? 0.35 : 1;
+    for (const l of World.level.lights) {
+      const k = (1 - (Math.sin(GameState.time * 26 + l.x) * 0.5 + 0.5) * l.flicker) * flicker;
+      hole(lampHole, ...toS(l.x, l.y), l.r * k * Camera.zoom);
+    }
+    ctx.drawImage(lightCanvas, 0, 0, lightCanvas.width * 2, lightCanvas.height * 2);
+    if (lowFx) return;
+    ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.22;
+    for (const l of World.level.lights) {
+      const [x, y] = toS(l.x, l.y), r = l.r * 0.65 * flicker * Camera.zoom;
+      if (x + r < 0 || x - r > VIEW_W || y + r < 0 || y - r > VIEW_H) continue;
+      ctx.drawImage(glowSprite(l.color), x - r, y - r, r * 2, r * 2);
+    }
+    ctx.restore();
+  }
+
+  function frame(now) {
+    const ms = now - lastTime;
+    tick(now);
+    // Auto quality: drop to low effects after sustained slow frames.
+    if (Settings.quality === 'auto' && slowTime < 2 && GameState.mode === 'PLAYING' && ms < 100) {
+      frameAvg = frameAvg * 0.95 + ms * 0.05;
+      slowTime = frameAvg > 24 ? slowTime + ms / 1000 : 0;
+      if (slowTime >= 2) resizeViewport();
+    }
+    render();
+    if (GameState.mode === 'CUSTOM') drawPreview();
+    requestAnimationFrame(frame);
+  }
+
+  // ---------- invite links ----------
+  setOverlayState('TITLE');
+  if (location.hash) {
+    const hash = location.hash;
+    history.replaceState(null, '', location.pathname + location.search);
+    if (hash.startsWith('#room=')) {
+      const code = hash.slice(6).replace(/\D/g, '').slice(0, 6);
+      if (code) { setOverlayState('ONLINE'); inputRoomCode.value = code; Net.joinRoom(code); }
+    } else if (hash.startsWith('#offer=')) {
+      setOverlayState('ONLINE'); sdpRemote.value = decodeURIComponent(hash.slice(7)); pasteAndJoin(sdpRemote.value);
+    }
+  }
+  window.__grip = { World, Net, GameState, Settings };
+  // Narrow interface for the community script below.
+  window.GripCore = {
+    Ext, Net, GameState, World, Profile, MqttLite, SIGNAL_BROKERS, MAX_PLAYERS, store, cleanName, cleanSkin,
+    setOverlayState, setNetStatus, showToast, lobbyNote, myId: () => myId,
+    // Position of a player's head in CSS pixels, or null when not visible.
+    screenPos(id) {
+      if (!World.level || (GameState.mode !== 'PLAYING' && GameState.mode !== 'PAUSED')) return null;
+      const a = World.actors.find(q => q.id === id); if (!a || a.status === 'escaped') return null;
+      const k = canvas.clientWidth / VIEW_W, j = canvas.clientHeight / VIEW_H;
+      const x = ((a.body.x - Camera.x - VIEW_W / 2) * Camera.zoom + VIEW_W / 2) * k;
+      const y = ((a.body.y - (a.role === 'hunter' ? 62 : 34) - Camera.y - VIEW_H / 2) * Camera.zoom + VIEW_H / 2) * j;
+      return x < 0 || x > canvas.clientWidth || y < 0 || y > canvas.clientHeight ? null : { x, y };
+    }
+  };
+  requestAnimationFrame(frame);
+
+
+})();
+
+</script>
+<script>
+// Community features (stamps, friends, friend-only rooms). Kept apart from the game:
+// if anything here fails, solo and online play keep working.
+(() => {
+  'use strict';
+  const G = window.GripCore;
+  if (!G) return;
+  const { Ext, Net, GameState, World, Profile, store, cleanName } = G;
+  const $ = id => document.getElementById(id);
+  const on = (id, type, fn) => { const el = $(id); if (el) el.addEventListener(type, fn); };
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+  const wrapper = $('game-wrapper');
+  const isOnline = () => GameState.netMode === 'host' || GameState.netMode === 'guest';
+  const safe = (label, fn) => { try { fn(); } catch (e) { console.warn(label, e); } };
+  async function copyText(text, input) {
+    try { await navigator.clipboard.writeText(text); return true; } catch (_) {}
+    if (input) { input.focus(); input.select(); try { return document.execCommand('copy'); } catch (_) {} }
+    return false;
+  }
+
+  // =====================================================================
+  // STAMPS
+  // =====================================================================
+  safe('stamps', () => {
+    // [label, eyes, mouth, pose, extra, animation]
+    const STAMPS = [
+      ['NICE!', 'happy', 'grin', 'thumb', 'spark', 'bounce'], ['GG!', 'closed', 'smile', 'clap', 'sweat', ''],
+      ['LOL', 'closed', 'laugh', 'belly', 'tears', 'shake'], ['HELP!', 'wide', 'open', 'upboth', 'bang', 'shake'],
+      ['RUN!', 'wide', 'open', 'run', 'speed', 'run'], ['HIDE!', 'side', 'flat', 'hide', 'box', ''],
+      ['WATCH OUT!', 'wide', 'flat', 'point', 'warn', 'bounce'], ['NOOO!', 'x', 'scream', 'cheeks', 'gloom', 'shake'],
+      ['YES!', 'happy', 'laugh', 'upboth', 'spark', 'bounce'], ['WHAT!?', 'uneven', 'o', 'shrug', 'question', ''],
+      ['SORRY', 'sad', 'frown', 'pray', 'sweat', ''], ['THANKS!', 'happy', 'smile', 'pray', 'heart', 'bounce'],
+      ['BRUH', 'half', 'flat', 'down', 'dots', ''], ['PANIC!', 'spiral', 'wavy', 'flail', 'sweat', 'shake'],
+      ['COME HERE!', 'happy', 'open', 'beckon', 'arrow', 'bounce'], ['WAIT!', 'wide', 'o', 'stop', 'bang', ''],
+      ['GOOD LUCK!', 'happy', 'grin', 'fist', 'flag', 'bounce'], ['BOO!', 'angry', 'scream', 'claws', 'dark', 'shake'],
+      ["I'M WATCHING", 'glow', 'none', 'peek', 'night', ''], ['GG EZ?', 'half', 'tongue', 'shrug', 'note', 'bounce']
+    ];
+    const TAU = Math.PI * 2;
+    function drawStamp(cv, i, skin) {
+      const c = cv.getContext('2d'), [, eyes, mouth, pose, extra] = STAMPS[i];
+      const body = skin.body, arm = skin.arm, eye = skin.eye;
+      const lum = parseInt(body.slice(1, 3), 16) * 0.3 + parseInt(body.slice(3, 5), 16) * 0.59 + parseInt(body.slice(5, 7), 16) * 0.11;
+      const ink = lum > 140 ? '#1a1020' : '#f6ecf4';
+      c.clearRect(0, 0, 96, 96); c.save(); c.lineCap = 'round'; c.lineJoin = 'round';
+      const line = (pts, w, col) => { c.beginPath(); c.moveTo(pts[0], pts[1]); for (let n = 2; n < pts.length; n += 2) c.lineTo(pts[n], pts[n + 1]); c.lineWidth = w; c.strokeStyle = col; c.stroke(); };
+      const dot = (x, y, r, col) => { c.beginPath(); c.arc(x, y, r, 0, TAU); c.fillStyle = col; c.fill(); };
+      const txt = (t, x, y, size, col) => { c.font = `900 ${size}px Impact, sans-serif`; c.textAlign = 'center'; c.lineWidth = 3; c.strokeStyle = '#000'; c.strokeText(t, x, y); c.fillStyle = col; c.fillText(t, x, y); };
+      if (extra === 'night' || extra === 'dark') { c.fillStyle = extra === 'night' ? '#120a18' : '#3a0b18'; c.beginPath(); c.arc(48, 48, 46, 0, TAU); c.fill(); }
+      if (extra === 'speed') for (const y of [32, 50, 68]) line([2, y, 18, y], 3, '#7b6d8c');
+      // body and feet
+      c.fillStyle = body; c.strokeStyle = '#000'; c.lineWidth = 3.5;
+      c.beginPath(); c.ellipse(48, 72, 17, 17, 0, 0, TAU); c.fill(); c.stroke();
+      const feet = pose === 'run' ? [[34, 86], [66, 80]] : [[39, 89], [57, 89]];
+      for (const [x, y] of feet) { c.beginPath(); c.ellipse(x, y, 8, 5.5, 0, 0, TAU); c.fillStyle = '#14101b'; c.fill(); c.stroke(); }
+      // head
+      c.beginPath(); c.arc(48, 40, 27, 0, TAU); c.fillStyle = body; c.fill(); c.stroke();
+      // eyes
+      const L = 37, R = 59, y = 35;
+      for (const [x, side] of [[L, -1], [R, 1]]) {
+        if (eyes === 'closed') line([x - 6, y + 1, x, y - 3, x + 6, y + 1], 3, eye);
+        else if (eyes === 'happy') { c.beginPath(); c.arc(x, y + 2, 5.5, Math.PI, TAU); c.lineWidth = 3.5; c.strokeStyle = eye; c.stroke(); }
+        else if (eyes === 'x') { line([x - 5, y - 5, x + 5, y + 5], 3, eye); line([x + 5, y - 5, x - 5, y + 5], 3, eye); }
+        else if (eyes === 'half') { c.beginPath(); c.arc(x, y, 6, 0, Math.PI); c.fillStyle = eye; c.fill(); line([x - 7, y, x + 7, y], 2.5, ink); }
+        else if (eyes === 'spiral') { c.beginPath(); for (let t = 0; t < 14; t += 0.4) c.lineTo(x + Math.cos(t) * t * 0.5, y + Math.sin(t) * t * 0.5); c.lineWidth = 2; c.strokeStyle = eye; c.stroke(); }
+        else if (eyes === 'sad') { dot(x, y + 2, 4, eye); line([x - 7, y - 4 - side * -3, x + 7, y - 4 + side * -3], 2.5, ink); }
+        else if (eyes === 'angry') { dot(x, y + 1, 5, '#ff2a40'); line([x - 8, y - 7 + side * -4, x + 8, y - 7 + side * 4], 3.5, '#000'); }
+        else if (eyes === 'glow') { dot(x, y, side < 0 ? 10 : 7, 'rgba(255,31,56,0.35)'); dot(x, y, side < 0 ? 5.5 : 4, '#ff1f38'); }
+        else if (eyes === 'side') { dot(x, y, 6, eye); dot(x + 3, y, 2.5, '#000'); }
+        else { const r = eyes === 'uneven' ? (side < 0 ? 8 : 4) : 7; dot(x, y, r, eye); dot(x, y, r * 0.35, '#000'); }
+      }
+      // mouth
+      const my = 50;
+      c.fillStyle = '#5c0f1e'; c.strokeStyle = ink; c.lineWidth = 2.5; c.beginPath();
+      if (mouth === 'smile') { c.arc(48, my - 5, 9, 0.5, Math.PI - 0.5); c.stroke(); }
+      else if (mouth === 'grin' || mouth === 'laugh' || mouth === 'tongue') { c.arc(48, my - 2, mouth === 'laugh' ? 12 : 9, 0, Math.PI); c.closePath(); c.fill(); c.stroke(); if (mouth === 'tongue') { c.beginPath(); c.ellipse(53, my + 7, 5, 6, 0, 0, TAU); c.fillStyle = '#ff6f8d'; c.fill(); } }
+      else if (mouth === 'open' || mouth === 'o' || mouth === 'scream') { c.ellipse(48, my + 2, mouth === 'scream' ? 9 : 6, mouth === 'scream' ? 11 : 6, 0, 0, TAU); c.fill(); c.stroke(); }
+      else if (mouth === 'frown') { c.arc(48, my + 8, 8, Math.PI + 0.5, TAU - 0.5); c.stroke(); }
+      else if (mouth === 'wavy') line([37, my + 2, 42, my - 2, 48, my + 3, 54, my - 2, 59, my + 2], 2.5, ink);
+      else if (mouth === 'flat') line([40, my + 2, 56, my + 2], 3, ink);
+      // arms
+      const A = (pts) => { line(pts, 10, '#000'); line(pts, 5.5, arm); dot(pts[pts.length - 2], pts[pts.length - 1], 5.5, '#000'); dot(pts[pts.length - 2], pts[pts.length - 1], 3.5, '#d6c8dc'); };
+      const poses = {
+        thumb: () => { A([34, 70, 20, 80]); A([62, 70, 78, 66, 82, 56]); line([82, 56, 82, 45], 7, '#000'); line([82, 56, 82, 46], 3.5, '#d6c8dc'); },
+        clap: () => { A([33, 70, 34, 84, 45, 74]); A([63, 70, 62, 84, 51, 74]); },
+        belly: () => { A([33, 68, 24, 80, 42, 78]); A([63, 68, 72, 80, 54, 78]); },
+        upboth: () => { A([32, 68, 12, 52, 12, 30]); A([64, 68, 84, 52, 84, 30]); },
+        run: () => { A([34, 68, 18, 66, 16, 52]); A([62, 70, 78, 80, 88, 70]); },
+        hide: () => { A([34, 70, 24, 60, 30, 60]); A([62, 70, 72, 60, 66, 60]); },
+        point: () => { A([34, 70, 24, 82]); A([62, 68, 76, 58, 90, 44]); },
+        cheeks: () => { A([33, 70, 12, 66, 22, 46]); A([63, 70, 84, 66, 74, 46]); },
+        shrug: () => { A([33, 68, 18, 74, 10, 58]); A([63, 68, 78, 74, 86, 58]); },
+        pray: () => { A([34, 70, 30, 84, 46, 66]); A([62, 70, 66, 84, 50, 66]); },
+        down: () => { A([34, 68, 24, 80, 24, 90]); A([62, 68, 72, 80, 72, 90]); },
+        flail: () => { A([32, 68, 12, 56, 8, 70]); A([64, 68, 82, 60, 78, 30]); },
+        beckon: () => { A([34, 70, 22, 80]); A([62, 68, 80, 62, 84, 44]); },
+        stop: () => { A([34, 70, 24, 82]); A([62, 68, 76, 70, 76, 56]); dot(76, 54, 11, '#000'); dot(76, 54, 8, '#d6c8dc'); },
+        fist: () => { A([34, 70, 22, 80]); A([62, 68, 80, 58, 80, 38]); },
+        claws: () => { A([32, 68, 12, 60, 10, 38]); A([64, 68, 84, 60, 86, 38]); for (const x of [10, 86]) for (const d of [-7, 0, 7]) line([x, 36, x + d, 24], 3, '#fff'); },
+        peek: () => { A([34, 72, 20, 62, 24, 56]); A([62, 72, 76, 62, 72, 56]); }
+      };
+      poses[pose]();
+      if (extra === 'spark') { txt('✦', 14, 20, 20, '#f5b942'); txt('✦', 84, 16, 15, '#f5b942'); }
+      else if (extra === 'sweat') { dot(76, 26, 5, '#45c8ff'); line([76, 26, 73, 17], 3, '#45c8ff'); }
+      else if (extra === 'tears') { dot(22, 42, 5, '#45c8ff'); dot(74, 42, 5, '#45c8ff'); }
+      else if (extra === 'bang') txt('!', 84, 24, 28, '#ff2a40');
+      else if (extra === 'question') txt('?!', 80, 22, 22, '#f5b942');
+      else if (extra === 'box') { c.fillStyle = '#7a5436'; c.strokeStyle = '#000'; c.lineWidth = 3; c.fillRect(14, 60, 68, 34); c.strokeRect(14, 60, 68, 34); line([14, 60, 82, 94], 3, '#4a321f'); }
+      else if (extra === 'warn') { c.beginPath(); c.moveTo(15, 6); c.lineTo(28, 28); c.lineTo(2, 28); c.closePath(); c.fillStyle = '#f5b942'; c.fill(); c.lineWidth = 3; c.strokeStyle = '#000'; c.stroke(); txt('!', 15, 26, 15, '#1a1020'); }
+      else if (extra === 'gloom') for (const x of [30, 40, 50]) line([x, 4, x, 16], 2.5, '#5a4a8a');
+      else if (extra === 'heart') txt('♥', 82, 24, 26, '#ff5c8a');
+      else if (extra === 'dots') txt('...', 79, 18, 22, '#8c7f99');
+      else if (extra === 'arrow') { line([6, 24, 28, 24], 5, '#4ee47a'); line([16, 14, 6, 24, 16, 34], 5, '#4ee47a'); }
+      else if (extra === 'flag') { line([14, 8, 14, 44], 3, '#000'); c.fillStyle = '#4ee47a'; c.fillRect(15, 8, 22, 15); }
+      else if (extra === 'note') txt('♪', 82, 24, 24, '#d838ff');
+      c.restore();
+    }
+
+    const layer = el('div'); layer.id = 'stamp-layer';
+    const panel = el('div', 'hidden'); panel.id = 'stamp-panel';
+    const fab = el('button', 'hud-btn hidden', '😀 スタンプ'); fab.id = 'stamp-fab';
+    const hudBtn = el('button', 'hud-btn hidden', '😀'); hudBtn.id = 'btn-hud-stamp'; hudBtn.setAttribute('aria-label', 'stamps');
+    wrapper.append(layer, panel, fab);
+    const actions = document.querySelector('#hud .hud-actions'); if (actions) actions.appendChild(hudBtn);
+
+    const counts = {};
+    const savedCounts = store.get('grip_stamp_use');
+    for (let i = 0; i < STAMPS.length; i++) counts[i] = savedCounts && Number.isFinite(savedCounts[i]) && savedCounts[i] > 0 ? savedCounts[i] : 0;
+    const favourites = () => STAMPS.map((_, i) => i).sort((a, b) => counts[b] - counts[a] || a - b).slice(0, 4);
+
+    const inRoom = () => isOnline() && !!Net.lobby && ['PLAYING', 'PAUSED', 'LOBBY', 'CAUGHT', 'CLEAR'].includes(GameState.mode);
+    const COOL = 1500, WINDOW = 10000, BURST = 5;
+    const allow = (times, now) => {
+      while (times.length && now - times[0] > WINDOW) times.shift();
+      if (times.length >= BURST || (times.length && now - times[times.length - 1] < COOL)) return false;
+      times.push(now); return true;
+    };
+    const mine = [], byPlayer = new Map();
+
+    function send(i) {
+      if (!inRoom()) return;
+      if (!allow(mine, performance.now())) { G.showToast('スタンプの連続送信はできません。少し待ってね', 1.6); return; }
+      counts[i]++; store.set('grip_stamp_use', counts);
+      if (GameState.netMode === 'host') relay(G.myId(), i);
+      else if (Net.host) Net.host.rel({ t: 'stamp', i });
+      close();
+    }
+    const valid = i => Number.isInteger(i) && i >= 0 && i < STAMPS.length;
+    // Host: the sender is the connection the message arrived on, never a field inside it.
+    function relay(id, i) {
+      if (!valid(i)) return;
+      Net.broadcast({ t: 'stamp', id, i }); show(id, i);
+    }
+    Ext.stampFrom = (id, i) => {
+      if (!valid(i)) return;
+      if (!byPlayer.has(id)) byPlayer.set(id, []);
+      // Slightly looser than the sender's limit so network jitter doesn't drop honest stamps.
+      const times = byPlayer.get(id), now = performance.now();
+      while (times.length && now - times[0] > WINDOW) times.shift();
+      if (times.length >= BURST + 1 || (times.length && now - times[times.length - 1] < COOL - 500)) return;
+      times.push(now); relay(id, i);
+    };
+
+    const live = new Map();  // one bubble per player
+    let raf = 0;
+    function remove(id) { const b = live.get(id); if (!b) return; clearTimeout(b.timer); b.node.remove(); live.delete(id); }
+    function show(id, i) {
+      const p = Net.lobby && Net.lobby.players.find(q => q.id === id);
+      if (!p || !valid(i)) return;
+      remove(id);
+      while (live.size >= G.MAX_PLAYERS) remove(live.keys().next().value);
+      const a = World.actors.find(q => q.id === id), role = a ? a.role : p.role;
+      const node = el('div', 'stamp-bubble'), card = el('div', 'stamp-card' + (STAMPS[i][5] ? ' anim-' + STAMPS[i][5] : ''));
+      const cv = el('canvas'); cv.width = cv.height = 96;
+      drawStamp(cv, i, G.cleanSkin(role === 'hunter' ? 'hunter' : 'runner', p.skins && p.skins[role === 'hunter' ? 'hunter' : 'runner']));
+      card.append(cv, el('b', '', STAMPS[i][0]), el('small', '', cleanName(p.name)));
+      node.appendChild(card); layer.appendChild(node);
+      live.set(id, { node, timer: setTimeout(() => remove(id), 3000) });
+      place(); if (!raf) raf = requestAnimationFrame(follow);
+    }
+    Ext.stampShow = show;
+    function place() {
+      const W = layer.clientWidth, H = layer.clientHeight, taken = [];
+      let column = 0;
+      for (const [id, b] of live) {
+        const w = b.node.offsetWidth, h = b.node.offsetHeight, pos = G.screenPos(id);
+        let x, y;
+        if (pos) { x = pos.x - w / 2; y = pos.y - h - 4; }
+        else { const rows = Math.max(1, Math.floor((H - 130) / (h + 6))); x = 8 + Math.floor(column / rows) * (w + 6); y = 110 + (column % rows) * (h + 6); column++; }
+        x = Math.max(4, Math.min(W - w - 4, x)); y = Math.max(4, Math.min(H - h - 4, y));
+        // Take the nearest free spot: beside first, then the row above or below.
+        const free = (px, py) => px >= 4 && px <= W - w - 4 && py >= 4 && py <= H - h - 4 && !taken.some(t => Math.abs(t.x - px) < w + 2 && Math.abs(t.y - py) < h + 2);
+        if (!free(x, y)) {
+          search: for (const dy of [0, -1, 1, -2, 2]) for (const dx of [1, -1, 2, -2, 3, -3, 0]) {
+            const nx = x + dx * (w + 4), ny = y + dy * (h + 4);
+            if (free(nx, ny)) { x = nx; y = ny; break search; }
+          }
+        }
+        taken.push({ x, y });
+        b.node.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
+      }
+    }
+    function follow() { raf = 0; if (!live.size) return; place(); raf = requestAnimationFrame(follow); }
+
+    function button(i, skin) {
+      const b = el('button', 'stamp-btn'); b.type = 'button'; b.title = STAMPS[i][0]; b.dataset.stamp = i;
+      const cv = el('canvas'); cv.width = cv.height = 96; drawStamp(cv, i, skin);
+      b.append(cv, el('span', '', STAMPS[i][0]));
+      // Keep keyboard focus off the button so Space still means jump.
+      b.addEventListener('mousedown', e => e.preventDefault());
+      b.addEventListener('click', () => send(i));
+      return b;
+    }
+    function open() {
+      if (!inRoom()) return;
+      const p = Net.lobby.players.find(q => q.id === G.myId()), role = p && p.role === 'hunter' ? 'hunter' : 'runner';
+      const skin = G.cleanSkin(role, Profile.skins[role]);
+      panel.textContent = '';
+      const head = el('div', 'stamp-head'), x = el('button', 'hud-btn', '✕ とじる');
+      x.addEventListener('mousedown', e => e.preventDefault()); x.addEventListener('click', close);
+      head.append(el('span', '', 'よく使う（PCは 1〜4 キー）'), x);
+      const fav = el('div', 'stamp-grid fav'), all = el('div', 'stamp-grid');
+      for (const i of favourites()) fav.appendChild(button(i, skin));
+      for (let i = 0; i < STAMPS.length; i++) all.appendChild(button(i, skin));
+      panel.append(head, fav, all); panel.classList.remove('hidden');
+    }
+    function close() { panel.classList.add('hidden'); }
+    const toggle = () => panel.classList.contains('hidden') ? open() : close();
+    for (const b of [fab, hudBtn]) { b.addEventListener('mousedown', e => e.preventDefault()); b.addEventListener('click', toggle); }
+    // Capture phase: Escape closes the list without also pausing the game.
+    window.addEventListener('keydown', e => {
+      const t = document.activeElement;
+      if (e.repeat || (t && /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)) || !inRoom()) return;
+      if (e.code === 'KeyT') toggle();
+      else if (/^Digit[1-4]$/.test(e.code)) send(favourites()[+e.code.slice(5) - 1]);
+      else if (e.code === 'Escape' && !panel.classList.contains('hidden')) { close(); e.stopImmediatePropagation(); }
+    }, true);
+
+    function refresh() {
+      const room = inRoom(), playing = GameState.mode === 'PLAYING' || GameState.mode === 'PAUSED';
+      hudBtn.classList.toggle('hidden', !(room && playing));
+      fab.classList.toggle('hidden', !(room && !playing));
+      if (!room) close();
+      if (!isOnline() || !Net.lobby) { for (const id of [...live.keys()]) remove(id); byPlayer.clear(); }
+    }
+    Ext.refreshStamps = refresh;
+  });
+
+  // =====================================================================
+  // FRIENDS + FRIEND-ONLY ROOMS
+  // =====================================================================
+  safe('friends', () => {
+    const MAX_FRIENDS = 50, enc = new TextEncoder(), dec = new TextDecoder();
+    const subtle = window.crypto && window.crypto.subtle;
+    const b64 = bytes => btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    const unb64 = str => { const bin = atob(str.replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from(bin, c => c.charCodeAt(0)); };
+
+    // A friend ID is a compressed P-256 public key, so it cannot be faked by someone who only knows it.
+    const P = 0xffffffff00000001000000000000000000000000ffffffffffffffffffffffffn;
+    const B = 0x5ac635d8aa3a93e7b3ebbd55769886bc651d06b0cc53b0f63bce3c3e27d2604bn;
+    const toBig = a => a.reduce((n, v) => (n << 8n) | BigInt(v), 0n);
+    const toBytes = n => { const a = new Uint8Array(32); for (let i = 31; i >= 0; i--) { a[i] = Number(n & 255n); n >>= 8n; } return a; };
+    function expand(id) {
+      if (typeof id !== 'string' || !/^GF[A-Za-z0-9_-]{44}$/.test(id)) return null;
+      const k = unb64(id.slice(2)); if (k.length !== 33 || (k[0] !== 2 && k[0] !== 3)) return null;
+      const x = toBig(k.slice(1)); if (x >= P) return null;
+      const rhs = (((x * x * x - 3n * x + B) % P) + P) % P;
+      let y = 1n, base = rhs, e = (P + 1n) / 4n;
+      while (e) { if (e & 1n) y = y * base % P; base = base * base % P; e >>= 1n; }
+      if (y * y % P !== rhs) return null;
+      if (Number(y & 1n) !== (k[0] & 1)) y = P - y;
+      const raw = new Uint8Array(65); raw[0] = 4; raw.set(k.slice(1), 1); raw.set(toBytes(y), 33); return raw;
+    }
+
+    // ---- storage (a damaged entry is set aside, never fatal) ----
+    let friends = [], loadWarning = '';
+    safe('friend load', () => {
+      let raw = null; try { raw = localStorage.getItem('grip_friends'); } catch (_) {}
+      if (!raw) return;
+      let data = null; try { data = JSON.parse(raw); } catch (_) {}
+      const seen = new Set();
+      if (Array.isArray(data)) for (const f of data) {
+        if (friends.length < MAX_FRIENDS && f && expand(f.id) && !seen.has(f.id)) { seen.add(f.id); friends.push({ id: f.id, name: cleanName(f.name) || 'フレンド', added: Number(f.added) || 0 }); }
+      }
+      if (!Array.isArray(data) || friends.length !== data.length) {
+        loadWarning = '保存データの一部が壊れていたため、読めた分だけ復元しました。';
+        try { localStorage.setItem('grip_friends_backup', raw); } catch (_) {}
+        store.set('grip_friends', friends);
+      }
+    });
+    const saveFriends = () => store.set('grip_friends', friends);
+    let share = store.get('grip_friend_share') !== false;
+
+    // ---- identity ----
+    let me = null, identityPromise = null;
+    function identity() {
+      if (identityPromise) return identityPromise;
+      identityPromise = (async () => {
+        if (!subtle) throw new Error('この開き方ではフレンド機能が使えません（https:// で公開したページか、ファイルを直接開いてください）');
+        const algo = { name: 'ECDH', namedCurve: 'P-256' };
+        let jwk = store.get('grip_identity'), key = null;
+        if (jwk) try { key = await subtle.importKey('jwk', jwk, algo, false, ['deriveBits']); } catch (_) { jwk = null; loadWarning = '保存されたIDが壊れていたため、新しいIDを作りました。フレンドに登録し直してもらってください。'; }
+        if (!key) {
+          const pair = await subtle.generateKey(algo, true, ['deriveBits']);
+          jwk = await subtle.exportKey('jwk', pair.privateKey);
+          store.set('grip_identity', jwk); key = pair.privateKey;
+        }
+        const x = unb64(jwk.x), y = unb64(jwk.y), pub = new Uint8Array(33);
+        pub[0] = 2 | (y[31] & 1); pub.set(x, 1);
+        me = { id: 'GF' + b64(pub), key };
+        return me;
+      })();
+      identityPromise.catch(() => { identityPromise = null; });
+      return identityPromise;
+    }
+    const keyCache = new Map();
+    async function pairKeys(id) {
+      if (keyCache.has(id)) return keyCache.get(id);
+      const raw = expand(id); if (!raw) throw new Error('bad id');
+      const pub = await subtle.importKey('raw', raw, { name: 'ECDH', namedCurve: 'P-256' }, false, []);
+      const bits = new Uint8Array(await subtle.deriveBits({ name: 'ECDH', public: pub }, (await identity()).key, 256));
+      const derive = async label => subtle.digest('SHA-256', new Uint8Array([...bits, ...enc.encode(label)]));
+      const keys = {
+        aes: await subtle.importKey('raw', await derive('grip-presence'), 'AES-GCM', false, ['encrypt', 'decrypt']),
+        mac: await subtle.importKey('raw', await derive('grip-room'), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign', 'verify'])
+      };
+      keyCache.set(id, keys); return keys;
+    }
+    const topicOf = async id => 'grip4/f/' + b64(new Uint8Array(await subtle.digest('SHA-256', enc.encode(id))).slice(0, 15));
+
+    // ---- friend-only room handshake ----
+    const nonces = new Map();
+    Ext.challenge = async link => {
+      try {
+        const self = await identity(), n = nonces.get(link) || b64(crypto.getRandomValues(new Uint8Array(18)));
+        nonces.set(link, n);
+        link.rel({ t: 'challenge', host: self.id, n });
+      } catch (e) { console.warn(e); Net.deny(link); }
+    };
+    Ext.respond = async (link, m) => {
+      try {
+        const self = await identity();
+        if (!expand(m.host) || typeof m.n !== 'string') throw new Error('bad challenge');
+        const sig = await subtle.sign('HMAC', (await pairKeys(m.host)).mac, enc.encode(`${m.n}|${self.id}`));
+        link.rel({ t: 'auth', id: self.id, sig: b64(new Uint8Array(sig)) });
+      } catch (e) { console.warn(e); Net.leave(); G.setOverlayState('ONLINE'); G.setNetStatus('<b style="color:#ff2a40;">フレンド認証に失敗しました。</b>'); }
+    };
+    Ext.auth = async (link, m) => {
+      try {
+        const n = nonces.get(link); if (!n) return;   // a repeat of an answer already being checked
+        nonces.delete(link);
+        if (typeof m.id !== 'string' || typeof m.sig !== 'string' || m.sig.length > 64 || !friends.some(f => f.id === m.id)) return Net.deny(link);
+        const ok = await subtle.verify('HMAC', (await pairKeys(m.id)).mac, unb64(m.sig), enc.encode(`${n}|${m.id}`));
+        if (ok) Net.admit(link); else Net.deny(link);
+      } catch (e) { console.warn(e); Net.deny(link); }
+    };
+
+    // ---- presence over the free public brokers (only registered friends get an answer) ----
+    const brokers = new Map(), status = new Map(), asked = new Map(), answeredAt = new Map();
+    let screenOpen = false, pollTimer = 0, presenceState = 'idle';
+    const wanted = () => !!subtle && (screenOpen || (share && friends.length > 0));
+    async function connectPresence() {
+      if (!wanted()) return;
+      let self; try { self = await identity(); } catch (e) { presenceState = 'error'; return renderStatus(e.message); }
+      const topic = await topicOf(self.id);
+      for (const url of G.SIGNAL_BROKERS) {
+        if (brokers.has(url)) continue;
+        const mq = new G.MqttLite(); brokers.set(url, mq);
+        mq.onMessage = (t, payload) => { if (t === topic) receive(payload).catch(() => {}); };
+        mq.onClose = () => { if (brokers.get(url) === mq) { brokers.delete(url); renderStatus(); setTimeout(connectPresence, 5000); } };
+        mq.connect([url]).then(() => {
+          if (brokers.get(url) !== mq) return mq.close();
+          mq.subscribe(topic); presenceState = 'ok'; renderStatus(); setTimeout(poll, 300);
+        }).catch(() => {
+          if (brokers.get(url) === mq) brokers.delete(url);
+          renderStatus(); if (screenOpen) setTimeout(connectPresence, 8000);
+        });
+      }
+    }
+    function disconnectPresence() { for (const mq of brokers.values()) mq.close(); brokers.clear(); status.clear(); }
+    const connected = () => [...brokers.values()].filter(m => m.connected);
+    async function sendTo(id, data) {
+      const self = await identity(), iv = crypto.getRandomValues(new Uint8Array(12));
+      const c = await subtle.encrypt({ name: 'AES-GCM', iv }, (await pairKeys(id)).aes, enc.encode(JSON.stringify(Object.assign({ from: self.id }, data))));
+      const topic = await topicOf(id), msg = { f: self.id, iv: b64(iv), c: b64(new Uint8Array(c)) };
+      for (const mq of connected()) mq.publish(topic, msg);
+    }
+    function myRoom() {
+      const L = Net.lobby;
+      if (!L || (GameState.netMode !== 'host' && GameState.netMode !== 'guest')) return { state: GameState.mode === 'PLAYING' ? 'solo' : 'menu' };
+      const code = /^(\d{4,6}|q[a-z0-9_]{4,20})$/.test(Net.roomCode || '') ? Net.roomCode : null;
+      return { state: 'room', code, friendOnly: GameState.netMode === 'host' ? Net.friendOnly : !!L.friendOnly, n: L.players.length };
+    }
+    async function receive(payload) {
+      if (typeof payload !== 'string' || payload.length > 1500) return;
+      const env = JSON.parse(payload), friend = env && friends.find(f => f.id === env.f);
+      if (!friend) return;
+      const plain = await subtle.decrypt({ name: 'AES-GCM', iv: unb64(env.iv) }, (await pairKeys(friend.id)).aes, unb64(env.c));
+      const m = JSON.parse(dec.decode(plain));
+      if (!m || m.from !== friend.id || typeof m.n !== 'string') return;
+      const now = Date.now();
+      if (m.k === 'q') {
+        if (!share || now - (answeredAt.get(friend.id) || 0) < 2000) return;
+        answeredAt.set(friend.id, now);
+        await sendTo(friend.id, { k: 'r', n: m.n, name: Profile.name, room: myRoom() });
+      } else if (m.k === 'r') {
+        const q = asked.get(m.n); if (!q || q.id !== friend.id || now - q.at > 9000) return;
+        const r = m.room || {};
+        status.set(friend.id, { at: now, name: cleanName(m.name), state: ['room', 'solo', 'menu'].includes(r.state) ? r.state : 'menu',
+          code: /^(\d{4,6}|q[a-z0-9_]{4,20})$/.test(r.code || '') ? r.code : null, friendOnly: !!r.friendOnly, n: Math.max(1, Math.min(6, r.n | 0)) });
+        renderList();
+      }
+    }
+    function poll() {
+      if (!screenOpen || !connected().length) return;
+      const now = Date.now();
+      for (const [n, q] of asked) if (now - q.at > 10000) asked.delete(n);
+      for (const f of friends) {
+        const n = b64(crypto.getRandomValues(new Uint8Array(9)));
+        asked.set(n, { id: f.id, at: now });
+        sendTo(f.id, { k: 'q', n }).catch(() => {});
+      }
+    }
+    const online = id => { const s = status.get(id); return s && Date.now() - s.at < 14000 ? s : null; };
+
+    // ---- screen ----
+    let returnTo = 'TITLE', confirmDelete = null;
+    const msg = t => { const m = $('fr-msg'); if (m) m.textContent = t; };
+    function renderStatus(error) {
+      const box = $('fr-status'); if (!box) return;
+      const n = connected().length;
+      box.textContent = error || (presenceState === 'error' ? 'フレンド機能を開始できません。' : n ? '状態確認サーバーに接続中。「応答なし」は、相手がゲームを開いていない・お互いに登録していない・通信できない、のいずれかです。' : '状態確認サーバーに接続しています... つながらない場合は回線を確認してください（ルーム番号での対戦は使えます）。');
+    }
+    function renderList() {
+      const list = $('fr-list'); if (!list || !screenOpen) return;
+      const q = ($('fr-search').value || '').trim().toLowerCase(), sort = $('fr-sort').value;
+      $('fr-count').textContent = `フレンド ${friends.length} / ${MAX_FRIENDS}`;
+      const items = friends.filter(f => f.name.toLowerCase().includes(q));
+      if (sort === 'name') items.sort((a, b) => a.name.localeCompare(b.name, 'ja'));
+      else if (sort === 'online') items.sort((a, b) => !!online(b.id) - !!online(a.id) || a.name.localeCompare(b.name, 'ja'));
+      list.textContent = '';
+      if (!items.length) list.appendChild(el('div', 'fr-note', friends.length ? '該当するフレンドはいません。' : 'まだ登録がありません。'));
+      for (const f of items) {
+        const s = online(f.id), row = el('div', 'fr-item' + (s ? ' on' : '')), info = el('div');
+        let text = '応答なし';
+        if (s) text = s.state === 'room' ? `${s.friendOnly ? 'フレンド専用' : '公開'}ルーム ${s.n}/${G.MAX_PLAYERS}人` : s.state === 'solo' ? 'オンライン（ソロプレイ中）' : 'オンライン';
+        if (s && s.name && s.name !== f.name) text += `（名前: ${s.name}）`;
+        info.append(el('b', '', f.name), el('small', '', text)); row.append(el('i'), info);
+        const inSame = s && s.code && s.code === Net.roomCode;
+        if (s && s.state === 'room' && s.code && !inSame) {
+          const join = el('button', 'btn green', s.n >= G.MAX_PLAYERS ? '満員' : '参加'); join.disabled = s.n >= G.MAX_PLAYERS;
+          join.addEventListener('click', () => { World.level = null; Net.joinRoom(s.code); });
+          row.appendChild(join);
+        }
+        const del = el('button', 'btn secondary', confirmDelete === f.id ? '本当に削除' : '削除');
+        del.addEventListener('click', () => {
+          if (confirmDelete !== f.id) { confirmDelete = f.id; return renderList(); }
+          confirmDelete = null; friends = friends.filter(x => x.id !== f.id); status.delete(f.id); saveFriends(); renderList(); msg(`${f.name} を削除しました。`);
+        });
+        row.appendChild(del); list.appendChild(row);
+      }
+    }
+    async function openScreen() {
+      returnTo = GameState.mode; screenOpen = true; confirmDelete = null;
+      G.setOverlayState('FRIENDS'); msg(loadWarning); $('fr-share').checked = share; renderStatus(); renderList();
+      try { $('fr-my-id').value = (await identity()).id; msg(loadWarning); } catch (e) { $('fr-my-id').value = ''; presenceState = 'error'; renderStatus(e.message); return; }
+      connectPresence(); poll();
+      clearInterval(pollTimer); pollTimer = setInterval(() => { poll(); renderList(); }, 5000);
+    }
+    function closedScreen() {
+      screenOpen = false; clearInterval(pollTimer); pollTimer = 0;
+      if (!wanted()) disconnectPresence();
+    }
+    function back() {
+      let to = returnTo;
+      if (to === 'PAUSED' && (!World.level || World.over)) to = World.over || 'TITLE';
+      if (Net.lobby && !Net.lobby.playing && to !== 'CAUGHT' && to !== 'CLEAR') to = 'LOBBY';
+      if (to === 'LOBBY' && !Net.lobby) to = 'TITLE';
+      G.setOverlayState(to);
+      if (to === 'LOBBY') G.lobbyNote($('lobby-note').textContent);
+    }
+    function addFriend() {
+      const id = $('fr-add-id').value.trim(), name = cleanName($('fr-add-name').value) || 'フレンド';
+      if (!expand(id)) return msg('フレンドIDが正しくありません。「GF」で始まる46文字をそのまま貼り付けてください。');
+      if (me && id === me.id) return msg('自分のIDは登録できません。');
+      if (friends.some(f => f.id === id)) return msg('すでに登録されています。');
+      if (friends.length >= MAX_FRIENDS) return msg(`フレンドは${MAX_FRIENDS}人までです。`);
+      friends.push({ id, name, added: Date.now() }); saveFriends();
+      $('fr-add-id').value = ''; $('fr-add-name').value = '';
+      msg(`${name} を登録しました。相手にもあなたのIDを登録してもらってください。`);
+      renderList(); connectPresence(); poll();
+    }
+    async function createFriendRoom() {
+      try { await identity(); } catch (e) { G.setOverlayState('ONLINE'); G.setNetStatus('フレンド専用ルームを作れません: この開き方では暗号機能が使えません。'); return; }
+      World.level = null; G.setOverlayState('ONLINE'); G.setNetStatus('フレンド専用ルームを作成中...');
+      try {
+        Net.openLobby('rtc'); Net.friendOnly = true; Net.lobby.friendOnly = true;
+        const code = String(100000 + (crypto.getRandomValues(new Uint32Array(1))[0] % 900000));
+        G.lobbyNote('フレンド専用ルームを作成中...');
+        await Net.serveRoom(code);
+        G.lobbyNote(`番号「${code}」。あなたがフレンド登録した人だけ入れます（最大${G.MAX_PLAYERS}人）`);
+      } catch (e) { Net.fail('ルーム作成失敗', e); }
+    }
+
+    on('btn-friends', 'click', openScreen);
+    on('btn-pause-friends', 'click', openScreen);
+    on('btn-lobby-friends', 'click', openScreen);
+    on('fr-back', 'click', back);
+    on('fr-add', 'click', addFriend);
+    on('fr-add-id', 'keydown', e => { if (e.key === 'Enter') addFriend(); });
+    on('fr-search', 'input', renderList);
+    on('fr-sort', 'change', renderList);
+    on('fr-copy', 'click', async () => { if (me) msg(await copyText(me.id, $('fr-my-id')) ? 'IDをコピーしました。' : 'IDを長押しして選択し、コピーしてください。'); });
+    on('fr-host', 'click', createFriendRoom);
+    on('btn-friend-host', 'click', createFriendRoom);
+    on('fr-share', 'change', e => { share = e.target.checked; store.set('grip_friend_share', share); });
+    window.addEventListener('keydown', e => { if (e.code === 'Escape' && GameState.mode === 'FRIENDS') back(); });
+    Ext.friendsMode = mode => { if (screenOpen && mode !== 'FRIENDS') closedScreen(); };
+    if (share && friends.length) connectPresence();
+  });
+
+  // =====================================================================
+  // ROOM CODE COPY / RETRY
+  // =====================================================================
+  safe('rooms', () => {
+    let lastTry = null;
+    for (const name of ['joinRoom', 'createRoom', 'quickMatch']) {
+      const original = Net[name].bind(Net);
+      Net[name] = (...args) => {
+        lastTry = name === 'joinRoom' && args[1] ? () => Net.quickMatch() : () => Net[name](...args);
+        const b = $('btn-net-retry'); if (b) b.classList.add('hidden');
+        return original(...args);
+      };
+    }
+    Ext.netFailed = () => { const b = $('btn-net-retry'); if (b && lastTry) b.classList.remove('hidden'); };
+    on('btn-net-retry', 'click', () => { if (lastTry) lastTry(); });
+    on('btn-copy-code', 'click', async () => { if (Net.roomCode) G.lobbyNote(await copyText(Net.roomCode) ? 'ルームコードをコピーしました' : `ルームコード: ${Net.roomCode}`); });
+  });
+
+  Ext.mode = mode => {
+    safe('mode', () => {
+      if (Ext.friendsMode) Ext.friendsMode(mode);
+      if (Ext.refreshStamps) Ext.refreshStamps();
+      if (mode !== 'ONLINE') { const b = $('btn-net-retry'); if (b) b.classList.add('hidden'); }
+      if (mode === 'LOBBY') {
+        const friendOnly = GameState.netMode === 'host' ? Net.friendOnly : !!(Net.lobby && Net.lobby.friendOnly);
+        $('lobby-room-type').textContent = friendOnly ? '👥 フレンド専用ルーム' : '🌐 公開ルーム（番号を知っていれば誰でも参加可）';
+        $('btn-copy-code').classList.toggle('hidden', !/^\d+$/.test(Net.roomCode || ''));
+      }
+    });
+  };
+  // The lobby is drawn while the code is still being issued, so refresh the label when it changes.
+  const lobbyList = $('lobby-list');
+  if (lobbyList) new MutationObserver(() => { if (GameState.mode === 'LOBBY') Ext.mode('LOBBY'); }).observe(lobbyList, { childList: true });
+})();
+</script>
+</body>
+</html>
