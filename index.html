@@ -404,6 +404,16 @@
   body.easy-touch #touch-arm-pad.active-touch { background: rgba(78, 228, 122, 0.55); }
   #arm-label small { display: block; font-size: 10px; opacity: 0.8; }
 
+  /* Online hunter has four buttons: grab + jump below, attack + ability above */
+  body.climb-hunter #touch-controls #touch-slash-pad { width: min(calc(var(--jp) * var(--scale)), 23vw, 22vh); height: min(calc(var(--jp) * var(--scale)), 23vw, 22vh);
+    right: calc(var(--edge) + min(calc(var(--jp) * var(--scale)), 23vw) + 14px); bottom: calc(var(--base) + min(calc(var(--arm) * var(--scale)), 33vw) + 8px); }
+  body.climb-hunter #touch-slash-pad .touch-knob { display: none; }
+  @media (orientation: landscape) and (max-height: 360px) {
+    body.climb-hunter #touch-controls #touch-slash-pad { right: calc(var(--edge) + min(calc(var(--jp) * var(--scale)), 23vw) + min(calc(var(--arm) * var(--scale)), 33vw) + 16px); bottom: var(--base); }
+  }
+  #touch-lunge-btn { text-align: center; line-height: 1.1; }
+  #lobby-kind-desc { font-size: 12px; color: var(--text-dim); line-height: 1.5; }
+
   #fs-help { z-index: 40; }
   #fs-help-steps { white-space: pre-line; line-height: 1.8; font-size: 14px; }
   #rotate-hint { display: none; }
@@ -519,7 +529,7 @@
           <b>オンライン対戦方法 (PC ↔ スマホ対応 / コピペ不要):</b><br>
           • <b>だれかと即マッチ:</b> 下の緑ボタン1回で自動マッチング！<br>
           • <b>友達と対戦:</b> 「CREATE ROOM」で出た<b>4桁の数字</b>を教えるだけ！<br>
-          • <b>最大6人:</b> 鬼は2人まで。鬼がいなければAIが鬼になり協力脱出！
+          • <b>最大6人:</b> 鬼は1体。鬼役がいなければAIが鬼になり協力脱出！
         </div>
 
         <div class="section-lbl">YOUR PREFERRED ROLE (希望の役割)</div>
@@ -586,6 +596,9 @@
           <button class="btn secondary" id="lobby-runner">RUNNER (逃げる役)</button>
           <button class="btn secondary" id="lobby-hunter">HUNTER (鬼役)</button>
         </div>
+        <div class="section-lbl">鬼の種類（鬼役が選ぶ。AIの鬼はホストが選ぶ）</div>
+        <div class="chips" id="lobby-kinds"></div>
+        <div id="lobby-kind-desc"></div>
         <div class="section-lbl">STAGE (ホストが選択)</div>
         <div class="stage-select-row"><button class="btn secondary stage-btn lobby-stage" data-stage="0">1. PARK</button><button class="btn secondary stage-btn lobby-stage" data-stage="1">2. FACILITY</button><button class="btn secondary stage-btn lobby-stage" data-stage="2">3. SEWERS</button><button class="btn secondary stage-btn lobby-stage" data-stage="3">4. LABS</button><button class="btn secondary stage-btn lobby-stage" data-stage="4">5. THE HUNT</button></div>
         <button class="btn primary" id="btn-lobby-start">START MATCH</button>
@@ -717,6 +730,8 @@
           <p><b>SWING COMBO:</b> 空中で次々につかむと加速（地面にいるとリセット）。</p>
           <p><b>ジャンプ先行入力:</b> 着地の少し前に押してもOK。</p>
           <p><b>蘇生:</b> オンラインで倒れた仲間のそばに2秒いると復活。</p>
+          <p><b>オンラインの鬼:</b> 腕でつかんで移動（逃げる役と同じ）。F こうげき、R 能力。</p>
+          <p><b>鬼の種類:</b> 1影這い 2怪力 3蜘蛛女 4亡霊 5深淵の王（ステージごと）。</p>
         </div>
         <button class="btn primary" id="btn-controls-back">GOT IT</button>
       </div>
@@ -1556,7 +1571,7 @@
     resetAt(x, y) {
       this.x = x; this.y = y; this.vx = 0; this.vy = 0; this.health = this.maxHealth;
       this.grounded = false; this.coyoteTimer = 0; this.jumpCooldown = 0; this.jumpBuffer = 0; this.hitFlash = 0; this.invuln = 0;
-      this.facing = 1; this.noiseLevel = 0; this.aiArmPhase = 0; this.combo = 0; this.airGrace = 0; this.groundTime = 0;
+      this.facing = 1; this.noiseLevel = 0; this.aiArmPhase = 0; this.slow = 0; this.combo = 0; this.airGrace = 0; this.groundTime = 0;
       for (const side of ['left', 'right']) { const a = this.arms[side]; a.gripping = false; a.hx = x + a.shoulderOffX; a.hy = y + 25; }
       this.solveArms();
     }
@@ -1598,6 +1613,11 @@
       this.groundTime = this.grounded ? this.groundTime + dt : 0;
       if (this.groundTime > 0.3) this.combo = 0;
 
+      if (this.slow > 0) {
+        this.slow -= dt;
+        ctrl = Object.assign({}, ctrl, { leanX: ctrl.leanX * 0.4 });
+        this.vx *= Math.pow(0.12, dt); if (this.vy < 0) this.vy *= Math.pow(0.25, dt);
+      }
       this.vy += 980 * dt;
       if (Math.abs(ctrl.leanX) > 0.08) { this.vx += ctrl.leanX * (this.grounded ? 780 : 380) * dt; this.facing = Math.sign(ctrl.leanX); }
       if (ctrl.leanY < -0.25) this.vy -= 220 * dt;
@@ -1723,6 +1743,11 @@
       drawAccessory(c, s.acc, s.accColor, hx, hy, 12, this.facing);
       c.fillStyle = '#14101b';
       c.beginPath(); c.ellipse(-7, 17, 6, 8, 0.3, 0, Math.PI * 2); c.ellipse(7, 17, 6, 8, -0.3, 0, Math.PI * 2); c.fill(); c.stroke();
+      if (this.slow > 0) {
+        c.strokeStyle = 'rgba(240,240,255,0.8)'; c.lineWidth = 1.5; c.beginPath();
+        for (let i = 0; i < 6; i++) { const g = i * 1.05; c.moveTo(Math.cos(g) * 26, Math.sin(g) * 26); c.lineTo(-Math.cos(g + 0.4) * 26, -Math.sin(g + 0.4) * 26); }
+        c.stroke();
+      }
       c.restore();
     }
     drawArm(c, arm, color) {
@@ -1745,20 +1770,45 @@
   }
 
   // =========================================================================
+  // HUNTER TYPES: one per stage
+  // =========================================================================
+  const KINDS = [
+    { name: '影這い', desc: 'バランス型。能力「突進」で一気に距離を詰める。', sp: '突進', spCd: 2.6, speed: 1, move: 1.18, range: 215, dmg: 38, atkCd: 0.65, body: '#140a1a', arm: '#241225', eye: '#ff9922' },
+    { name: '怪力', desc: '重い一撃で足は遅め。能力「地響き」は周りをまとめて攻撃。', sp: '地響き', spCd: 6, speed: 0.88, move: 1.08, range: 240, dmg: 48, atkCd: 0.95, body: '#1c2b22', arm: '#2c4434', eye: '#b6ff3b' },
+    { name: '蜘蛛女', desc: '腕が長く素早い。能力「糸」で離れた相手の動きを鈍らせる。', sp: '糸', spCd: 4, speed: 1.05, move: 1.25, range: 200, dmg: 30, atkCd: 0.55, body: '#231030', arm: '#3b1c4e', eye: '#ff4fd8' },
+    { name: '亡霊', desc: '足がなく宙をただよう。能力「瞬間移動」で狙った方向へ跳ぶ。', sp: '瞬間移動', spCd: 4.5, speed: 0.96, move: 1.15, range: 205, dmg: 34, atkCd: 0.7, body: '#6f8fa8', arm: '#9fc0d6', eye: '#8ff6ff' },
+    { name: '深淵の王', desc: '最後の鬼。能力「咆哮」で近くの相手の手を離させ、足を鈍らせる。', sp: '咆哮', spCd: 7, speed: 1.06, move: 1.2, range: 230, dmg: 40, atkCd: 0.7, body: '#2a0710', arm: '#4a0d1c', eye: '#ffdd33' }
+  ];
+  const validKind = k => Number.isInteger(k) && k >= 0 && k < KINDS.length;
+
+  // =========================================================================
   // HUNTER
   // =========================================================================
   class Hunter {
-    constructor(x, y, waitInitially, skin) {
+    constructor(x, y, waitInitially, skin, kind = 0, climb = false) {
       this.radius = 28; this.skin = skin || DEFAULT_SKIN.hunter;
       this.arms = [{}, {}];
+      this.setKind(kind);
+      // Online players move the hunter like a runner: grab with two arms and swing.
+      this.rig = null;
+      if (climb) {
+        this.rig = new Runner(x, y);
+        this.rig.radius = this.radius;
+        for (const [side, off] of [['left', -14], ['right', 14]]) Object.assign(this.rig.arms[side], { shoulderOffX: off, shoulderOffY: -6, maxLen: 170, l1: 85, l2: 85 });
+      }
       this.reset(x, y, waitInitially);
     }
+    setKind(k) { this.kind = validKind(k) ? k : 0; this.type = KINDS[this.kind]; }
+    // Custom colours win only where the player changed them from the default.
+    col(part) { const v = this.skin[part]; return v === DEFAULT_SKIN.hunter[part] ? this.type[part] : v; }
+    release() { if (this.rig) this.rig.release(); }
     reset(x, y, waitInitially = false) {
       this.x = x; this.y = y; this.vx = 0; this.vy = 0; this.facing = -1; this.grounded = false;
       this.state = waitInitially ? 'WAIT' : 'PATROL'; this.stateTimer = 0; this.patrolIndex = 0; this.stepPhase = 0; this.headTwitch = 0;
       this.screechCooldown = 0; this.attackCooldown = 0; this.lungeCooldown = 0; this.lungeTimer = 0; this.slashActiveTimer = 0; this.slashAngle = 0;
       this.lastKnownX = x; this.lastKnownY = y;
       for (const a of this.arms) { a.hx = x; a.hy = y; a.tx = x; a.ty = y; }
+      if (this.rig) this.rig.resetAt(x, y);
     }
     tickTimers(dt) {
       this.stateTimer -= dt;
@@ -1768,10 +1818,11 @@
     // runners: alive Runner bodies that can be hit. Pass [] for prediction only.
     slash(angle, runners, fx) {
       if (this.attackCooldown > 0) return;
-      this.attackCooldown = 0.65; this.slashActiveTimer = 0.22; this.slashAngle = angle;
+      const T = this.type;
+      this.attackCooldown = T.atkCd; this.slashActiveTimer = 0.22; this.slashAngle = angle;
       this.facing = Math.cos(angle) >= 0 ? 1 : -1;
       this.vx += Math.cos(angle) * 230; this.vy += Math.sin(angle) * 140;
-      const tx = this.x + Math.cos(angle) * 215, ty = this.y + Math.sin(angle) * 215;
+      const tx = this.x + Math.cos(angle) * T.range, ty = this.y + Math.sin(angle) * T.range;
       this.arms[0].hx = tx; this.arms[0].hy = ty;
       let hit = 0; const near = [];
       for (const r of runners) {
@@ -1781,17 +1832,72 @@
       }
       fx({ e: 'slash', x: this.x, y: this.y, a: angle, hit });
       for (const [r, isHit] of near) {
-        if (isHit) {
-          const kx = Math.cos(angle) * 430, ky = Math.sin(angle) * 260 - 180;
-          r.health = Math.max(0, r.health - 38); r.vx += kx; r.vy += ky; r.hitFlash = 0.25; r.invuln = 0.35; r.combo = 0; r.release();
-          fx({ e: 'hurt', x: r.x, y: r.y, kx, ky }, r);
-        } else fx({ e: 'dodge', x: r.x, y: r.y - 40 }, r);
+        if (isHit) this.damage(r, T.dmg, Math.cos(angle) * 430, Math.sin(angle) * 260 - 180, fx);
+        else fx({ e: 'dodge', x: r.x, y: r.y - 40 }, r);
       }
+    }
+    damage(r, dmg, kx, ky, fx) {
+      r.health = Math.max(0, r.health - dmg); r.vx += kx; r.vy += ky; r.hitFlash = 0.25; r.invuln = 0.35; r.combo = 0; r.release();
+      fx({ e: 'hurt', x: r.x, y: r.y, kx, ky, dmg }, r);
+    }
+    // The stage's ability. With runners = [] (guest prediction) only the movement part happens.
+    special(angle, level, runners, fx, cooldownScale = 1) {
+      if (this.lungeCooldown > 0) return;
+      this.lungeCooldown = this.type.spCd * cooldownScale;
+      const c = Math.cos(angle), s = Math.sin(angle), ox = this.x, oy = this.y;
+      this.facing = c >= 0 ? 1 : -1;
+      let x2 = ox, y2 = oy;
+      const hit = [], slow = (r, t) => { r.slow = t; r.release(); fx({ e: 'slow', x: r.x, y: r.y, dur: t }, r); };
+      if (this.kind === 0) {
+        this.lungeTimer = 0.9; this.release();
+        this.vx += c * 420; this.vy += s * 260 - 110;
+      } else if (this.kind === 1) {
+        for (const r of runners) if (r.invuln <= 0 && dist(ox, oy, r.x, r.y) < 200) hit.push(r);
+        for (const r of hit) this.damage(r, 26, Math.sign(r.x - ox || 1) * 380, -460, fx);
+      } else if (this.kind === 2) {
+        x2 = ox + c * 460; y2 = oy + s * 460;
+        let best = null, t = 2;
+        for (const r of runners) { const seg = pointToSegmentDist(r.x, r.y, ox, oy, x2, y2); if (seg.d < r.radius + 26 && seg.t < t && hasLineOfSight(ox, oy, r.x, r.y, level.rects)) { best = r; t = seg.t; } }
+        if (best) { x2 = best.x; y2 = best.y; slow(best, 2.5); }
+      } else if (this.kind === 3) {
+        for (let d = 300; d > 30; d -= 15) {
+          const nx = ox + c * d, ny = oy + s * d;
+          if (nx < this.radius || ny < this.radius || nx > level.width - this.radius || ny > level.height - this.radius) continue;
+          if (level.rects.some(r => { const p = closestPointOnRect(nx, ny, r); return Math.hypot(nx - p.x, ny - p.y) < this.radius; })) continue;
+          this.x = nx; this.y = ny; this.vx = c * 120; this.vy = 0; this.release(); break;
+        }
+        x2 = this.x; y2 = this.y;
+      } else {
+        for (const r of runners) if (dist(ox, oy, r.x, r.y) < 420) slow(r, 1.4);
+      }
+      fx({ e: 'special', kind: this.kind, x: ox, y: oy, x2, y2 });
+    }
+    climbStep(dt, ctrl, level, fx) {
+      const g = this.rig, k = this.type.move * (this.lungeTimer > 0 ? 1.5 : 1);
+      g.x = this.x; g.y = this.y; g.vx = this.vx; g.vy = this.vy;
+      g.step(dt, Object.assign({}, ctrl, { leanX: ctrl.leanX * k }), level, fx);
+      this.x = g.x; this.y = g.y; this.vx = g.vx; this.vy = g.vy; this.grounded = g.grounded;
+      if (Math.abs(ctrl.leanX) > 0.1) this.facing = Math.sign(ctrl.leanX);
+      else if (Math.abs(this.vx) > 35) this.facing = Math.sign(this.vx);
+      this.stepPhase += Math.hypot(this.vx, this.vy) * dt * 0.04;
     }
     humanStep(dt, ctrl, level, runners, fx) {
       this.tickTimers(dt);
       this.state = this.lungeTimer > 0 ? 'CHASE' : 'PATROL';
-      const top = this.lungeTimer > 0 ? 520 : 395;
+      // Attack aim is separate from arm aim so touch auto-aim doesn't move the grabbing arm.
+      const atk = () => Math.atan2((ctrl.atkY ?? ctrl.aimY) - this.y, (ctrl.atkX ?? ctrl.aimX) - this.x);
+      if (this.rig) {
+        this.climbStep(dt, ctrl, level, fx);
+        if (ctrl.lunge) this.special(atk(), level, runners, fx);
+        if (ctrl.slash) this.slash(atk(), runners, fx);
+        this.animateArms(dt);
+        if (this.slashActiveTimer <= 0) {
+          if (ctrl.rightHold) { this.arms[0].hx = this.rig.arms.right.hx; this.arms[0].hy = this.rig.arms.right.hy; }
+          if (ctrl.leftHold) { this.arms[1].hx = this.rig.arms.left.hx; this.arms[1].hy = this.rig.arms.left.hy; }
+        }
+        return;
+      }
+      const top = (this.lungeTimer > 0 ? 520 : 395) * this.type.speed;
       if (Math.abs(ctrl.leanX) > 0.1) { this.facing = Math.sign(ctrl.leanX); this.vx = lerp(this.vx, ctrl.leanX * top, Math.min(1, 10 * dt)); }
       else this.vx *= Math.pow(0.08, dt);
       if (ctrl.jump || ctrl.leanY < -0.35) {
@@ -1801,13 +1907,8 @@
       if (ctrl.leanY > 0.35) this.vy += 450 * dt;
       this.vy += 880 * dt;
       this.collide(dt, level);
-      if (ctrl.lunge && this.lungeCooldown <= 0) {
-        this.lungeCooldown = 2.6; this.lungeTimer = 0.9;
-        const a = Math.atan2(ctrl.aimY - this.y, ctrl.aimX - this.x);
-        this.vx += Math.cos(a) * 420; this.vy += Math.sin(a) * 260 - 110;
-        fx({ e: 'lunge', x: this.x, y: this.y });
-      }
-      if (ctrl.slash) this.slash(Math.atan2(ctrl.aimY - this.y, ctrl.aimX - this.x), runners, fx);
+      if (ctrl.lunge) this.special(atk(), level, runners, fx);
+      if (ctrl.slash) this.slash(atk(), runners, fx);
       this.animateArms(dt);
     }
     aiStep(dt, level, runners, fx) {
@@ -1839,7 +1940,11 @@
       } else if (this.state === 'SEARCH') { if (canSee) chase(); else if (heard) investigate(3.5); else if (this.stateTimer <= 0) this.state = 'PATROL'; }
       else if (this.state === 'CHASE') {
         if (!canSee && dist(this.x, this.y, this.lastKnownX, this.lastKnownY) < 55) { this.state = 'SEARCH'; this.stateTimer = 4.5; }
-        else if (d < 205 && this.attackCooldown <= 0 && canSee) { this.state = 'WINDUP'; this.stateTimer = 0.24; }
+        else if (d < this.type.range - 10 && this.attackCooldown <= 0 && canSee) { this.state = 'WINDUP'; this.stateTimer = this.kind === 1 ? 0.36 : 0.24; }
+        if (this.state === 'CHASE' && canSee && this.lungeCooldown <= 0) {
+          const use = [d > 220 && d < 450, d < 170, d > 200 && d < 440, d > 260 && d < 600, d < 380][this.kind];
+          if (use) this.special(Math.atan2(target.y - this.y, target.x - this.x), level, runners, fx, 2.2);
+        }
       }
 
       let tx = this.x, ty = this.y, sp = 0;
@@ -1852,7 +1957,7 @@
       else if (this.state === 'CHASE') {
         if (canSee) { tx = target.x + clamp(target.vx * 0.3, -140, 140); ty = target.y + clamp(target.vy * 0.2, -90, 90); }
         else { const wp = this.bestWaypoint(level.waypoints, this.lastKnownX, this.lastKnownY); tx = wp.x; ty = wp.y; }
-        sp = 375 * (1 + 0.04 * Math.max(0, runners.length - 1));
+        sp = 375 * this.type.speed * (this.lungeTimer > 0 ? 1.35 : 1) * (1 + 0.04 * Math.max(0, runners.length - 1));
       } else if (this.state === 'WINDUP' && target) { tx = target.x; ty = target.y; sp = 120; }
 
       const dx = tx - this.x, dy = ty - this.y;
@@ -1897,7 +2002,7 @@
     animateArms(dt, target = null, d = 999) {
       const a0 = this.arms[0], a1 = this.arms[1], k = n => Math.min(1, n * dt);
       if (this.slashActiveTimer > 0) {
-        a0.hx = lerp(a0.hx, this.x + Math.cos(this.slashAngle) * 215, k(28)); a0.hy = lerp(a0.hy, this.y + Math.sin(this.slashAngle) * 215, k(28));
+        a0.hx = lerp(a0.hx, this.x + Math.cos(this.slashAngle) * this.type.range, k(28)); a0.hy = lerp(a0.hy, this.y + Math.sin(this.slashAngle) * this.type.range, k(28));
         a1.hx = lerp(a1.hx, this.x - this.facing * 50, k(12)); a1.hy = lerp(a1.hy, this.y + 30, k(12));
         return;
       }
@@ -1911,55 +2016,100 @@
       a1.hx = lerp(a1.hx, this.x - this.facing * 65, k(8)); a1.hy = lerp(a1.hy, this.y + 38 + Math.cos(GameState.time * 2.8) * 24, k(8));
     }
     draw(c) {
-      const s = this.skin, angry = this.state === 'WINDUP' || this.slashActiveTimer > 0;
+      const k = this.kind, body = this.col('body'), arm = this.col('arm'), angry = this.state === 'WINDUP' || this.slashActiveTimer > 0;
+      const dot = (x, y, r, fill) => { c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fillStyle = fill; c.fill(); };
+      const limb = (pts, w, color) => {
+        c.beginPath(); c.moveTo(pts[0], pts[1]); for (let i = 2; i < pts.length; i += 2) c.lineTo(pts[i], pts[i + 1]);
+        c.lineWidth = w + 7; c.strokeStyle = '#000'; c.stroke(); c.lineWidth = w; c.strokeStyle = color; c.stroke();
+      };
+      c.save();
       c.lineCap = 'round'; c.lineJoin = 'round';
-      c.strokeStyle = 'rgba(0,0,0,0.65)'; c.lineWidth = 4;
-      for (let t = 0; t < 5; t++) {
-        const a = (t / 5) * Math.PI * 2 + GameState.time * 2.4;
-        c.beginPath(); c.moveTo(this.x, this.y);
-        c.quadraticCurveTo(this.x + Math.cos(a + 0.5) * 35, this.y + Math.sin(a + 0.5) * 35, this.x + Math.cos(a) * 52, this.y + Math.sin(a) * 52);
-        c.stroke();
+      if (k === 3) c.globalAlpha = 0.78;
+      if (k === 0 || k === 4) {
+        const n = k === 4 ? 8 : 5, len = k === 4 ? 74 : 52;
+        c.strokeStyle = k === 4 ? 'rgba(120,10,30,0.8)' : 'rgba(0,0,0,0.65)'; c.lineWidth = k === 4 ? 7 : 4;
+        for (let t = 0; t < n; t++) {
+          const a = (t / n) * Math.PI * 2 + GameState.time * (k === 4 ? 1.3 : 2.4);
+          c.beginPath(); c.moveTo(this.x, this.y);
+          c.quadraticCurveTo(this.x + Math.cos(a + 0.5) * len * 0.7, this.y + Math.sin(a + 0.5) * len * 0.7, this.x + Math.cos(a) * len, this.y + Math.sin(a) * len);
+          c.stroke();
+        }
       }
-      for (let i = -1; i <= 1; i += 2) {
-        const swing = Math.sin(this.stepPhase + (i > 0 ? Math.PI : 0)) * 28;
-        c.beginPath(); c.moveTo(this.x + i * 10, this.y + 10); c.lineTo(this.x + i * 26 + swing * 0.4, this.y + 18); c.lineTo(this.x + i * 22 + swing, this.y + 46);
-        c.lineWidth = 13; c.strokeStyle = '#000'; c.stroke(); c.lineWidth = 7; c.strokeStyle = s.body; c.stroke();
+      // legs
+      if (k === 2) {
+        for (const i of [-1, 1]) for (let n = 0; n < 4; n++) {
+          const sw = Math.sin(this.stepPhase * 1.6 + n * 1.7 + i) * 9;
+          limb([this.x + i * 10, this.y + n * 5 - 4, this.x + i * (34 + n * 9), this.y - 26 + n * 15 + sw, this.x + i * (44 + n * 10) + sw, this.y + 16 + n * 10], 4, body);
+        }
+      } else if (k !== 3) {
+        for (const i of [-1, 1]) {
+          const sw = Math.sin(this.stepPhase + (i > 0 ? Math.PI : 0)) * 28, wide = k === 1 ? 1.35 : 1;
+          limb([this.x + i * 10, this.y + 10, this.x + i * 26 * wide + sw * 0.4, this.y + 18, this.x + i * 22 * wide + sw, this.y + 46], k === 1 ? 12 : 7, body);
+        }
       }
+      // arms
+      const thick = [8.5, 17, 6, 8, 11][k];
       for (let idx = 0; idx < 2; idx++) {
         const a = this.arms[idx], sx = this.x + (idx === 0 ? this.facing * 12 : -this.facing * 10), sy = this.y - 6;
         const ik = solve2BoneIK(sx, sy, a.hx, a.hy, 134, 134, idx === 0 ? -this.facing : this.facing);
-        c.beginPath(); c.moveTo(sx, sy); c.lineTo(ik.ex, ik.ey); c.lineTo(a.hx, a.hy);
-        c.lineWidth = 16; c.strokeStyle = '#000'; c.stroke(); c.lineWidth = 8.5; c.strokeStyle = s.arm; c.stroke();
+        limb([sx, sy, ik.ex, ik.ey, a.hx, a.hy], thick, arm);
         c.fillStyle = angry && idx === 0 ? '#ff2a40' : '#d6c8dc'; c.strokeStyle = '#000'; c.lineWidth = 2;
+        if (k === 1) { dot(a.hx, a.hy, 17, angry && idx === 0 ? '#ff2a40' : arm); c.lineWidth = 3; c.stroke(); continue; }
+        const claw = k === 4 ? 30 : 21;
         for (let n = -1; n <= 1; n++) {
           const g = Math.atan2(a.hy - ik.ey, a.hx - ik.ex) + n * 0.44;
-          c.beginPath(); c.moveTo(a.hx, a.hy); c.lineTo(a.hx + Math.cos(g) * 21, a.hy + Math.sin(g) * 21); c.lineTo(a.hx + Math.cos(g + 0.2) * 8, a.hy + Math.sin(g + 0.2) * 8);
+          c.beginPath(); c.moveTo(a.hx, a.hy); c.lineTo(a.hx + Math.cos(g) * claw, a.hy + Math.sin(g) * claw); c.lineTo(a.hx + Math.cos(g + 0.2) * 8, a.hy + Math.sin(g + 0.2) * 8);
           c.closePath(); c.fill(); c.stroke();
         }
       }
-      c.save(); c.translate(this.x, this.y);
-      c.fillStyle = s.body; c.strokeStyle = '#000'; c.lineWidth = 4;
-      c.beginPath(); c.ellipse(0, 4, 24, 30, this.facing * 0.2, 0, Math.PI * 2); c.fill(); c.stroke();
-      c.strokeStyle = 'rgba(255,90,160,0.18)'; c.lineWidth = 3;
-      for (let r = -10; r <= 12; r += 8) { c.beginPath(); c.moveTo(-12, r); c.lineTo(12, r + 3); c.stroke(); }
-      c.translate(this.facing * 12, -26); c.rotate(this.headTwitch);
-      c.fillStyle = s.body; c.strokeStyle = '#000'; c.lineWidth = 4;
-      c.beginPath(); c.ellipse(0, 0, 25, 23, 0, 0, Math.PI * 2); c.fill(); c.stroke();
+      // body
+      c.translate(this.x, this.y);
+      c.fillStyle = body; c.strokeStyle = '#000'; c.lineWidth = 4;
+      c.beginPath();
+      if (k === 1) c.ellipse(0, 0, 40, 34, 0, 0, Math.PI * 2);
+      else if (k === 2) c.ellipse(-this.facing * 12, 8, 27, 22, -this.facing * 0.4, 0, Math.PI * 2);
+      else if (k === 3) {
+        c.moveTo(-22, -16); c.quadraticCurveTo(0, -34, 22, -16); c.lineTo(32, 42);
+        for (let n = 3; n >= -3; n--) c.lineTo(n * 10, (n & 1 ? 56 : 34) + Math.sin(GameState.time * 5 + n) * 5);
+        c.closePath();
+      } else c.ellipse(0, 4, k === 4 ? 30 : 24, k === 4 ? 38 : 30, this.facing * 0.2, 0, Math.PI * 2);
+      c.fill(); c.stroke();
+      if (k === 0) { c.strokeStyle = 'rgba(255,90,160,0.18)'; c.lineWidth = 3; for (let r = -10; r <= 12; r += 8) { c.beginPath(); c.moveTo(-12, r); c.lineTo(12, r + 3); c.stroke(); } }
+      if (k === 1) { c.strokeStyle = 'rgba(0,0,0,0.6)'; c.lineWidth = 3; c.beginPath(); c.moveTo(-26, -12); c.lineTo(20, 18); c.stroke(); for (let n = -2; n <= 2; n++) { c.beginPath(); c.moveTo(n * 9 - 4, n * 6 + 6); c.lineTo(n * 9 + 4, n * 6 - 4); c.stroke(); } }
+      if (k === 2) { c.fillStyle = this.col('eye'); c.globalAlpha = 0.6; c.beginPath(); c.moveTo(-this.facing * 12, -4); c.lineTo(-this.facing * 20, 8); c.lineTo(-this.facing * 12, 20); c.lineTo(-this.facing * 4, 8); c.fill(); c.globalAlpha = 1; }
+      // head
+      const [hx, hy, hr] = this.head();
+      c.translate(hx, hy); c.rotate(this.headTwitch);
+      c.fillStyle = body; c.strokeStyle = '#000'; c.lineWidth = 4;
+      c.beginPath(); c.ellipse(0, 0, hr, hr * 0.92, 0, 0, Math.PI * 2); c.fill(); c.stroke();
+      if (k === 4) {
+        c.fillStyle = '#d8c8a8';
+        for (const i of [-1, 1]) { c.beginPath(); c.moveTo(i * 12, -20); c.quadraticCurveTo(i * 46, -30, i * 38, -58); c.quadraticCurveTo(i * 30, -36, i * 22, -10); c.closePath(); c.fill(); c.stroke(); }
+      }
+      if (k === 1) { c.fillStyle = '#9aa0a6'; for (const i of [-1, 1]) { c.fillRect(i * hr - 5, -4, 10, 8); c.strokeRect(i * hr - 5, -4, 10, 8); } }
       c.fillStyle = '#e8dbe8';
-      c.beginPath(); c.moveTo(-14, 7); c.lineTo(-8, 17); c.lineTo(-3, 9); c.lineTo(2, 17); c.lineTo(7, 9); c.lineTo(14, 16); c.lineTo(15, 7); c.lineTo(0, 12); c.closePath(); c.fill();
-      drawAccessory(c, s.acc, s.accColor, 0, 0, 24, this.facing);
+      if (k === 2) { for (const i of [-1, 1]) { c.beginPath(); c.moveTo(i * 4, 9); c.quadraticCurveTo(i * 14, 18, i * 4, 26); c.lineTo(i * 9, 15); c.closePath(); c.fill(); } }
+      else if (k === 3) { c.fillStyle = '#05080c'; c.beginPath(); c.ellipse(0, 11, 6, 9 + Math.sin(GameState.time * 6) * 2, 0, 0, Math.PI * 2); c.fill(); }
+      else { c.beginPath(); c.moveTo(-14, 7); c.lineTo(-8, 17); c.lineTo(-3, 9); c.lineTo(2, 17); c.lineTo(7, 9); c.lineTo(14, 16); c.lineTo(15, 7); c.lineTo(0, 12); c.closePath(); c.fill(); }
+      drawAccessory(c, this.skin.acc, this.skin.accColor, 0, 0, hr - 1, this.facing);
       c.restore();
     }
+    head() { return [[12, -26, 25], [8, -32, 19], [16, -6, 19], [2, -30, 22], [10, -36, 27]][this.kind].map((v, i) => i === 0 ? v * this.facing : v); }
     // Drawn after the darkness pass so the eyes glow.
     drawEyes(c) {
-      const color = (this.state === 'CHASE' || this.state === 'WINDUP' || this.slashActiveTimer > 0) ? '#ff1f38' : this.skin.eye;
-      c.save(); c.translate(this.x + this.facing * 12, this.y - 26); c.rotate(this.headTwitch);
+      const k = this.kind, color = (this.state === 'CHASE' || this.state === 'WINDUP' || this.slashActiveTimer > 0) && k !== 3 ? '#ff1f38' : this.col('eye');
+      const [hx, hy] = this.head(), f = this.facing;
+      // [x, y, radius] per eye
+      const eyes = [[[f * 6 - 7, -4, 5.2], [f * 6 + 7, -3, 3.4]], [[f * 6, -3, 8]],
+        [[f * 4 - 10, -6, 3], [f * 4 - 3, -9, 4], [f * 4 + 6, -9, 4], [f * 4 + 13, -6, 3], [f * 4 - 4, 0, 2], [f * 4 + 7, 0, 2]],
+        [[f * 4 - 8, -3, 5], [f * 4 + 8, -3, 5]], [[f * 5 - 11, -3, 5], [f * 5 + 11, -3, 5], [f * 5, -13, 4]]][k];
+      c.save(); c.translate(this.x + hx, this.y + hy); c.rotate(this.headTwitch);
       c.globalCompositeOperation = 'lighter';
       const g = glowSprite(color);
-      c.drawImage(g, this.facing * 6 - 29, -26, 44, 44); c.drawImage(g, this.facing * 6 - 11, -21, 36, 36);
-      c.fillStyle = color; c.beginPath();
-      c.arc(this.facing * 6 - 7, -4, 5.2, 0, Math.PI * 2); c.arc(this.facing * 6 + 7, -3, 3.4, 0, Math.PI * 2);
-      c.fill(); c.restore();
+      for (const [x, y, r] of eyes) c.drawImage(g, x - r * 4, y - r * 4, r * 8, r * 8);
+      c.fillStyle = color;
+      for (const [x, y, r] of eyes) { c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fill(); }
+      c.restore();
     }
   }
 
@@ -1986,7 +2136,7 @@
     // =========================================================================
   // WORLD
   // =========================================================================
-  const MAX_PLAYERS = 6, MAX_HUNTERS = 2, STEP = 1 / 120;
+  const MAX_PLAYERS = 6, MAX_HUNTERS = 1, STEP = 1 / 120;
   const World = { level: null, actors: [], keys: 0, door: false, cp: { x: 0, y: 0 }, round: 0, over: null };
   let myId = 'me';
   const me = () => World.actors.find(a => a.id === myId) || null;
@@ -2000,7 +2150,9 @@
     const skin = cleanSkin(role, info.skins && info.skins[role]);
     const spawn = role === 'runner' ? lv.spawn : lv.hunterSpawn;
     const x = spawn.x + (index % 4) * (role === 'runner' ? 34 : 60);
-    const body = role === 'runner' ? new Runner(x, spawn.y, skin) : new Hunter(x, spawn.y, !!info.wait, skin);
+    const kind = validKind(info.kind) ? info.kind : GameState.stageIndex;
+    const wait = !!info.ai && GameState.netMode === 'solo' && GameState.soloRole === 'runner' && lv.hunterStartWait;
+    const body = role === 'runner' ? new Runner(x, spawn.y, skin) : new Hunter(x, spawn.y, wait, skin, kind, isOnline() && !info.ai);
     return { id: info.id, name: info.name || '', role, ai: !!info.ai, skins: info.skins, body, status: 'alive', revive: 0,
       input: null, seq: 0, inAt: 0, jc: 0, sc: 0, lc: 0, pj: false, ps: false, pl: false, buf: [], trailT: 0 };
   }
@@ -2021,16 +2173,16 @@
     Camera.y = clampCamAxis(f.y - VIEW_H * 0.5, World.level.height, VIEW_H);
     Camera.zoom = 1; Camera.shake = 0;
     GuestSync.reset();
-    showToast(World.level.name, 2.4);
+    const boss = huntersOf()[0];
+    showToast(boss ? `${World.level.name}  ／  鬼: ${boss.body.type.name}` : World.level.name, 2.8);
     updateTouchVisibility(); updateHUD(true);
   }
 
   function soloRoster() {
     const role = GameState.soloRole;
     const mine = { id: 'me', name: '', role, skins: Profile.skins };
-    const lvWait = buildStages()[GameState.stageIndex].hunterStartWait;
     return role === 'runner'
-      ? [mine, { id: 'ai', role: 'hunter', ai: true, wait: lvWait, skins: cleanSkins(null) }]
+      ? [mine, { id: 'ai', role: 'hunter', ai: true, skins: cleanSkins(null) }]
       : [{ id: 'ai', role: 'runner', ai: true, skins: cleanSkins(null) }, mine];
   }
   const versusRoster = () => [
@@ -2068,14 +2220,26 @@
         if (near) audio.playSlash(!!ev.hit); if (ev.by === myId) addCameraShake(ev.hit ? 14 : 5); break;
       case 'hurt': {
         particles.burst(ev.x, ev.y, 26, '#ff2a40', 340, 4.5, 0.5); particles.ring(ev.x, ev.y, '#fff', 90, 0.22);
-        particles.text(ev.x, ev.y - 34, ev.by === myId ? 'HIT!' : '-38', '#ff2a40', 30);
+        particles.text(ev.x, ev.y - 34, ev.by === myId ? 'HIT!' : `-${ev.dmg || 38}`, '#ff2a40', 30);
         if (ev.id === myId) { GameState.scareFlash = 0.26; GameState.glitchTimer = 0.18; addCameraShake(16); buzz(60); }
         else if (ev.by === myId) { addCameraShake(12); buzz(35); }
         if (Settings.hitstop && offline && mine) GameState.hitstop = 0.075;
         break;
       }
       case 'dodge': if (ev.id === myId) { particles.text(ev.x, ev.y, 'DODGE!', '#45c8ff', 28); audio.playCombo(7); if (offline && GameState.netMode === 'solo') GameState.slowmo = 0.3; } break;
-      case 'lunge': particles.ring(ev.x, ev.y, '#ff2a40', 110, 0.35); if (near) audio.playHunterScreech(); if (ev.by === myId) { addCameraShake(8); buzz(20); } break;
+      case 'special': {
+        const k = ev.kind;
+        if (near) { if (k === 2 || k === 3) audio.playCombo(k === 2 ? 2 : 10); else audio.playHunterScreech(); }
+        if (ev.by === myId) { addCameraShake(8); buzz(20); }
+        particles.text(ev.x, ev.y - 70, KINDS[k].sp + '!', KINDS[k].eye, 26);
+        if (k === 0) particles.ring(ev.x, ev.y, '#ff2a40', 110, 0.35);
+        else if (k === 1) { particles.ring(ev.x, ev.y, '#b6ff3b', 200, 0.4); particles.burst(ev.x, ev.y + 30, 40, '#a89bb8', 380, 5, 0.6); if (near) addCameraShake(16); }
+        else if (k === 2) { const n = 34; for (let i = 0; i <= n; i++) particles.emit(lerp(ev.x, ev.x2, i / n), lerp(ev.y, ev.y2, i / n), 0, 0, '#eef0ff', 2.6, 0.35, 0); particles.ring(ev.x2, ev.y2, '#eef0ff', 50, 0.3); }
+        else if (k === 3) { particles.burst(ev.x, ev.y, 30, '#8ff6ff', 200, 4, 0.5); particles.burst(ev.x2, ev.y2, 30, '#8ff6ff', 200, 4, 0.5); particles.ring(ev.x2, ev.y2, '#8ff6ff', 80, 0.3); }
+        else { particles.ring(ev.x, ev.y, '#ffdd33', 420, 0.55); particles.ring(ev.x, ev.y, '#ff2a40', 300, 0.45); if (near) addCameraShake(18); }
+        break;
+      }
+      case 'slow': particles.burst(ev.x, ev.y, 14, '#eef0ff', 120, 3, 0.4); if (ev.id === myId) { particles.text(ev.x, ev.y - 34, 'SLOW!', '#eef0ff', 26); buzz(40); } break;
       case 'spotted': audio.playHunterScreech(); if (ev.id === myId) { GameState.scareFlash = 0.28; GameState.glitchTimer = 0.22; addCameraShake(9); buzz(40); } break;
       case 'key': particles.burst(ev.x, ev.y, 30, '#f5b942', 280, 4, 0.6); particles.ring(ev.x, ev.y, '#f5b942', 130, 0.5);
         particles.text(ev.x, ev.y - 30, 'KEY GET!', '#f5b942', 28); audio.playKey(); addCameraShake(5);
@@ -2108,7 +2272,7 @@
     if (a.id === myId) return local;
     if (a.id === 'p2') return p2;
     const i = a.input; if (!i) return idleFor(b);
-    const c = { leftHold: !!i.l, rightHold: !!i.r, aimX: b.x + i.dx, aimY: b.y + i.dy, leanX: i.mx, leanY: i.my, jump: a.pj, slash: a.ps, lunge: a.pl };
+    const c = { leftHold: !!i.l, rightHold: !!i.r, aimX: b.x + i.dx, aimY: b.y + i.dy, atkX: b.x + i.tx, atkY: b.y + i.ty, leanX: i.mx, leanY: i.my, jump: a.pj, slash: a.ps, lunge: a.pl };
     a.pj = a.ps = a.pl = false;
     return c;
   }
@@ -2233,7 +2397,7 @@
       this.leave();
       GameState.netMode = 'host'; myId = 'host';
       const pref = prefRole === 'hunter' ? 'hunter' : 'runner';
-      this.lobby = { stage: GameState.stageIndex, players: [{ id: 'host', name: Profile.name, role: pref, skins: Profile.skins, ping: 0 }], playing: false };
+      this.lobby = { stage: GameState.stageIndex, aiKind: -1, players: [{ id: 'host', name: Profile.name, role: pref, kind: -1, skins: Profile.skins, ping: 0 }], playing: false };
       this.kind = kind;
       this.every(1000, () => this.hostHeartbeat());
       setOverlayState('LOBBY');
@@ -2265,10 +2429,10 @@
       const roster = L.players.map(p => {
         let role = p.role === 'hunter' && hunters < MAX_HUNTERS ? 'hunter' : 'runner';
         if (role === 'hunter') hunters++;
-        return { id: p.id, name: p.name, role, skins: p.skins };
+        return { id: p.id, name: p.name, role, kind: role === 'hunter' ? p.kind : undefined, skins: p.skins };
       });
       if (!roster.some(p => p.role === 'runner')) { roster[roster.length - 1].role = 'runner'; hunters--; }
-      if (!hunters) roster.push({ id: 'ai', name: 'AI', role: 'hunter', ai: true, skins: cleanSkins(null) });
+      if (!hunters) roster.push({ id: 'ai', name: 'AI', role: 'hunter', kind: L.aiKind, ai: true, skins: cleanSkins(null) });
       World.round++; this.roster = roster; this.events = [];
       loadStage(L.stage, roster);
       for (const l of this.links.values()) l.rel({ t: 'start', stage: L.stage, roster, round: World.round, you: l.id });
@@ -2316,7 +2480,7 @@
           World.actors = World.actors.filter(a => a.id !== link.id);
           if (this.roster) this.roster = this.roster.filter(a => a.id !== link.id);
           this.broadcast({ t: 'gone', id: link.id });
-          if (!huntersOf().length) { const ai = makeActor({ id: 'ai', name: 'AI', role: 'hunter', ai: true }, 0); World.actors.push(ai); this.roster.push({ id: 'ai', name: 'AI', role: 'hunter', ai: true, skins: cleanSkins(null) }); this.broadcast({ t: 'roster', roster: this.roster }); }
+          if (!huntersOf().length) { const info = { id: 'ai', name: 'AI', role: 'hunter', kind: this.lobby.aiKind, ai: true, skins: cleanSkins(null) }; World.actors.push(makeActor(info, 0)); this.roster.push(info); this.broadcast({ t: 'roster', roster: this.roster }); }
           if (!runnersOf().length) this.backToLobby();
         }
         this.resetCountdown(); this.broadcastLobby();
@@ -2336,8 +2500,8 @@
           if (L.players.length >= MAX_PLAYERS) { link.rel({ t: 'full' }); this.links.delete(link.id); setTimeout(() => link.close(), 200); return; }
           if (L.players.some(p => p.id === link.id)) return;
           let role = m.role === 'hunter' || m.role === 'runner' ? m.role : (L.players.some(p => p.role === 'hunter') ? 'runner' : 'hunter');
-          if (L.playing) role = 'runner';
-          const p = { id: link.id, name: cleanName(m.name) || 'P?', role, skins: cleanSkins(m.skins), ping: 0 };
+          if (L.playing || (role === 'hunter' && L.players.some(p => p.role === 'hunter'))) role = 'runner';
+          const p = { id: link.id, name: cleanName(m.name) || 'P?', role, kind: -1, skins: cleanSkins(m.skins), ping: 0 };
           L.players.push(p);
           link.rel({ t: 'welcome', you: link.id });
           if (L.playing) {
@@ -2353,7 +2517,11 @@
           return;
         }
         const p = L.players.find(q => q.id === link.id); if (!p) return;
-        if (m.t === 'me') { if (m.role === 'runner' || m.role === 'hunter') p.role = m.role; this.broadcastLobby(); }
+        if (m.t === 'me') {
+          if (m.role === 'runner' || (m.role === 'hunter' && !L.players.some(q => q !== p && q.role === 'hunter'))) p.role = m.role;
+          if (validKind(m.kind) || m.kind === -1) p.kind = m.kind;
+          this.broadcastLobby();
+        }
         else if (m.t === 'ping') { p.ping = Math.round(Number(m.p) || 0); link.rt({ t: 'pong', c: m.c }); }
         else if (m.t === 'bye') { this.lost(link); link.close(); }
         else if (m.t === 'in') {
@@ -2361,7 +2529,7 @@
           if (!a || m.round !== World.round || !(m.seq > a.seq)) return;
           a.seq = m.seq; a.inAt = nowS();
           const n = v => Number.isFinite(v) ? v : 0;
-          a.input = { l: m.l, r: m.r, dx: clamp(n(m.dx), -2000, 2000), dy: clamp(n(m.dy), -2000, 2000), mx: clamp(n(m.mx), -1, 1), my: clamp(n(m.my), -1, 1) };
+          a.input = { l: m.l, r: m.r, dx: clamp(n(m.dx), -2000, 2000), dy: clamp(n(m.dy), -2000, 2000), mx: clamp(n(m.mx), -1, 1), my: clamp(n(m.my), -1, 1), tx: clamp(n(m.tx), -2000, 2000), ty: clamp(n(m.ty), -2000, 2000) };
           // Cumulative counters survive packet loss.
           if (m.jc > a.jc) { a.jc = m.jc; a.pj = true; }
           if (m.sc > a.sc) { a.sc = m.sc; a.ps = true; }
@@ -2574,7 +2742,7 @@
   // GUEST: client-side prediction + snapshot interpolation
   // =========================================================================
   const GuestSync = {
-    seq: 0, jc: 0, sc: 0, lc: 0, offset: null, jitter: 0, hist: [], sentAt: new Map(), lastSend: 0, lastKey: '', lastSt: 0,
+    seq: 0, jc: 0, sc: 0, lc: 0, tx: 100, ty: 0, offset: null, jitter: 0, hist: [], sentAt: new Map(), lastSend: 0, lastKey: '', lastSt: 0,
     reset() { this.offset = null; this.jitter = 0; this.hist = []; this.sentAt = new Map(); this.lastSt = 0; this.lastKey = ''; },
 
     // Own character moves immediately; the host result is blended in afterwards.
@@ -2583,6 +2751,7 @@
       if (ctrl.jump) this.jc++; if (ctrl.slash) this.sc++; if (ctrl.lunge) this.lc++;
       if (a && !World.over) {
         const b = a.body, local = ev => { ev.by = a.id; playFx(ev); };
+        if (ctrl.slash || ctrl.lunge) { this.tx = (ctrl.atkX ?? ctrl.aimX) - b.x; this.ty = (ctrl.atkY ?? ctrl.aimY) - b.y; }
         if (a.role === 'runner') { if (a.status === 'alive') b.step(dt, ctrl, World.level, local); }
         else b.humanStep(dt, ctrl, World.level, [], local);
         const t = nowS();
@@ -2594,7 +2763,7 @@
           this.sentAt.set(this.seq, t);
           if (this.sentAt.size > 90) this.sentAt.delete(this.sentAt.keys().next().value);
           Net.host.rt({ t: 'in', round: World.round, seq: this.seq, l: ctrl.leftHold ? 1 : 0, r: ctrl.rightHold ? 1 : 0,
-            dx: round1(ctrl.aimX - b.x), dy: round1(ctrl.aimY - b.y), mx: round1(ctrl.leanX), my: round1(ctrl.leanY), jc: this.jc, sc: this.sc, lc: this.lc });
+            dx: round1(ctrl.aimX - b.x), dy: round1(ctrl.aimY - b.y), mx: round1(ctrl.leanX), my: round1(ctrl.leanY), tx: round1(this.tx), ty: round1(this.ty), jc: this.jc, sc: this.sc, lc: this.lc });
         }
       }
       this.interpolate(dt);
@@ -2639,6 +2808,7 @@
       const delay = clamp(0.045 + this.jitter * 3, 0.05, 0.2), rt = nowS() - this.offset - delay;
       for (const a of World.actors) {
         if (a.id === myId || !a.buf.length) continue;
+        if (a.body.slow > 0) a.body.slow -= dt;
         while (a.buf.length > 2 && a.buf[1].st <= rt) a.buf.shift();
         const p = a.buf[0], q = a.buf[1] || p;
         const t = q.st > p.st ? clamp((rt - p.st) / (q.st - p.st), 0, 1) : 1;
@@ -2670,7 +2840,9 @@
     event(ev) {
       const own = ev.by === myId;
       // Movement effects for my own character were already played by prediction.
-      if (own && ['jump', 'grip', 'release', 'land', 'lunge'].includes(ev.e)) return;
+      if (own && ['jump', 'grip', 'release', 'land'].includes(ev.e)) return;
+      if (own && ev.e === 'special' && ev.kind !== 2) return;
+      if (ev.e === 'slow') { const t = World.actors.find(a => a.id === ev.id); if (t) { t.body.slow = ev.dur; t.body.release(); } }
       if (own && ev.e === 'slash') { if (ev.hit) { audio.playSlash(true); addCameraShake(14); } return; }
       if (ev.e === 'hurt' && ev.id === myId) {
         const a = me(); if (a) { a.body.vx += ev.kx; a.body.vy += ev.ky; a.body.hitFlash = 0.25; a.body.release(); }
@@ -2691,7 +2863,7 @@
   // =========================================================================
   const Input = {
     mouseScreenX: VIEW_W * 0.5, mouseScreenY: VIEW_H * 0.5, leftMouse: false, rightMouse: false,
-    spaceJustPressed: false, slashJustPressed: false, lungeJustPressed: false,
+    spaceJustPressed: false, slashJustPressed: false, lungeJustPressed: false, atk: false, spc: false,
     p2Jump: false, p2Slash: false, p2Lunge: false, keys: Object.create(null),
     touchMoveX: 0, touchMoveY: 0, touchArmHold: false, touchArmSide: 'left',
     touchAimOffX: 0, touchAimOffY: 0, touchAimActive: false,
@@ -2704,7 +2876,7 @@
     Input.keys = Object.create(null);
     Input.leftMouse = Input.rightMouse = false;
     Input.spaceJustPressed = Input.slashJustPressed = Input.lungeJustPressed = false;
-    Input.p2Jump = Input.p2Slash = Input.p2Lunge = false;
+    Input.p2Jump = Input.p2Slash = Input.p2Lunge = Input.atk = Input.spc = false;
     Input.canvasTouchId = null; Input.canvasTouchHold = false;
     padResets.forEach(f => f());
   }
@@ -2719,6 +2891,7 @@
   canvas.addEventListener('mousedown', e => {
     audio.init(); onMouse(e);
     if (e.button === 0) { Input.leftMouse = true; Input.slashJustPressed = true; }
+    if (e.button === 1) { e.preventDefault(); Input.atk = true; }
     if (e.button === 2) { Input.rightMouse = true; Input.lungeJustPressed = true; }
   });
   window.addEventListener('mouseup', e => { if (e.button === 0) Input.leftMouse = false; if (e.button === 2) Input.rightMouse = false; });
@@ -2730,6 +2903,8 @@
     if (!e.repeat) {
       if (e.code === 'KeyF' || e.code === 'KeyQ') Input.slashJustPressed = true;
       if (e.code === 'KeyE') Input.lungeJustPressed = true;
+      if (e.code === 'KeyF') Input.atk = true;
+      if (e.code === 'KeyR' || e.code === 'ShiftLeft') Input.spc = true;
       if (e.code === 'ArrowUp') Input.p2Jump = true;
       if (e.code === 'Enter' || e.code === 'Slash' || e.code === 'Numpad0') Input.p2Slash = true;
       if (e.code === 'ShiftRight') Input.p2Lunge = true;
@@ -2748,7 +2923,7 @@
     Input.canvasTouchId = t.identifier;
     [Input.canvasTouchScreenX, Input.canvasTouchScreenY] = toView(t.clientX, t.clientY);
     const a = me();
-    if (a && a.role === 'hunter') { Input.slashJustPressed = true; }
+    if (a && a.role === 'hunter' && !a.body.rig) { Input.slashJustPressed = true; }
     else { Input.touchArmSide = Input.touchArmSide === 'left' ? 'right' : 'left'; }
     Input.canvasTouchHold = true;
   }, { passive: false });
@@ -2812,12 +2987,12 @@
     if (inside && !slidOnJump) { Input.spaceJustPressed = true; buzz(12); }
     slidOnJump = inside;
   }, { passive: true });
-  bindPad('touch-slash-pad', 'knob-slash', () => { Input.slashJustPressed = true; }, (x, y) => {
+  bindPad('touch-slash-pad', 'knob-slash', () => { Input.slashJustPressed = true; Input.atk = true; buzz(10); }, (x, y) => {
     if (Math.hypot(x, y) > 0.16) { Input.touchAimActive = true; Input.touchAimOffX = x * 180; Input.touchAimOffY = y * 180; }
   }, () => { Input.touchAimActive = false; });
   for (const [id, key] of [['touch-jump-btn', 'spaceJustPressed'], ['touch-lunge-btn', 'lungeJustPressed']]) {
     const el = $(id);
-    el.addEventListener('touchstart', e => { e.preventDefault(); audio.init(); Input[key] = true; el.classList.add('active-touch'); }, { passive: false });
+    el.addEventListener('touchstart', e => { e.preventDefault(); audio.init(); Input[key] = true; if (id === 'touch-lunge-btn') Input.spc = true; el.classList.add('active-touch'); }, { passive: false });
     const up = () => el.classList.remove('active-touch');
     el.addEventListener('touchend', up); el.addEventListener('touchcancel', up);
     padResets.push(up);
@@ -2829,7 +3004,10 @@
     $('touch-controls').classList.toggle('hidden', !show);
     document.body.classList.toggle('touch-ui', enabled);
     const a = me(), hunter = !!a && a.role === 'hunter';
-    document.querySelectorAll('.runner-only').forEach(el => el.classList.toggle('hidden', hunter));
+    const climb = hunter && !!a.body.rig;
+    document.body.classList.toggle('climb-hunter', climb);
+    if (hunter) $('touch-lunge-btn').textContent = a.body.type.sp;
+    document.querySelectorAll('.runner-only').forEach(el => el.classList.toggle('hidden', hunter && !climb));
     document.querySelectorAll('.hunter-only').forEach(el => el.classList.toggle('hidden', !hunter));
     const easy = Settings.scheme === 'easy';
     document.body.classList.toggle('easy-touch', easy);
@@ -2851,13 +3029,13 @@
   // =========================================================================
   const Easy = { down: false, press: 0, seen: 0, side: 'left', gripAt: 0, off: null, jumpUntil: 0, target: null };
   function findGrip(body, dx, dy, from) {
-    const sx = body.x, sy = body.y - 4;
+    const sx = body.x, sy = body.y - 4, max = body.arms.left.maxLen;
     let best = null, score = Infinity;
-    for (const reach of [118, 70]) {
+    for (const reach of [max * 0.9, max * 0.53]) {
       const px = sx + dx * reach, py = sy + dy * reach;
       for (const r of World.level.rects) {
         const c = closestPointOnRect(px, py, r), d = dist(sx, sy, c.x, c.y);
-        if (d > 138 || d < 20) continue;
+        if (d > max + 6 || d < body.radius + 2) continue;
         if (((c.x - sx) * dx + (c.y - sy) * dy) / d < 0.15) continue;
         if (from && (c.x - from.x) * dx + (c.y - from.y) * dy < 45) continue;
         const s = dist(px, py, c.x, c.y);
@@ -2897,12 +3075,15 @@
     c[Easy.side === 'left' ? 'leftHold' : 'rightHold'] = true;
   }
   // Tapping SLASH / LUNGE aims at the closest runner; dragging still aims by hand.
+  function autoAim(body, c) {
+    let best = null, d = 470;
+    for (const r of aliveBodies()) { const n = dist(body.x, body.y, r.x, r.y); if (n < d) { d = n; best = r; } }
+    if (best) return { x: best.x, y: best.y };
+    return { x: body.x + (c.leanX ? Math.sign(c.leanX) : body.facing) * 120, y: body.y + c.leanY * 90 };
+  }
   function easyHunter(body, c) {
     if (Input.touchAimActive) return;
-    let best = null, d = 430;
-    for (const r of aliveBodies()) { const n = dist(body.x, body.y, r.x, r.y); if (n < d) { d = n; best = r; } }
-    c.aimX = best ? best.x : body.x + (c.leanX ? Math.sign(c.leanX) : body.facing) * 120;
-    c.aimY = best ? best.y : body.y;
+    const t = autoAim(body, c); c.aimX = t.x; c.aimY = t.y;
   }
 
   function aimPoint(body) {
@@ -2924,11 +3105,16 @@
     const c = { leftHold: Input.leftArmHold, rightHold: Input.rightArmHold, aimX: aim.x, aimY: aim.y, leanX, leanY,
       jump: Input.spaceJustPressed, slash: Input.slashJustPressed, lunge: Input.lungeJustPressed };
     Input.spaceJustPressed = Input.slashJustPressed = Input.lungeJustPressed = false;
+    const rig = a.role === 'hunter' && a.body.rig;
+    if (rig) { c.slash = Input.atk; c.lunge = Input.spc; }
+    Input.atk = Input.spc = false;
     if (document.body.classList.contains('touch-ui') && Settings.scheme === 'easy') {
-      if (a.role === 'runner') {
-        const keys = c.leftHold || c.rightHold;
-        if (!keys) easyRunner(a.body, c);
-      } else easyHunter(a.body, c);
+      if (a.role === 'runner' || rig) {
+        if (rig) { rig.x = a.body.x; rig.y = a.body.y; rig.vx = a.body.vx; rig.vy = a.body.vy; rig.facing = a.body.facing; }
+        if (!(c.leftHold || c.rightHold)) easyRunner(rig || a.body, c);
+      }
+      if (rig && (c.slash || c.lunge)) { const t = autoAim(a.body, c); c.atkX = t.x; c.atkY = t.y; }
+      else if (!rig && a.role === 'hunter') easyHunter(a.body, c);
     }
     return c;
   }
@@ -2983,26 +3169,50 @@
       const row = document.createElement('div'); row.className = 'lobby-row';
       const dot = document.createElement('i'); dot.style.background = p.skins[p.role].eye;
       const nm = document.createElement('b'); nm.textContent = p.name + (p.id === myId ? '（あなた）' : '') + (p.id === 'host' ? ' ★' : '');
-      const role = document.createElement('span'); role.textContent = p.role === 'hunter' ? '鬼' : '逃げる'; role.className = p.role;
+      const role = document.createElement('span'); role.textContent = p.role === 'hunter' ? `鬼: ${validKind(p.kind) ? KINDS[p.kind].name : 'おまかせ'}` : '逃げる'; role.className = p.role;
       const ping = document.createElement('small'); ping.textContent = p.id === 'host' ? 'HOST' : (p.ping ? p.ping + 'ms' : '--');
       row.append(dot, nm, role, ping); list.appendChild(row);
     }
     const hunters = L.players.filter(p => p.role === 'hunter').length;
-    $('lobby-count').textContent = `PLAYERS ${L.players.length} / ${MAX_PLAYERS}　` + (hunters ? (hunters > MAX_HUNTERS ? `鬼は${MAX_HUNTERS}人まで（超えた分は逃げる役）` : '') : '鬼はAI（みんなで協力して脱出）');
+    $('lobby-count').textContent = `PLAYERS ${L.players.length} / ${MAX_PLAYERS}　` + (hunters ? '' : '鬼はAI（みんなで協力して脱出）');
     const code = $('lobby-code'), show = isHost && /^\d+$/.test(Net.roomCode || '') || GameState.netMode === 'guest' && /^\d+$/.test(Net.roomCode || '');
     code.classList.toggle('hidden', !show); code.textContent = Net.roomCode || '';
     $('btn-share-room').classList.toggle('hidden', !show);
     const mine = L.players.find(p => p.id === myId);
     $('lobby-runner').classList.toggle('active-opt', !!mine && mine.role === 'runner');
     $('lobby-hunter').classList.toggle('active-opt', !!mine && mine.role === 'hunter');
+    // The hunter player picks the type; with an AI hunter the host does.
+    const hunterP = L.players.find(p => p.role === 'hunter');
+    const picked = hunterP ? hunterP.kind : L.aiKind;
+    const canPick = hunterP ? hunterP.id === myId : isHost;
+    const box = $('lobby-kinds'); box.textContent = '';
+    for (let k = -1; k < KINDS.length; k++) {
+      const b = document.createElement('button'); b.className = 'btn secondary chip' + (picked === k ? ' active-opt' : '');
+      b.textContent = k < 0 ? 'おまかせ' : KINDS[k].name; b.disabled = !canPick;
+      b.onclick = () => setKind(k);
+      box.appendChild(b);
+    }
+    const shown = validKind(picked) ? picked : L.stage;
+    $('lobby-kind-desc').textContent = (validKind(picked) ? '' : 'ステージの鬼: ') + `${KINDS[shown].name} — ${KINDS[shown].desc}`;
+    $('lobby-hunter').disabled = !!hunterP && hunterP.id !== myId;
     document.querySelectorAll('.lobby-stage').forEach(b => { b.classList.toggle('active-opt', +b.dataset.stage === L.stage); b.disabled = !isHost; });
     const start = $('btn-lobby-start');
     start.disabled = !isHost;
     start.textContent = isHost ? (cd ? `START NOW（あと${cd}秒）` : 'START MATCH') : (cd ? `まもなく開始... ${cd}` : 'ホストの開始を待っています');
     if (!isHost) $('lobby-note').textContent = '役割を選んで待ってください';
   }
+  function setKind(k) {
+    if (GameState.netMode === 'host') {
+      const h = Net.lobby.players.find(p => p.role === 'hunter');
+      if (!h) Net.lobby.aiKind = k; else if (h.id === 'host') h.kind = k;
+      Net.broadcastLobby();
+    } else if (Net.host) Net.host.rel({ t: 'me', kind: k });
+  }
   function setMyRole(role) {
-    if (GameState.netMode === 'host') { Net.lobby.players[0].role = role; Net.broadcastLobby(); }
+    if (GameState.netMode === 'host') {
+      if (role === 'hunter' && Net.lobby.players.some(p => p.id !== 'host' && p.role === 'hunter')) return;
+      Net.lobby.players[0].role = role; Net.broadcastLobby();
+    }
     else if (Net.host) Net.host.rel({ t: 'me', role });
   }
 
@@ -3025,13 +3235,14 @@
       else if (danger === 'CLEAR' && dist(f.body.x, f.body.y, hb.x, hb.y) < 560) { danger = 'NEAR'; color = '#f5b942'; }
     }
     setText('hud-danger-state', danger); $('hud-danger-state').style.color = color;
-    let role = mine.role === 'hunter' ? 'HUNTER (鬼役)' : 'RUNNER (逃げる役)';
+    let role = mine.role === 'hunter' ? `鬼: ${mine.body.type.name}` : 'RUNNER (逃げる役)';
+    if (mine.role === 'hunter') $('touch-lunge-btn').style.opacity = mine.body.lungeCooldown > 0 ? 0.4 : 1;
     if (GameState.netMode === 'local2p') role = '1P RUNNER vs 2P HUNTER';
     else role += isOnline() ? (GameState.netMode === 'guest' ? ` · ${Net.ping}ms` : ' · HOST') : ' · SOLO';
     if (mine.role === 'runner' && mine.status !== 'alive') role = mine.status === 'down' ? 'DOWN - 仲間の蘇生待ち' : 'ESCAPED - 観戦中';
     setText('hud-role-pill', role);
     setText('hud-tip-text', GameState.netMode === 'local2p' ? '1P: WASD + Mouse + Space | 2P: Arrows + Enter/Slash + R-Shift'
-      : mine.role === 'hunter' ? 'A/D: Sprint | W/SPACE: Leap/Climb | LMB/F: Claw Slash | RMB/E: Lunge' : 'LMB/Q: Left Arm | RMB/E: Right Arm | SPACE: Super Jump');
+      : mine.role === 'hunter' ? (mine.body.rig ? `LMB/Q・RMB/E: 腕でつかむ | SPACE: ジャンプ | F: こうげき | R: ${mine.body.type.sp}` : `A/D: Sprint | W/SPACE: Leap/Climb | LMB/F: Claw Slash | RMB/E: ${mine.body.type.sp}`) : 'LMB/Q: Left Arm | RMB/E: Right Arm | SPACE: Super Jump');
 
     const roster = isOnline() ? World.actors.filter(a => a.role === 'runner') : [];
     const sig = roster.map(a => `${a.name}|${a.status}|${Math.round(a.body.health / 10)}`).join();
@@ -3578,9 +3789,9 @@
     const p = aimPoint(a.body);
     ctx.strokeStyle = a.role === 'hunter' ? '#ff2a40' : (Input.leftArmHold || Input.rightArmHold) ? '#4ee47a' : 'rgba(255,255,255,0.45)';
     ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(p.x, p.y, 10, 0, Math.PI * 2); ctx.stroke();
-    if (a.role === 'runner') {
+    if (a.role === 'runner' || a.body.rig) {
       ctx.strokeStyle = 'rgba(255,255,255,0.08)'; ctx.lineWidth = 1.5; ctx.setLineDash([6, 6]);
-      ctx.beginPath(); ctx.arc(a.body.x, a.body.y, a.body.arms.left.maxLen, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
+      ctx.beginPath(); ctx.arc(a.body.x, a.body.y, (a.body.rig || a.body).arms.left.maxLen, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
     }
   }
   // Half-resolution light mask with pre-rendered sprites: far cheaper than gradients per frame.
