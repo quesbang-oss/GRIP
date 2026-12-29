@@ -2143,6 +2143,10 @@
   const HunterArt = (() => {
     const states = new WeakMap();
     const TAU = Math.PI * 2;
+    // 見た目の倍率（当たり判定は変えない）。順番は KINDS と同じ
+    const SIZE = [1.45, 1.75, 1.55, 1.5, 1.7, 1.45, 1.6, 1.35, 1.4, 2.1];
+    // 足元を固定したまま拡大する
+    const place = (c, h, f) => { const z = SIZE[h.kind]; c.translate(h.x, h.y + h.radius); c.scale(f * z, z); c.translate(0, -h.radius); };
     function anim(h) {
       let s = states.get(h);
       if (!s) { s = { t: GameState.time, walk: 0, speed: 0, stop: 0, lag: 0, slump: 0, attacking: false, chase: 0, trail: [], trailT: 0, glow: [], mouth: 0 }; states.set(h, s); }
@@ -2151,7 +2155,7 @@
         const sp = Math.abs(h.vx);
         if (s.speed > 210 && sp < 110) s.stop = 0.5;
         s.speed = lerp(s.speed, sp, Math.min(1, 12 * dt));
-        s.walk += Math.min(sp, 700) * dt * 0.045;
+        s.walk += Math.min(sp, 700) * dt * 0.045 / Math.sqrt(SIZE[h.kind]);
         s.lag = lerp(s.lag, h.vx, Math.min(1, 3.2 * dt));
         s.stop = Math.max(0, s.stop - dt); s.slump = Math.max(0, s.slump - dt);
         const atk = h.slashActiveTimer > 0;
@@ -2531,7 +2535,7 @@
         // 攻撃中・つかみ中は実際の腕の位置、それ以外は固有の構え
         hand(i, rx, ry) {
           const g = h.rig && h.rig.arms[i === 0 ? 'right' : 'left'].gripping;
-          return acting || g ? [(h.arms[i].hx - h.x) * f, h.arms[i].hy - h.y] : [rx, ry];
+          return acting || g ? [(h.arms[i].hx - h.x) * f / SIZE[k], (h.arms[i].hy - h.y - R) / SIZE[k] + R] : [rx, ry];
         },
         lamp(x, y, r, col) { glow.push({ x, y, r, c: col || color }); },
         slit(x, y, w, ht, col) { glow.push({ x, y, w, h: ht, r: Math.max(w, ht) * 0.45, c: col || color }); },
@@ -2541,10 +2545,10 @@
       c.save(); c.lineCap = 'round'; c.lineJoin = 'round';
       if (k === 8) for (let i = 0; i < s.trail.length; i++) {
         const [tx, ty] = s.trail[i];
-        c.save(); c.globalAlpha = 0.07 + i * 0.06; c.translate(tx, ty); c.scale(f, 1);
+        c.save(); c.globalAlpha = 0.07 + i * 0.06; place(c, { kind: k, x: tx, y: ty, radius: R }, f);
         shape(c, [-30, 2, -6, -12, 40, -8, 8, 2, 16, 24, -2, 8, -16, 26], '#ff2a40', 0); c.restore();
       }
-      c.translate(h.x, h.y); c.scale(f, 1); c.rotate(rot);
+      place(c, h, f); c.rotate(rot);
       if (k === 0 && h.lungeTimer > 0) c.globalAlpha *= 0.55;
       if (k === 3) c.globalAlpha *= 0.93;
       DESIGNS[k](c, a);
@@ -2555,7 +2559,7 @@
     function drawGlow(c, h) {
       const s = states.get(h); if (!s) return;
       const f = h.facing < 0 ? -1 : 1;
-      c.save(); c.translate(h.x, h.y); c.scale(f, 1); c.rotate(s.rot || 0);
+      c.save(); place(c, h, f); c.rotate(s.rot || 0);
       c.globalCompositeOperation = 'lighter';
       for (const g of s.glow) c.drawImage(glowSprite(g.c), g.x - g.r * 2.6, g.y - g.r * 2.6, g.r * 5.2, g.r * 5.2);
       for (const g of s.glow) {
@@ -2571,10 +2575,12 @@
       h.facing = 1; h.vx = 0; h.vy = 0;
       const c = cv.getContext('2d');
       c.clearRect(0, 0, cv.width, cv.height);
-      c.save(); c.translate(cv.width / 2 - 4, cv.height * 0.64); const z = Math.min(cv.width / 150, cv.height / 118) * (kind === 9 ? 0.82 : 1); c.scale(z, z);
+      c.save(); const z = Math.min(cv.width / 240, cv.height / 160); c.translate(cv.width / 2 - 6, cv.height - 8 - h.radius * z); c.scale(z, z);
       draw(c, h); drawGlow(c, h); c.restore();
     }
-    return { draw, drawGlow, portrait };
+    const TOP = [30, 56, 48, 68, 52, 56, 62, 46, 48, 62];
+    const height = h => (TOP[h.kind] + h.radius) * SIZE[h.kind] - h.radius;
+    return { draw, drawGlow, portrait, height };
   })();
 
   class Hunter {
@@ -4774,7 +4780,7 @@
       Object.assign(b.arms.left, { hx: -96, hy: 14 + Math.sin(t * 3) * 8 }); Object.assign(b.arms.right, { hx: 92, hy: -36 + Math.cos(t * 3) * 8 });
       b.solveArms(); b.draw(pctx);
     } else {
-      pctx.scale(0.85, 0.85);
+      pctx.scale(0.52, 0.52); pctx.translate(0, 30);
       const h = previewHunter;
       const pk = GameState.soloHunterKind >= 0 ? GameState.soloHunterKind : 0;
       if (h.kind !== pk) h.setKind(pk);
@@ -5193,7 +5199,7 @@
     }
   }
   function drawTag(a) {
-    const b = a.body, bx = b.x + (a.visOffX || 0), by = b.y + (a.visOffY || 0), y = by - (a.role === 'hunter' ? 82 : 42);
+    const b = a.body, bx = b.x + (a.visOffX || 0), by = b.y + (a.visOffY || 0), y = by - (a.role === 'hunter' ? HunterArt.height(b) + 10 : 42);
     ctx.font = 'bold 13px "Trebuchet MS", sans-serif'; ctx.textAlign = 'center';
     ctx.lineWidth = 3.5; ctx.strokeStyle = '#000'; ctx.strokeText(a.name, bx, y);
     ctx.fillStyle = a.id === myId ? '#4ee47a' : a.role === 'hunter' ? '#ff6b7a' : '#ede6f2'; ctx.fillText(a.name, bx, y);
@@ -5389,7 +5395,7 @@
       const a = World.actors.find(q => q.id === id); if (!a || a.status === 'escaped') return null;
       const k = canvas.clientWidth / VIEW_W, j = canvas.clientHeight / VIEW_H;
       const x = ((a.body.x + (a.visOffX || 0) - Camera.x - VIEW_W / 2) * Camera.zoom + VIEW_W / 2) * k;
-      const y = ((a.body.y + (a.visOffY || 0) - (a.role === 'hunter' ? 76 : 36) - Camera.y - VIEW_H / 2) * Camera.zoom + VIEW_H / 2) * j;
+      const y = ((a.body.y + (a.visOffY || 0) - (a.role === 'hunter' ? HunterArt.height(a.body) + 4 : 36) - Camera.y - VIEW_H / 2) * Camera.zoom + VIEW_H / 2) * j;
       return x < 0 || x > canvas.clientWidth || y < 0 || y > canvas.clientHeight ? null : { x, y };
     }
   };
