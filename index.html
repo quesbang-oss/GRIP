@@ -183,52 +183,27 @@
     user-select: text; -webkit-user-select: text;
   }
 
-  .room-join-row {
-    display: flex;
-    gap: 8px;
-    align-items: stretch;
-  }
+  .room-join-row { display: flex; gap: 8px; align-items: stretch; }
   .room-input {
-    width: 130px;
-    flex-shrink: 0;
-    background: #0b0712;
-    color: #fff;
-    border: 3px solid #000;
-    box-shadow: inset 0 0 0 1px var(--border-ink);
-    font-family: Impact, 'Arial Black', monospace;
-    font-size: 22px;
-    letter-spacing: 4px;
-    text-align: center;
-    padding: 6px;
-    border-radius: 4px;
-    user-select: text; -webkit-user-select: text;
-    touch-action: auto;
+    width: 130px; flex-shrink: 0; background: #0b0712; color: #fff;
+    border: 3px solid #000; box-shadow: inset 0 0 0 1px var(--border-ink);
+    font-family: Impact, 'Arial Black', monospace; font-size: 22px; letter-spacing: 4px;
+    text-align: center; padding: 6px; border-radius: 4px;
+    user-select: text; -webkit-user-select: text; touch-action: auto;
   }
   .room-input::placeholder {
-    font-size: 12px;
-    letter-spacing: 1px;
-    font-family: 'Trebuchet MS', sans-serif;
-    color: var(--text-dim);
+    font-size: 12px; letter-spacing: 1px; font-family: 'Trebuchet MS', sans-serif; color: var(--text-dim);
   }
 
   details.manual-fold {
-    background: rgba(0,0,0,0.28);
-    border: 1px solid var(--border-ink);
-    border-radius: 4px;
-    padding: 6px 10px;
+    background: rgba(0,0,0,0.28); border: 1px solid var(--border-ink);
+    border-radius: 4px; padding: 6px 10px;
   }
   details.manual-fold summary {
-    cursor: pointer;
-    font-size: 11px;
-    font-weight: 800;
-    letter-spacing: 1px;
-    color: var(--text-dim);
-    text-transform: uppercase;
+    cursor: pointer; font-size: 11px; font-weight: 800; letter-spacing: 1px;
+    color: var(--text-dim); text-transform: uppercase;
   }
-  details.manual-fold[open] summary {
-    margin-bottom: 8px;
-    color: var(--amber);
-  }
+  details.manual-fold[open] summary { margin-bottom: 8px; color: var(--amber); }
 
   .controls-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 4px 0; }
   @media (max-width: 600px) { .controls-grid { grid-template-columns: 1fr; } }
@@ -282,39 +257,23 @@
   }
   .hud-btn:hover { background: var(--blood); }
 
-  /* LAG DIAGNOSTICS PANEL */
-  #net-diag {
+  /* COMPACT FPS BADGE */
+  #fps-badge {
     position: absolute;
-    top: max(10px, env(safe-area-inset-top));
+    top: max(8px, env(safe-area-inset-top));
     left: 50%;
     transform: translateX(-50%);
     pointer-events: none;
-    background: rgba(8, 5, 13, 0.78);
-    border: 2px solid rgba(43, 29, 46, 0.95);
-    box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.85);
-    padding: 4px 9px;
+    background: rgba(8, 5, 13, 0.72);
+    border: 2px solid rgba(43, 29, 46, 0.9);
+    border-radius: 4px;
+    padding: 2px 8px;
     font-family: ui-monospace, 'SFMono-Regular', Consolas, monospace;
-    font-size: 10px;
-    line-height: 1.38;
-    color: var(--text-main);
-    white-space: pre;
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--toxic);
     z-index: 11;
-    max-width: min(360px, 44vw);
-    overflow: hidden;
-  }
-  #net-diag .diag-ok { color: var(--toxic); }
-  #net-diag .diag-warn { color: var(--amber); }
-  #net-diag .diag-bad { color: var(--blood-glow); }
-  @media (max-width: 640px) {
-    #net-diag {
-      top: calc(max(10px, env(safe-area-inset-top)) + 78px);
-      left: max(10px, env(safe-area-inset-left));
-      transform: none;
-      max-width: calc(100vw - 24px);
-      font-size: 9px;
-      padding: 3px 6px;
-      line-height: 1.28;
-    }
+    white-space: nowrap;
   }
 
   .banner-toast {
@@ -378,7 +337,6 @@
     transform: scale(0.96);
   }
 
-  /* HUD layout: controls live in the top-left stack so they never sit under the thumb pads */
   .hud-left { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; min-width: 0; }
   .hud-right { min-width: 0; }
   .hud-left .hud-actions { margin-left: 0; }
@@ -388,7 +346,6 @@
   body.touch-ui #hud-tip-text { display: none; }
   body.touch-ui .hud-btn { padding: 8px 10px; }
 
-  /* Touch pads scale with the screen; positions are derived from the sizes so they cannot overlap */
   #touch-controls {
     --mv: clamp(88px, 28vmin, 122px);
     --arm: clamp(88px, 27vmin, 112px);
@@ -413,11 +370,12 @@
     .banner-toast { font-size: 11px; letter-spacing: 0.5px; }
   }
 
-  .lobby-row { display: grid; grid-template-columns: 14px 1fr auto 52px; gap: 8px; align-items: center; background: rgba(0,0,0,0.34); border: 1px solid var(--border-ink); border-radius: 4px; padding: 6px 8px; font-size: 13px; }
+  .lobby-row { display: grid; grid-template-columns: 14px 1fr auto auto 48px; gap: 6px; align-items: center; background: rgba(0,0,0,0.34); border: 1px solid var(--border-ink); border-radius: 4px; padding: 6px 8px; font-size: 13px; }
   .lobby-row i { width: 12px; height: 12px; border-radius: 50%; }
-  .lobby-row span { font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 3px; background: #1a4728; }
-  .lobby-row span.hunter { background: #6e0e1c; }
+  .lobby-row span.role-tag { font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 3px; background: #1a4728; }
+  .lobby-row span.role-tag.hunter { background: #6e0e1c; }
   .lobby-row small { color: var(--text-dim); text-align: right; }
+  .lobby-fbtn { padding: 3px 7px; font-size: 10px; box-shadow: 2px 2px 0 #000; border-width: 2px; }
   #lobby-list { display: flex; flex-direction: column; gap: 5px; }
   #custom-preview { width: 100%; max-width: 320px; height: auto; align-self: center; border: 3px solid #000; border-radius: 6px; }
   .swatches, .chips { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -439,7 +397,6 @@
   body.easy-touch #touch-arm-pad.active-touch { background: rgba(78, 228, 122, 0.55); }
   #arm-label small { display: block; font-size: 10px; opacity: 0.8; }
 
-  /* Online hunter has four buttons: grab + jump below, attack + ability above */
   body.climb-hunter #touch-controls #touch-slash-pad { width: min(calc(var(--jp) * var(--scale)), 23vw, 22vh); height: min(calc(var(--jp) * var(--scale)), 23vw, 22vh);
     right: calc(var(--edge) + min(calc(var(--jp) * var(--scale)), 23vw) + 14px); bottom: calc(var(--base) + min(calc(var(--arm) * var(--scale)), 33vw) + 8px); }
   body.climb-hunter #touch-slash-pad .touch-knob { display: none; }
@@ -467,15 +424,17 @@
   .fr-select { flex: 0 0 auto; width: auto; font-size: 13px; }
   .fr-msg { font-size: 12px; color: var(--amber); min-height: 16px; }
   .fr-note { font-size: 12px; color: var(--text-dim); line-height: 1.6; }
-  #fr-list { display: flex; flex-direction: column; gap: 5px; }
+  #fr-list, #fr-recent-list, #fr-req-list { display: flex; flex-direction: column; gap: 5px; }
   .fr-item { display: flex; align-items: center; gap: 8px; background: rgba(0,0,0,0.34); border: 1px solid var(--border-ink); border-radius: 4px; padding: 6px 8px; }
   .fr-item i { width: 10px; height: 10px; border-radius: 50%; background: #5b5266; flex-shrink: 0; }
   .fr-item.on i { background: var(--toxic); box-shadow: 0 0 8px var(--toxic); }
+  .fr-item.req { border-color: var(--amber); background: rgba(59, 42, 12, 0.35); }
   .fr-item div { flex: 1; min-width: 0; }
   .fr-item b { display: block; font-size: 13px; }
   .fr-item small { display: block; font-size: 11px; color: var(--text-dim); }
+  .fr-item .btn { padding: 6px 9px; font-size: 11px; }
 
-  /* ---------- community: stamps (separate DOM layer above the game) ---------- */
+  /* ---------- community: stamps ---------- */
   #stamp-layer { position: absolute; inset: 0; pointer-events: none; z-index: 34; overflow: hidden; }
   .stamp-bubble { position: absolute; left: 0; top: 0; width: 84px; will-change: transform; }
   .stamp-card { background: #efe7f4; border: 3px solid #000; box-shadow: 3px 4px 0 rgba(0,0,0,0.75); border-radius: 12px; padding: 2px 2px 3px; text-align: center; color: #1a1020;
@@ -536,7 +495,7 @@
         <div class="hud-box hidden" id="hud-roster"></div>
       </div>
     </div>
-    <div id="net-diag" class="hud-box hidden"></div>
+    <div id="fps-badge" class="hidden">-- FPS</div>
     <div class="hud-bottom"><div id="hud-tip-text"></div></div>
   </div>
 
@@ -732,11 +691,31 @@
       <div class="menu-panel wide">
         <h2 class="panel-title">FRIENDS (フレンド)</h2>
         <div class="net-status" id="fr-status">読み込み中...</div>
-        <div class="section-lbl">あなたのフレンドID（相手に送って登録してもらう）</div>
-        <div class="fr-row"><input type="text" id="fr-my-id" class="fr-input" readonly aria-label="my friend id"><button class="btn secondary" id="fr-copy">コピー</button></div>
-        <div class="section-lbl">フレンドを登録（お互いに登録すると状態が見えます）</div>
-        <input type="text" id="fr-add-name" class="fr-input" maxlength="10" placeholder="呼び名（10文字まで）">
-        <div class="fr-row"><input type="text" id="fr-add-id" class="fr-input" maxlength="80" placeholder="相手のフレンドID (GF...)" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="btn green" id="fr-add">登録</button></div>
+        <div id="fr-req-wrap" class="step-card hidden">
+          <div class="section-lbl" style="color:var(--amber);">📩 フレンド申請が届いています</div>
+          <div id="fr-req-list"></div>
+        </div>
+        <div id="fr-recent-wrap" class="step-card">
+          <div class="section-lbl" style="color:var(--toxic);">🕒 最近遊んだ人（1タップで追加・申請）</div>
+          <div id="fr-recent-list"></div>
+        </div>
+        <div class="section-lbl">あなたのフレンド共有（リンクを送るだけで簡単追加）</div>
+        <div class="fr-row">
+          <input type="text" id="fr-my-id" class="fr-input" readonly aria-label="my friend id">
+          <button class="btn secondary" id="fr-copy">IDコピー</button>
+          <button class="btn amber-btn" id="fr-invite">🔗 招待リンク</button>
+        </div>
+        <details class="manual-fold">
+          <summary>IDを手入力して追加する</summary>
+          <div style="display:flex; flex-direction:column; gap:7px;">
+            <input type="text" id="fr-add-name" class="fr-input" maxlength="10" placeholder="呼び名（空欄でもOK）">
+            <div class="fr-row">
+              <input type="text" id="fr-add-id" class="fr-input" maxlength="80" placeholder="相手のフレンドID (GF...)" autocomplete="off" autocapitalize="off" spellcheck="false">
+              <button class="btn secondary" id="fr-paste">📋 貼付</button>
+              <button class="btn green" id="fr-add">登録</button>
+            </div>
+          </div>
+        </details>
         <div id="fr-msg" class="fr-msg" role="status"></div>
         <div class="section-lbl" id="fr-count"></div>
         <div class="fr-row"><input type="text" id="fr-search" class="fr-input" placeholder="名前で検索"><select id="fr-sort" class="fr-input fr-select"><option value="online">オンライン順</option><option value="name">名前順</option><option value="new">登録順</option></select></div>
@@ -746,8 +725,7 @@
         <details class="manual-fold"><summary>プライバシーと注意</summary>
           <div class="fr-note">・フレンドの情報と鍵はこの端末のブラウザ内だけに保存します。閲覧データを消すとIDも変わります。<br>
           ・状態の確認には無料の公開中継サーバー（EMQX / HiveMQ）を使います。内容は暗号化していますが、接続元IPは中継サーバーに伝わります。停止することもあります。<br>
-          ・対戦は端末どうしの直接通信(WebRTC)のため、同じ部屋の相手にIPアドレスが伝わる場合があります。知らない人と遊ぶ前に知っておいてください。<br>
-          ・フレンドIDは知っている人にだけ渡してください。</div>
+          ・対戦は端末どうしの直接通信(WebRTC)のため、同じ部屋の相手にIPアドレスが伝わる場合があります。知らない人と遊ぶ前に知っておいてください。</div>
         </details>
         <button class="btn secondary" id="fr-back">戻る</button>
       </div>
@@ -812,8 +790,8 @@
           <input type="checkbox" id="set-vibrate" style="width:20px;height:20px;accent-color:var(--amber);">
         </div>
         <div class="setting-row">
-          <label for="set-netdiag">LAG DIAGNOSTICS (通信診断表示)</label>
-          <input type="checkbox" id="set-netdiag" checked style="width:20px;height:20px;accent-color:var(--toxic);">
+          <label for="set-fps">SHOW FPS (FPS表示)</label>
+          <input type="checkbox" id="set-fps" checked style="width:20px;height:20px;accent-color:var(--toxic);">
         </div>
         <button class="btn primary" id="btn-settings-back" style="margin-top:4px;">BACK</button>
       </div>
@@ -832,7 +810,8 @@
             <p><span class="kbd">Space</span> — <b>Super Jump</b> &nbsp;|&nbsp; <span class="kbd">WASD</span> — Run/Steer</p>
           </div>
           <div class="ctrl-card">
-            <h3>Hunter (鬼役) - Solo / 2P</h3><p><b>Solo:</b> <span class="kbd">A/D</span> Sprint, <span class="kbd">W/Space</span> Leap, <span class="kbd">LMB/F</span> Slash, <span class="kbd">RMB/E</span> Lunge</p>
+            <h3>Hunter (鬼役) - Solo / 2P</h3>
+            <p><b>Solo:</b> <span class="kbd">A/D</span> Sprint, <span class="kbd">W/Space</span> Leap, <span class="kbd">LMB/F</span> Slash, <span class="kbd">RMB/E</span> Lunge</p>
             <p><b>1 PC / 2P Versus:</b> 2P uses <span class="kbd">← →</span> Sprint, <span class="kbd">↑</span> Climb/Leap, <span class="kbd">Enter / /</span> Slash, <span class="kbd">R-Shift</span> Lunge!</p>
           </div>
           <div class="ctrl-card">
@@ -921,6 +900,7 @@
   </div>
 </div>
 
+<!-- === PART 1 END === -->
 <script>
 (() => {
   'use strict';
@@ -940,7 +920,7 @@
     set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} }
   };
   const Settings = Object.assign(
-    { volume: 0.65, darkness: 0.88, shake: true, showVectors: true, autoFullscreen: true, touchMode: 'auto', quality: 'auto', vibrate: true, hitstop: true, scheme: 'easy', padScale: 1, netDiag: true },
+    { volume: 0.65, darkness: 0.88, shake: true, showVectors: true, autoFullscreen: true, touchMode: 'auto', quality: 'auto', vibrate: true, hitstop: true, scheme: 'easy', padScale: 1, showFps: true },
     store.get('grip_settings') || {}
   );
   const GameState = {
@@ -962,7 +942,6 @@
   }
   const onResize = () => { resizeViewport(); placeToast(); };
   window.addEventListener('resize', onResize);
-  // iOS reports the new size late after rotating or when the toolbar moves.
   window.addEventListener('orientationchange', () => { setTimeout(onResize, 120); setTimeout(onResize, 500); });
   if (window.visualViewport) window.visualViewport.addEventListener('resize', onResize);
   for (const t of ['gesturestart', 'dblclick']) document.addEventListener(t, e => e.preventDefault(), { passive: false });
@@ -1248,77 +1227,52 @@
 
   class MqttLite {
     constructor() {
-      this.ws = null;
-      this.rxBuf = new Uint8Array(0);
-      this.packetId = 1;
-      this.pingTimer = null;
-      this.connected = false;
-      this.closed = false;
-      this.onMessage = null;
-      this.onClose = null;
-      this.encoder = new TextEncoder();
-      this.decoder = new TextDecoder();
+      this.ws = null; this.rxBuf = new Uint8Array(0); this.packetId = 1;
+      this.pingTimer = null; this.connected = false; this.closed = false;
+      this.onMessage = null; this.onClose = null;
+      this.encoder = new TextEncoder(); this.decoder = new TextDecoder();
     }
-
     encodeVarInt(len) {
       const out = [];
-      do {
-        let b = len % 128;
-        len = Math.floor(len / 128);
-        if (len > 0) b |= 0x80;
-        out.push(b);
-      } while (len > 0);
+      do { let b = len % 128; len = Math.floor(len / 128); if (len > 0) b |= 0x80; out.push(b); } while (len > 0);
       return out;
     }
-
     encodeStr(str) {
       const bytes = this.encoder.encode(str);
       return [(bytes.length >> 8) & 0xff, bytes.length & 0xff, ...bytes];
     }
-
     connect(urls) {
       this.closed = false;
       return new Promise(async (resolve, reject) => {
         for (const url of urls) {
           if (this.closed) return reject(new Error('Cancelled'));
-          try {
-            await this.trySingleBroker(url);
-            return resolve(url);
-          } catch (_) {
-            this.cleanupSocket();
-          }
+          try { await this.trySingleBroker(url); return resolve(url); }
+          catch (_) { this.cleanupSocket(); }
         }
         reject(new Error('Could not reach signaling broker.'));
       });
     }
-
     trySingleBroker(url) {
       return new Promise((resolve, reject) => {
         let settled = false;
         const clientId = 'gh_' + Math.random().toString(36).slice(2, 11);
         const ws = new WebSocket(url, 'mqtt');
         ws.binaryType = 'arraybuffer';
-        this.ws = ws;
-        this.rxBuf = new Uint8Array(0);
-
+        this.ws = ws; this.rxBuf = new Uint8Array(0);
         const timeout = setTimeout(() => {
           if (!settled) { settled = true; try { ws.close(); } catch (_) {} reject(new Error('Timeout')); }
         }, 3500);
-
         ws.onopen = () => {
           const varHdr = [0x00, 0x04, 0x4d, 0x51, 0x54, 0x54, 0x04, 0x02, 0x00, 0x3c];
           const payload = this.encodeStr(clientId);
           const rem = this.encodeVarInt(varHdr.length + payload.length);
           ws.send(new Uint8Array([0x10, ...rem, ...varHdr, ...payload]));
         };
-
         ws.onmessage = ev => {
           const chunk = new Uint8Array(ev.data);
           const merged = new Uint8Array(this.rxBuf.length + chunk.length);
-          merged.set(this.rxBuf);
-          merged.set(chunk, this.rxBuf.length);
+          merged.set(this.rxBuf); merged.set(chunk, this.rxBuf.length);
           this.rxBuf = merged;
-
           while (this.rxBuf.length >= 2) {
             let mul = 1, val = 0, idx = 1, completeHdr = false;
             while (idx < this.rxBuf.length) {
@@ -1330,7 +1284,6 @@
             if (!completeHdr || this.rxBuf.length < idx + val) break;
             const packet = this.rxBuf.slice(0, idx + val);
             this.rxBuf = this.rxBuf.slice(idx + val);
-
             const pType = packet[0] & 0xf0;
             if (pType === 0x20) {
               clearTimeout(timeout);
@@ -1354,12 +1307,7 @@
             }
           }
         };
-
-        ws.onerror = () => {
-          clearTimeout(timeout);
-          if (!settled) { settled = true; reject(new Error('WebSocket error')); }
-        };
-
+        ws.onerror = () => { clearTimeout(timeout); if (!settled) { settled = true; reject(new Error('WebSocket error')); } };
         ws.onclose = () => {
           clearTimeout(timeout);
           if (!settled) { settled = true; reject(new Error('Closed')); }
@@ -1371,7 +1319,6 @@
         };
       });
     }
-
     subscribe(topic) {
       if (!this.ws || this.ws.readyState !== 1) return;
       const pid = this.packetId++;
@@ -1380,7 +1327,6 @@
       const rem = this.encodeVarInt(varHdr.length + payload.length);
       this.ws.send(new Uint8Array([0x82, ...rem, ...varHdr, ...payload]));
     }
-
     publish(topic, obj) {
       if (!this.ws || this.ws.readyState !== 1) return;
       const varHdr = this.encodeStr(topic);
@@ -1388,17 +1334,12 @@
       const rem = this.encodeVarInt(varHdr.length + payload.length);
       this.ws.send(new Uint8Array([0x30, ...rem, ...varHdr, ...payload]));
     }
-
     cleanupSocket() {
       this.connected = false;
       if (this.pingTimer) { clearInterval(this.pingTimer); this.pingTimer = null; }
       if (this.ws) { try { this.ws.close(); } catch (_) {} this.ws = null; }
     }
-
-    close() {
-      this.closed = true;
-      this.cleanupSocket();
-    }
+    close() { this.closed = true; this.cleanupSocket(); }
   }
 
   function buildStages() {
@@ -1919,7 +1860,7 @@
   }
 
   // =========================================================================
-  // HUNTER TYPES: one per stage
+  // HUNTER TYPES & HUNTER CLASS
   // =========================================================================
   const KINDS = [
     { name: '影這い', desc: 'バランス型。能力「突進」で一気に距離を詰める。', sp: '突進', spCd: 2.6, speed: 1, move: 1.18, range: 215, dmg: 38, atkCd: 0.65, body: '#140a1a', arm: '#241225', eye: '#ff9922' },
@@ -1930,9 +1871,6 @@
   ];
   const validKind = k => Number.isInteger(k) && k >= 0 && k < KINDS.length;
 
-  // =========================================================================
-  // HUNTER
-  // =========================================================================
   class Hunter {
     constructor(x, y, waitInitially, skin, kind = 0, climb = false) {
       this.radius = 28; this.skin = skin || DEFAULT_SKIN.hunter;
@@ -2074,7 +2012,6 @@
       if (canSee) { this.lastKnownX = target.x; this.lastKnownY = target.y; }
       const chase = () => { this.state = 'CHASE'; if (this.screechCooldown <= 0) { this.screechCooldown = 4.5; fx({ e: 'spotted', x: this.x, y: this.y }, target); } };
       const investigate = t => { this.lastKnownX = heard.x; this.lastKnownY = heard.y; this.state = 'INVESTIGATE'; this.stateTimer = t; };
-
       if (this.state === 'RECOVER') { if (this.stateTimer <= 0) { this.state = canSee ? 'CHASE' : 'SEARCH'; this.stateTimer = 4; } }
       else if (this.state === 'WINDUP') {
         if (this.stateTimer <= 0) {
@@ -2095,7 +2032,6 @@
           if (use) this.special(Math.atan2(target.y - this.y, target.x - this.x), level, runners, fx, 2.2);
         }
       }
-
       let tx = this.x, ty = this.y, sp = 0;
       if (this.state === 'PATROL') {
         const wp = level.waypoints[this.patrolIndex % level.waypoints.length];
@@ -2108,7 +2044,6 @@
         else { const wp = this.bestWaypoint(level.waypoints, this.lastKnownX, this.lastKnownY); tx = wp.x; ty = wp.y; }
         sp = 375 * this.type.speed * (this.lungeTimer > 0 ? 1.35 : 1) * (1 + 0.04 * Math.max(0, runners.length - 1));
       } else if (this.state === 'WINDUP' && target) { tx = target.x; ty = target.y; sp = 120; }
-
       const dx = tx - this.x, dy = ty - this.y;
       if (Math.abs(dx) > 12) this.facing = Math.sign(dx);
       if (sp > 0) this.vx = lerp(this.vx, Math.sign(dx) * Math.min(sp, Math.abs(dx) * 4), Math.min(1, 7.5 * dt));
@@ -2171,8 +2106,7 @@
         c.beginPath(); c.moveTo(pts[0], pts[1]); for (let i = 2; i < pts.length; i += 2) c.lineTo(pts[i], pts[i + 1]);
         c.lineWidth = w + 7; c.strokeStyle = '#000'; c.stroke(); c.lineWidth = w; c.strokeStyle = color; c.stroke();
       };
-      c.save();
-      c.lineCap = 'round'; c.lineJoin = 'round';
+      c.save(); c.lineCap = 'round'; c.lineJoin = 'round';
       if (k === 3) c.globalAlpha = 0.78;
       if (k === 0 || k === 4) {
         const n = k === 4 ? 8 : 5, len = k === 4 ? 74 : 52;
@@ -2301,7 +2235,7 @@
     const body = role === 'runner' ? new Runner(x, y, skin) : new Hunter(x, y, wait, skin, kind, playerHunterClimb);
     return { id: info.id, name: info.name || '', role, ai: !!info.ai, skins: info.skins, body, status: 'alive', revive: 0,
       input: null, seq: 0, inAt: 0, jc: 0, sc: 0, lc: 0, pj: false, ps: false, pl: false, atkVt: undefined,
-      buf: [], trailT: 0, visOffX: 0, visOffY: 0, poseReady: false, extrap: false };
+      buf: [], trailT: 0, visOffX: 0, visOffY: 0, poseReady: false };
   }
 
   function loadStage(index, roster) {
@@ -2344,7 +2278,7 @@
   }
 
   // =========================================================================
-  // EFFECTS (cosmetic movement split from critical gameplay events)
+  // EFFECTS
   // =========================================================================
   function buzz(ms) { if (Settings.vibrate && isTouchDevice && navigator.vibrate) { try { navigator.vibrate(ms); } catch (_) {} } }
   function playFx(ev) {
@@ -2422,7 +2356,6 @@
     if (a.id === myId) return local;
     if (a.id === 'p2') return p2;
     const i = a.input; if (!i) return idleFor(b);
-    // Neutralize inputs if remote peer froze/stopped sending for > 850ms.
     const stale = a.inAt > 0 && (nowS() - a.inAt > 0.85);
     const c = {
       leftHold: stale ? false : !!i.l, rightHold: stale ? false : !!i.r,
@@ -2531,30 +2464,12 @@
   const ICE = { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun1.l.google.com:19302' }, { urls: 'stun:stun.cloudflare.com:3478' }] };
   const nowS = () => performance.now() / 1000;
   const rid = p => p + Math.random().toString(36).slice(2, 10);
-  const utf8Enc = new TextEncoder();
-  const strBytes = s => typeof s === 'string' ? (/[^\x00-\x7f]/.test(s) ? utf8Enc.encode(s).length : s.length) : (s && s.byteLength) || 0;
 
   const Net = {
     friendOnly: false, pending: new Map(),
     myNetId: rid('p_'), links: new Map(), host: null, mqtt: null, bc: null, peers: new Map(),
     lobby: null, roomCode: null, quick: false, events: [], relEvents: [], rtEvents: [],
-    timers: [], countdown: 0, lastSnap: 0, snapSeq: 0, ping: 0, rttJitter: 0, manual: null, token: 0,
-    stats: {
-      txWinBytes: 0, rxWinBytes: 0, txWinPkts: 0, rxWinPkts: 0,
-      txBps: 0, rxBps: 0, txPps: 0, rxPps: 0, lastAt: 0,
-      reset() { this.txWinBytes = this.rxWinBytes = this.txWinPkts = this.rxWinPkts = this.txBps = this.rxBps = this.txPps = this.rxPps = 0; this.lastAt = nowS(); },
-      tx(bytes) { this.txWinBytes += bytes; this.txWinPkts++; },
-      rx(bytes) { this.rxWinBytes += bytes; this.rxWinPkts++; },
-      tick(t) {
-        if (!this.lastAt) { this.lastAt = t; return; }
-        const dt = t - this.lastAt;
-        if (dt >= 0.5) {
-          this.txBps = this.txWinBytes / dt; this.rxBps = this.rxWinBytes / dt;
-          this.txPps = Math.round(this.txWinPkts / dt); this.rxPps = Math.round(this.rxWinPkts / dt);
-          this.txWinBytes = this.rxWinBytes = this.txWinPkts = this.rxWinPkts = 0; this.lastAt = t;
-        }
-      }
-    },
+    timers: [], countdown: 0, lastSnap: 0, snapSeq: 0, ping: 0, manual: null, token: 0,
 
     every(ms, fn) { const t = setInterval(fn, ms); this.timers.push(t); return t; },
 
@@ -2571,50 +2486,22 @@
       if (this.mqtt) { this.mqtt.close(); this.mqtt = null; }
       this.lobby = null; this.roomCode = null; this.quick = false;
       this.events = []; this.relEvents = []; this.rtEvents = [];
-      this.countdown = 0; this.snapSeq = 0; this.ping = 0; this.rttJitter = 0;
-      this.stats.reset();
+      this.countdown = 0; this.snapSeq = 0; this.ping = 0;
       myId = 'me'; GameState.netMode = 'solo';
     },
 
-    // ---------- links ----------
     rtcLink(id, pc, rel, rt) {
       let dead = false;
-      const stats = this.stats;
       const link = {
-        id, seen: nowS(), ping: 0, disconnectedAt: 0, droppedRt: 0, snapSkip: 0, congested: false, isRtc: true,
-        relRaw(s) {
-          if (dead || rel.readyState !== 'open') return;
-          try { rel.send(s); stats.tx(strBytes(s)); } catch (_) {}
-        },
-        rtRaw(s) {
-          if (dead || rt.readyState !== 'open') return;
-          if (rt.bufferedAmount >= 24000) { link.droppedRt++; link.congested = true; return; }
-          try { rt.send(s); stats.tx(strBytes(s)); } catch (_) {}
-        },
+        id, seen: nowS(), ping: 0, disconnectedAt: 0, snapSkip: 0,
+        relRaw(s) { if (!dead && rel.readyState === 'open') { try { rel.send(s); } catch (_) {} } },
+        rtRaw(s) { if (!dead && rt.readyState === 'open' && rt.bufferedAmount < 24000) { try { rt.send(s); } catch (_) {} } },
         rel(m) { link.relRaw(JSON.stringify(m)); },
         rt(m) { link.rtRaw(JSON.stringify(m)); },
-        getBuffered() {
-          return {
-            rel: rel.readyState === 'open' ? rel.bufferedAmount : 0,
-            rt: rt.readyState === 'open' ? rt.bufferedAmount : 0
-          };
-        },
-        getStates() {
-          return {
-            conn: pc.connectionState || 'unknown',
-            ice: pc.iceConnectionState || 'unknown',
-            rel: rel.readyState,
-            rt: rt.readyState,
-            unstable: !!link.disconnectedAt
-          };
-        },
+        rtBuf() { return rt.readyState === 'open' ? rt.bufferedAmount : 0; },
         close() { dead = true; try { pc.close(); } catch (_) {} }
       };
-      const recv = ev => {
-        link.seen = nowS();
-        stats.rx(strBytes(ev.data));
-        try { this.receive(link, JSON.parse(ev.data)); } catch (e) { console.warn(e); }
-      };
+      const recv = ev => { link.seen = nowS(); try { this.receive(link, JSON.parse(ev.data)); } catch (e) { console.warn(e); } };
       rel.onmessage = recv; rt.onmessage = recv;
       const lost = () => { if (!dead) { dead = true; this.lost(link); } };
       rel.onclose = lost; rt.onclose = lost;
@@ -2649,13 +2536,12 @@
       pc.ondatachannel = ev => { got[ev.channel.label] = ev.channel; if (got.rel && got.rt) this.watchChannels(id, pc, got.rel, got.rt, link => this.hostLinked(link)); };
     },
 
-    // ---------- host ----------
     openLobby(kind) {
       this.leave();
       GameState.netMode = 'host'; myId = 'host';
-      this.stats.reset();
+      ext('ensureIdentity');
       const pref = prefRole === 'hunter' ? 'hunter' : 'runner';
-      this.lobby = { stage: GameState.stageIndex, aiKind: -1, players: [{ id: 'host', name: Profile.name, role: pref, kind: -1, skins: Profile.skins, ping: 0 }], playing: false };
+      this.lobby = { stage: GameState.stageIndex, aiKind: -1, players: [{ id: 'host', name: Profile.name, role: pref, kind: -1, skins: Profile.skins, ping: 0, fid: ext('fid') || null }], playing: false };
       this.kind = kind;
       this.every(1000, () => this.hostHeartbeat());
       setOverlayState('LOBBY');
@@ -2681,9 +2567,7 @@
     hostHeartbeat() {
       const t = nowS();
       for (const l of [...this.links.values()]) {
-        if (t - l.seen > 12 || (l.disconnectedAt && t - l.disconnectedAt > 6.5)) {
-          this.lost(l); l.close();
-        }
+        if (t - l.seen > 12 || (l.disconnectedAt && t - l.disconnectedAt > 6.5)) { this.lost(l); l.close(); }
       }
       this.broadcastLobby();
     },
@@ -2695,6 +2579,7 @@
     broadcastLobby() {
       if (GameState.netMode !== 'host' || !this.lobby) return;
       const cd = this.countdown ? Math.max(0, Math.ceil(this.countdown - nowS())) : 0;
+      ext('recordRecent', this.lobby.players);
       this.broadcast({ t: 'lobby', lobby: this.lobby, cd });
       renderLobby(cd);
     },
@@ -2736,9 +2621,7 @@
       }
       if (this.rtEvents.length) {
         const fxRaw = JSON.stringify({ t: 'ev', list: this.rtEvents, round: World.round });
-        for (const l of this.links.values()) {
-          if (l.getBuffered().rt < 10000) l.rtRaw(fxRaw);
-        }
+        for (const l of this.links.values()) if (l.rtBuf() < 10000) l.rtRaw(fxRaw);
         this.rtEvents = [];
       }
       const interval = this.links.size >= 3 ? 1 / 30 : 1 / 36;
@@ -2754,29 +2637,32 @@
       };
       const raw = JSON.stringify(m);
       for (const l of this.links.values()) {
-        const rtBuf = l.getBuffered().rt;
+        const rtBuf = l.rtBuf();
         if (force) { l.rtRaw(raw); continue; }
-        if (rtBuf >= 16000) { l.congested = true; l.droppedRt++; continue; }
-        if (rtBuf >= 6000) {
-          l.congested = true;
-          if ((l.snapSkip++ % 2) !== 0) continue;
-        } else {
-          l.congested = false;
-        }
+        if (rtBuf >= 16000) continue;
+        if (rtBuf >= 6000 && (l.snapSkip++ % 2) !== 0) continue;
         l.rtRaw(raw);
       }
     },
+    sendFriendReq(targetRoomId) {
+      if (GameState.netMode === 'host') {
+        const l = this.links.get(targetRoomId);
+        const fid = ext('fid');
+        if (l && fid) l.rel({ t: 'freq', fid, name: Profile.name });
+      } else if (GameState.netMode === 'guest' && this.host) {
+        this.host.rel({ t: 'freq', to: targetRoomId });
+      }
+    },
 
-    // ---------- guest ----------
     hostLinked(link) {
       this.host = link;
-      this.stats.reset();
+      ext('ensureIdentity');
       if (this.mqtt) { this.mqtt.close(); this.mqtt = null; }
-      link.rel({ t: 'hello', name: Profile.name, skins: Profile.skins, role: prefRole });
+      link.rel({ t: 'hello', name: Profile.name, skins: Profile.skins, role: prefRole, fid: ext('fid') || null });
       let pingTick = 0;
       this.every(500, () => {
         pingTick++;
-        if (myId === 'me' && (pingTick % 2 === 0)) link.rel({ t: 'hello', name: Profile.name, skins: Profile.skins, role: prefRole });
+        if (myId === 'me' && (pingTick % 2 === 0)) link.rel({ t: 'hello', name: Profile.name, skins: Profile.skins, role: prefRole, fid: ext('fid') || null });
         if (GameState.mode === 'PLAYING' || (pingTick % 2 === 0)) link.rt({ t: 'ping', c: nowS(), p: this.ping });
         if (nowS() - link.seen > 12 || (link.disconnectedAt && nowS() - link.disconnectedAt > 6.5)) this.lost(link);
       });
@@ -2821,12 +2707,12 @@
           if (L.playing || (role === 'hunter' && L.players.some(p => p.role === 'hunter'))) role = 'runner';
           let name = cleanName(m.name) || 'P?';
           for (let n = 2; name === 'AI' || L.players.some(q => q.name === name); n++) name = (cleanName(m.name) || 'P?').slice(0, 8) + n;
-          const p = { id: link.id, name, role, kind: -1, skins: cleanSkins(m.skins), ping: 0 };
+          const fid = ext('validFid', m.fid) ? m.fid : null;
+          const p = { id: link.id, name, role, kind: -1, skins: cleanSkins(m.skins), ping: 0, fid };
           L.players.push(p);
           link.rel({ t: 'welcome', you: link.id });
           if (L.playing) {
-            const sx = World.cp.x, sy = World.cp.y - 10;
-            const info = { id: p.id, name: p.name, role: 'runner', skins: p.skins, x: sx, y: sy };
+            const info = { id: p.id, name: p.name, role: 'runner', skins: p.skins, x: World.cp.x, y: World.cp.y - 10 };
             this.roster.push(info);
             const a = makeActor(info, runnersOf().length); a.body.invuln = 3; World.actors.push(a);
             link.rel({ t: 'start', stage: L.stage, roster: this.roster, round: World.round, you: link.id });
@@ -2841,7 +2727,13 @@
         if (m.t === 'me') {
           if (m.role === 'runner' || (m.role === 'hunter' && !L.players.some(q => q !== p && q.role === 'hunter'))) p.role = m.role;
           if (validKind(m.kind) || m.kind === -1) p.kind = m.kind;
+          if (m.fid && ext('validFid', m.fid)) p.fid = m.fid;
           this.broadcastLobby();
+        }
+        else if (m.t === 'freq') {
+          if (!p.fid) return;
+          if (m.to === 'host') ext('onRoomFriendReq', p.fid, p.name);
+          else { const tl = this.links.get(m.to); if (tl) tl.rel({ t: 'freq', fid: p.fid, name: p.name }); }
         }
         else if (m.t === 'ping') { p.ping = link.ping = Math.round(Number(m.p) || 0); link.rt({ t: 'pong', c: m.c }); }
         else if (m.t === 'bye') { this.lost(link); link.close(); }
@@ -2861,11 +2753,13 @@
       if (GameState.netMode !== 'guest' || link !== this.host) return;
       if (m.t === 'welcome') myId = m.you;
       else if (m.t === 'challenge') ext('respond', link, m);
-      else if (m.t === 'authok') link.rel({ t: 'hello', name: Profile.name, skins: Profile.skins, role: prefRole });
+      else if (m.t === 'authok') link.rel({ t: 'hello', name: Profile.name, skins: Profile.skins, role: prefRole, fid: ext('fid') || null });
       else if (m.t === 'denied') { this.leave(); setOverlayState('ONLINE'); setNetStatus('<b style="color:#ff2a40;">フレンド専用ルームです。</b> ホストにあなたのフレンドIDを登録してもらってください。'); ext('netFailed'); }
       else if (m.t === 'stamp') ext('stampShow', m.id, m.i);
+      else if (m.t === 'freq') ext('onRoomFriendReq', m.fid, m.name);
       else if (m.t === 'lobby') {
         this.lobby = m.lobby; this.lobby.players.forEach(p => { p.name = cleanName(p.name); p.skins = cleanSkins(p.skins); });
+        ext('recordRecent', this.lobby.players);
         renderLobby(m.cd);
         if (!m.lobby.playing && (GameState.mode === 'ONLINE')) setOverlayState('LOBBY');
       } else if (m.t === 'start') {
@@ -2882,17 +2776,11 @@
         for (const info of m.roster) if (!World.actors.some(a => a.id === info.id)) World.actors.push(makeActor(info, 0));
       } else if (m.t === 'gone') World.actors = World.actors.filter(a => a.id !== m.id);
       else if (m.t === 'tolobby') { World.over = null; setOverlayState('LOBBY'); }
-      else if (m.t === 'pong') {
-        const rtt = Math.max(0, (nowS() - m.c) * 1000);
-        const prev = this.ping || rtt;
-        this.ping = Math.round(this.ping ? this.ping * 0.7 + rtt * 0.3 : rtt);
-        this.rttJitter = this.rttJitter * 0.8 + Math.abs(rtt - prev) * 0.2;
-      }
+      else if (m.t === 'pong') { const rtt = Math.max(0, (nowS() - m.c) * 1000); this.ping = Math.round(this.ping ? this.ping * 0.7 + rtt * 0.3 : rtt); }
       else if (m.t === 'full') { this.leave(); setOverlayState('ONLINE'); setNetStatus('<b style="color:#ff2a40;">部屋が満員です。</b>'); }
       else if (m.t === 'bye') this.lost(link);
     },
 
-    // ---------- signaling (MQTT) ----------
     async connectBroker() {
       const token = this.token, mq = new MqttLite();
       await mq.connect(SIGNAL_BROKERS);
@@ -3017,37 +2905,14 @@
       ext('netFailed');
     },
 
-    // ---------- same-browser tabs ----------
     async tabLink() {
       audio.init(); this.leave();
       const bc = new BroadcastChannel('grip_the_hunt_v4'), myTab = rid('t_'), token = this.token;
       this.bc = bc;
-      const stats = this.stats;
       const links = new Map();
       const tabPeer = id => {
-        const l = {
-          id, seen: nowS(), ping: 0, isRtc: false,
-          relRaw(s) {
-            try {
-              const obj = typeof s === 'string' ? JSON.parse(s) : s;
-              stats.tx(strBytes(typeof s === 'string' ? s : JSON.stringify(s)));
-              bc.postMessage({ from: myTab, to: id, m: obj });
-            } catch (_) {}
-          },
-          rtRaw(s) { l.relRaw(s); },
-          rel(m) {
-            try {
-              const raw = JSON.stringify(m);
-              stats.tx(strBytes(raw));
-              bc.postMessage({ from: myTab, to: id, m: JSON.parse(raw) });
-            } catch (_) {}
-          },
-          rt(m) { l.rel(m); },
-          getBuffered() { return null; },
-          getStates() { return { conn: 'broadcast-tab', ice: 'n/a', rel: 'open', rt: 'open', unstable: false }; },
-          close() {}
-        };
-        return l;
+        const l = { id, seen: nowS(), ping: 0, relRaw: s => { try { bc.postMessage({ from: myTab, to: id, m: typeof s === 'string' ? JSON.parse(s) : s }); } catch (_) {} }, rel: m => { try { bc.postMessage({ from: myTab, to: id, m: JSON.parse(JSON.stringify(m)) }); } catch (_) {} }, rtBuf: () => 0, close() {} };
+        l.rt = l.rel; l.rtRaw = l.relRaw; return l;
       };
       let found = null;
       bc.onmessage = ev => {
@@ -3057,11 +2922,7 @@
         if (d.here) { found = d.from; return; }
         if (d.join && GameState.netMode === 'host') { const l = tabPeer(d.from); links.set(d.from, l); this.links.set(d.from, l); return; }
         const l = GameState.netMode === 'host' ? this.links.get(d.from) : this.host;
-        if (l && d.m) {
-          l.seen = nowS();
-          stats.rx(strBytes(JSON.stringify(d.m)));
-          this.receive(l, d.m);
-        }
+        if (l && d.m) { l.seen = nowS(); this.receive(l, d.m); }
       };
       setNetStatus('同じブラウザの部屋を探しています...');
       bc.postMessage({ from: myTab, seek: 1 });
@@ -3084,9 +2945,7 @@
     const t = nowS();
     return World.actors.map(a => {
       const b = a.body, age = a.inAt ? Math.round((t - a.inAt) * 1000) : 0;
-      if (a.role === 'runner' && a.status === 'escaped') {
-        return [a.id, 0, 0, 0, 0, b.facing, a.seq, age, 0, 'escaped'];
-      }
+      if (a.role === 'runner' && a.status === 'escaped') return [a.id, 0, 0, 0, 0, b.facing, a.seq, age, 0, 'escaped'];
       const base = [a.id, round1(b.x), round1(b.y), Math.round(b.vx), Math.round(b.vy), b.facing, a.seq, age];
       if (a.role === 'runner') {
         const L = b.arms.left, R = b.arms.right;
@@ -3098,8 +2957,8 @@
       return base;
     });
   }
-
-  // =========================================================================
+// === PART 2 END ===
+ // =========================================================================
   // GUEST: client-side prediction + reconciliation + Hermite interpolation
   // =========================================================================
   const hermite = (p0, v0, p1, v1, t, span) => {
@@ -3111,14 +2970,13 @@
     seq: 0, jc: 0, sc: 0, lc: 0, tx: 100, ty: 0,
     offset: null, lagSamples: [], avgExcess: 0, jitter: 0, smoothDelay: 0.055, lastRt: 0,
     hist: [], sentAt: new Map(), lastSend: 0, lastKey: '', lastMx: 0, lastMy: 0, lastDx: 0, lastDy: 0,
-    activeUntil: 0, lastSt: 0, lastSn: 0,
-    gripMismatch: 0, lastError: 0, warpCount: 0, lastWarpAt: -99, extrapActive: false,
+    activeUntil: 0, lastSt: 0, lastSn: 0, gripMismatch: 0,
 
     reset() {
       this.offset = null; this.lagSamples = []; this.avgExcess = 0; this.jitter = 0; this.smoothDelay = 0.055; this.lastRt = 0;
       this.hist = []; this.sentAt = new Map(); this.lastSt = 0; this.lastSn = 0;
       this.lastKey = ''; this.lastMx = 0; this.lastMy = 0; this.lastDx = 0; this.lastDy = 0; this.activeUntil = 0;
-      this.gripMismatch = 0; this.lastError = 0; this.warpCount = 0; this.lastWarpAt = -99; this.extrapActive = false;
+      this.gripMismatch = 0;
     },
 
     step(dt) {
@@ -3212,11 +3070,9 @@
           }
         }
         if (s[0] === myId) this.reconcile(a, s);
-        else {
-          if (!a.buf.length || m.st > a.buf[a.buf.length - 1].st) {
-            a.buf.push({ st: m.st, s });
-            if (a.buf.length > 24) a.buf.shift();
-          }
+        else if (!a.buf.length || m.st > a.buf[a.buf.length - 1].st) {
+          a.buf.push({ st: m.st, s });
+          if (a.buf.length > 24) a.buf.shift();
         }
       }
     },
@@ -3225,8 +3081,7 @@
       const b = a.body, sent = this.sentAt.get(s[6]);
       if (a.role === 'runner' && a.status !== 'alive') return;
       if (!sent || !this.hist.length) {
-        const d = Math.hypot(s[1] - b.x, s[2] - b.y);
-        if (d > 240) { b.x = s[1]; b.y = s[2]; b.vx = s[3]; b.vy = s[4]; b.release(); this.hist = []; }
+        if (Math.hypot(s[1] - b.x, s[2] - b.y) > 240) { b.x = s[1]; b.y = s[2]; b.vx = s[3]; b.vy = s[4]; b.release(); this.hist = []; }
         return;
       }
       const at = sent + s[7] / 1000;
@@ -3239,12 +3094,8 @@
       const frac = h1.t > h0.t ? clamp((at - h0.t) / (h1.t - h0.t), 0, 1) : 0;
       const hx = lerp(h0.x, h1.x, frac), hy = lerp(h0.y, h1.y, frac);
       const hvx = lerp(h0.vx, h1.vx, frac), hvy = lerp(h0.vy, h1.vy, frac);
+      const ex = s[1] - hx, ey = s[2] - hy, d = Math.hypot(ex, ey);
 
-      let ex = s[1] - hx, ey = s[2] - hy;
-      const d = Math.hypot(ex, ey);
-      this.lastError = d;
-
-      // Detect sustained arm-grip mismatch so Guest never hangs on a wall while Host falls
       const rig = a.role === 'hunter' ? b.rig : b;
       if (rig && (a.role === 'runner' || s.length > 17)) {
         const hostLg = a.role === 'runner' ? !!s[13] : !!s[16];
@@ -3265,45 +3116,32 @@
               if (!hostLg) b.rig.arms.left.gripping = false;
               if (!hostRg) b.rig.arms.right.gripping = false;
             }
-            this.hist = []; this.gripMismatch = 0; this.warpCount++; this.lastWarpAt = nowS();
+            this.hist = []; this.gripMismatch = 0;
             return;
           }
-        } else {
-          this.gripMismatch = 0;
-        }
+        } else this.gripMismatch = 0;
       }
 
       if (d < 4) return;
       if (d > 220) {
-        b.x = s[1]; b.y = s[2]; b.vx = s[3]; b.vy = s[4];
-        b.release();
+        b.x = s[1]; b.y = s[2]; b.vx = s[3]; b.vy = s[4]; b.release();
         if (a.role === 'hunter' && b.rig) { b.rig.x = b.x; b.rig.y = b.y; b.rig.vx = b.vx; b.rig.vy = b.vy; }
-        this.hist = []; this.warpCount++; this.lastWarpAt = nowS();
-        return;
+        this.hist = []; return;
       }
-
       const k = d > 70 ? 0.28 : 0.14;
       const dx = ex * k, dy = ey * k;
       b.x += dx; b.y += dy;
       pushOutOfRects(b, World.level.rects);
       const evx = s[3] - hvx, evy = s[4] - hvy;
-      if (Math.hypot(evx, evy) > 30) {
-        b.vx += evx * (k * 0.45);
-        b.vy += evy * (k * 0.45);
-      }
-      if (a.role === 'hunter' && b.rig) {
-        b.rig.x = b.x; b.rig.y = b.y; b.rig.vx = b.vx; b.rig.vy = b.vy;
-      }
-      for (let i = i0; i < this.hist.length; i++) {
-        this.hist[i].x += dx; this.hist[i].y += dy;
-      }
+      if (Math.hypot(evx, evy) > 30) { b.vx += evx * (k * 0.45); b.vy += evy * (k * 0.45); }
+      if (a.role === 'hunter' && b.rig) { b.rig.x = b.x; b.rig.y = b.y; b.rig.vx = b.vx; b.rig.vy = b.vy; }
+      for (let i = i0; i < this.hist.length; i++) { this.hist[i].x += dx; this.hist[i].y += dy; }
     },
 
     interpolate(dt) {
       if (this.offset === null) return;
       const rt = nowS() - this.offset - this.smoothDelay;
       this.lastRt = rt;
-      let anyExtrap = false;
 
       for (const a of World.actors) {
         if (a.id === myId || !a.buf.length) continue;
@@ -3315,7 +3153,6 @@
         const p = a.buf[0], q = a.buf[1] || p;
 
         if (a.buf.length >= 2 && rt <= q.st) {
-          a.extrap = false;
           const span = q.st - p.st;
           const t = span > 0.0001 ? clamp((rt - p.st) / span, 0, 1) : 1;
           const L = i => lerp(p.s[i], q.s[i], t);
@@ -3334,9 +3171,7 @@
             }
           }
         } else {
-          const extra = clamp(rt - q.st, 0, 0.12);
-          if (extra > 0.02) { a.extrap = true; anyExtrap = true; }
-          this.pose(a, q.s, i => q.s[i], extra);
+          this.pose(a, q.s, i => q.s[i], clamp(rt - q.st, 0, 0.12));
         }
 
         if (a.role === 'hunter') b.headTwitch = Math.sin(GameState.time * 25) * (b.state === 'CHASE' ? 0.22 : 0.06);
@@ -3352,11 +3187,9 @@
           if (Math.abs(a.visOffX) < 0.4) a.visOffX = 0;
           if (Math.abs(a.visOffY) < 0.4) a.visOffY = 0;
         } else {
-          a.poseReady = true;
-          a.visOffX = 0; a.visOffY = 0;
+          a.poseReady = true; a.visOffX = 0; a.visOffY = 0;
         }
       }
-      this.extrapActive = anyExtrap;
     },
 
     pose(a, s, L, extra) {
@@ -3364,15 +3197,12 @@
       if (a.role === 'runner' && s[9] === 'escaped') return;
       if (extra > 0) {
         const damp = extra * (1 - extra * 2.2);
-        b.x = s[1] + s[3] * damp;
-        b.y = s[2] + s[4] * damp;
+        b.x = s[1] + s[3] * damp; b.y = s[2] + s[4] * damp;
         if (a.role === 'runner' && !s[13] && !s[16]) b.y += 490 * extra * extra;
         pushOutOfRects(b, World.level.rects);
         b.x = clamp(b.x, b.radius, World.level.width - b.radius);
         b.y = clamp(b.y, b.radius, World.level.height - b.radius);
-      } else {
-        b.x = L(1); b.y = L(2);
-      }
+      } else { b.x = L(1); b.y = L(2); }
       b.vx = s[3]; b.vy = s[4]; b.facing = s[5];
       if (a.role === 'runner') {
         if (s.length > 11) {
@@ -3384,8 +3214,7 @@
         b.state = s[8]; b.slashActiveTimer = s[9]; b.slashAngle = s[10];
         b.arms[0].hx = L(11); b.arms[0].hy = L(12); b.arms[1].hx = L(13); b.arms[1].hy = L(14); b.stepPhase = L(15);
         if (b.rig && s.length > 17) {
-          b.rig.arms.left.gripping = !!s[16];
-          b.rig.arms.right.gripping = !!s[17];
+          b.rig.arms.left.gripping = !!s[16]; b.rig.arms.right.gripping = !!s[17];
           if (s.length > 18) b.lungeTimer = s[18];
         }
       }
@@ -3409,8 +3238,7 @@
       if (!own && ev.e === 'slash') {
         const by = World.actors.find(a => a.id === ev.by);
         if (by && dist(by.body.x, by.body.y, ev.x, ev.y) < 250) {
-          ev.x = by.body.x + (by.visOffX || 0);
-          ev.y = by.body.y + (by.visOffY || 0);
+          ev.x = by.body.x + (by.visOffX || 0); ev.y = by.body.y + (by.visOffY || 0);
         }
       }
       if (ev.e === 'hurt' && ev.id === myId) {
@@ -3590,9 +3418,6 @@
   const clampCamAxis = (v, size, view) => size <= view ? (size - view) * 0.5 : clamp(v, 0, size - view);
   const screenToWorld = (sx, sy) => ({ x: Camera.x + (sx - VIEW_W * 0.5) / Camera.zoom + VIEW_W * 0.5, y: Camera.y + (sy - VIEW_H * 0.5) / Camera.zoom + VIEW_H * 0.5 });
 
-  // =========================================================================
-  // EASY TOUCH
-  // =========================================================================
   const Easy = { down: false, press: 0, seen: 0, side: 'left', gripAt: 0, off: null, jumpUntil: 0, target: null };
   function findGrip(body, dx, dy, from) {
     const sx = body.x, sy = body.y - 4, max = body.arms.left.maxLen;
@@ -3689,12 +3514,16 @@
   }
 
   // =========================================================================
-  // SCREENS / HUD / DIAGNOSTICS
+  // SCREENS / HUD / FPS BADGE
   // =========================================================================
   const screens = {};
   for (const n of ['TITLE', 'ONLINE', 'LOBBY', 'CUSTOM', 'SETTINGS', 'CONTROLS', 'CREDITS', 'CAUGHT', 'CLEAR', 'FRIENDS']) screens[n] = $('screen-' + n.toLowerCase());
   screens.PAUSE = $('screen-pause');
 
+  function updateFpsVisibility() {
+    const show = Settings.showFps && (GameState.mode === 'PLAYING' || GameState.mode === 'PAUSED');
+    $('fps-badge').classList.toggle('hidden', !show);
+  }
   function setOverlayState(mode) {
     GameState.mode = mode;
     Object.values(screens).forEach(s => s.classList.add('hidden'));
@@ -3706,7 +3535,7 @@
     } else if (screens[mode]) screens[mode].classList.remove('hidden');
     if (mode !== 'PLAYING') { clearInput(); $('toast-banner').classList.add('hidden'); }
     if (mode === 'ONLINE' && !Net.mqtt) { $('btn-quick-match').disabled = false; $('btn-cancel-match').classList.add('hidden'); }
-    updateTouchVisibility(); updateDiag(true); placeToast();
+    updateTouchVisibility(); updateFpsVisibility(); placeToast();
     ext('mode', mode);
   }
   const togglePause = () => { if (GameState.mode === 'PLAYING') setOverlayState('PAUSED'); else if (GameState.mode === 'PAUSED') setOverlayState('PLAYING'); };
@@ -3714,11 +3543,7 @@
   function placeToast() {
     const el = $('toast-banner'); if (!el || el.classList.contains('hidden')) return;
     let y = 16;
-    if (!$('hud').classList.contains('hidden')) {
-      for (const id of ['hud-left', 'hud-right']) y = Math.max(y, $(id).getBoundingClientRect().bottom + 8);
-      const diag = $('net-diag');
-      if (diag && !diag.classList.contains('hidden')) y = Math.max(y, diag.getBoundingClientRect().bottom + 8);
-    }
+    if (!$('hud').classList.contains('hidden')) for (const id of ['hud-left', 'hud-right']) y = Math.max(y, $(id).getBoundingClientRect().bottom + 8);
     el.style.top = y + 'px';
   }
   function showToast(msg, duration = 2.4) {
@@ -3728,116 +3553,6 @@
   function setNetStatus(html) { $('net-status-box').innerHTML = html; }
   function lobbyNote(text) { $('lobby-note').textContent = text; renderLobby(); }
 
-  const fmtRate = bps => bps >= 1024 ? `${(bps / 1024).toFixed(1)} KB/s` : `${Math.round(bps)} B/s`;
-  let lastDiagAt = 0;
-  function updateDiag(force) {
-    const box = $('net-diag'); if (!box) return;
-    const show = Settings.netDiag && isOnline() && (GameState.mode === 'PLAYING' || GameState.mode === 'PAUSED');
-    box.classList.toggle('hidden', !show);
-    if (!show) return;
-    const t = nowS();
-    if (!force && t - lastDiagAt < 0.25) return;
-    lastDiagAt = t;
-
-    const links = Net.host ? [Net.host] : [...Net.links.values()];
-    const totalPlayers = Net.lobby ? Net.lobby.players.length : World.actors.filter(a => !a.ai).length;
-    const hasAi = World.actors.some(a => a.ai);
-
-    // 1. Ping / RTT
-    let rttStr = '計測中...';
-    if (GameState.netMode === 'guest') {
-      rttStr = Net.ping > 0 ? `${Net.ping}ms (±${Math.round(Net.rttJitter)}ms)` : '計測中...';
-    } else {
-      const pings = links.map(l => l.ping).filter(p => p > 0);
-      if (!links.length) rttStr = '0ms (他プレイヤーなし)';
-      else if (!pings.length) rttStr = '計測中...';
-      else {
-        const avg = Math.round(pings.reduce((a, b) => a + b, 0) / pings.length);
-        const max = Math.max(...pings);
-        rttStr = links.length === 1 ? `${max}ms` : `平均${avg}ms / 最大${max}ms`;
-      }
-    }
-
-    // 2. Connection State + 5. bufferedAmount
-    let stateStr = '未接続', stateCls = 'diag-bad';
-    let bufStr = '0 B';
-    if (!links.length && GameState.netMode === 'host') {
-      stateStr = '待機中 (ホスト)'; stateCls = 'diag-ok';
-    } else if (links.length && !links[0].isRtc) {
-      stateStr = 'Tab同期 (BroadcastChannel)'; stateCls = 'diag-ok';
-      bufStr = '計測非対応 (Tab)';
-    } else if (links.length) {
-      let unstable = 0, congested = 0, ok = 0;
-      let totalRelBuf = 0, totalRtBuf = 0, maxPeerBuf = 0;
-      let sampleState = null;
-      for (const l of links) {
-        const st = l.getStates();
-        if (!sampleState) sampleState = st;
-        if (st.unstable || st.ice === 'disconnected' || st.rel !== 'open' || st.rt !== 'open') unstable++;
-        else if (l.congested) congested++;
-        else ok++;
-        const buf = l.getBuffered();
-        if (buf) {
-          totalRelBuf += buf.rel; totalRtBuf += buf.rt;
-          maxPeerBuf = Math.max(maxPeerBuf, buf.rel + buf.rt);
-        }
-      }
-      if (unstable) {
-        stateStr = GameState.netMode === 'guest' && sampleState ? `不安定 (ICE:${sampleState.ice})` : `不安定 (${unstable}/${links.length}名)`;
-        stateCls = 'diag-bad';
-      } else if (congested) {
-        stateStr = GameState.netMode === 'guest' ? '混雑' : `混雑間引き (${congested}名)`;
-        stateCls = 'diag-warn';
-      } else {
-        stateStr = GameState.netMode === 'guest' && sampleState
-          ? `安定 (ICE:${sampleState.ice} rel:${sampleState.rel} rt:${sampleState.rt})`
-          : `安定 (${ok}/${links.length}接続)`;
-        stateCls = 'diag-ok';
-      }
-      bufStr = links.length === 1
-        ? `${totalRelBuf + totalRtBuf} B (rel:${totalRelBuf}/rt:${totalRtBuf})`
-        : `合計${totalRelBuf + totalRtBuf} B (最大${maxPeerBuf} B)`;
-    }
-
-    // 6. Desync detection
-    let syncStr = '正常', syncCls = 'diag-ok';
-    if (GameState.netMode === 'guest') {
-      if (GuestSync.offset === null) { syncStr = '初回同期待ち'; syncCls = 'diag-warn'; }
-      else {
-        const err = Math.round(GuestSync.lastError), dly = Math.round(GuestSync.smoothDelay * 1000);
-        if (t - GuestSync.lastWarpAt < 3.0) { syncStr = `大ズレ補正発生 (累計${GuestSync.warpCount}回 / ${err}px)`; syncCls = 'diag-bad'; }
-        else if (GuestSync.extrapActive || err >= 45) { syncStr = `遅延補間・補正中 (誤差${err}px / 遅延幅${dly}ms)`; syncCls = 'diag-warn'; }
-        else syncStr = `正常 (誤差${err}px / 遅延幅${dly}ms)`;
-      }
-    } else {
-      const staleGuests = World.actors.filter(a => !a.ai && a.id !== myId && a.inAt > 0 && (t - a.inAt > 0.6));
-      const throttled = links.filter(l => l.congested).length;
-      if (staleGuests.length) { syncStr = `入力途絶 (${staleGuests.map(g => g.name).join(',')})`; syncCls = 'diag-bad'; }
-      else if (throttled) { syncStr = `送信間引き中 (${throttled}名)`; syncCls = 'diag-warn'; }
-      else syncStr = `正常 (120Hz / 履歴${World.hist.length})`;
-    }
-
-    // 3, 4, 7
-    const txStr = `${fmtRate(Net.stats.txBps)} (${Net.stats.txPps}/s)`;
-    const rxStr = `${fmtRate(Net.stats.rxBps)} (${Net.stats.rxPps}/s)`;
-    const cntStr = `${totalPlayers}/${MAX_PLAYERS}人${hasAi ? '+AI' : ''}${GameState.netMode === 'host' ? ` [接続:${links.length}]` : ''}`;
-
-    box.innerHTML = '';
-    const addLine = (label, val, cls) => {
-      const row = document.createElement('div');
-      const sp = document.createElement('span');
-      sp.textContent = val;
-      if (cls) sp.className = cls;
-      row.append(label, sp);
-      box.appendChild(row);
-    };
-    addLine('RTT: ', `${rttStr}  |  人数: ${cntStr}`, '');
-    addLine('通信: ', stateStr, stateCls);
-    addLine('送信: ', `${txStr}  |  受信: ${rxStr}`, '');
-    addLine('送信待: ', bufStr, (bufStr.includes('合計') || parseInt(bufStr, 10) > 6000) && parseInt(bufStr.replace(/\D/g, ''), 10) > 6000 ? 'diag-warn' : '');
-    addLine('同期: ', syncStr, syncCls);
-  }
-
   function renderLobby(cd) {
     const L = Net.lobby; if (!L) return;
     const isHost = GameState.netMode === 'host';
@@ -3846,9 +3561,22 @@
       const row = document.createElement('div'); row.className = 'lobby-row';
       const dot = document.createElement('i'); dot.style.background = p.skins[p.role].eye;
       const nm = document.createElement('b'); nm.textContent = p.name + (p.id === myId ? '（あなた）' : '') + (p.id === 'host' ? ' ★' : '');
-      const role = document.createElement('span'); role.textContent = p.role === 'hunter' ? `鬼: ${validKind(p.kind) ? KINDS[p.kind].name : 'おまかせ'}` : '逃げる'; role.className = p.role;
+      const role = document.createElement('span'); role.textContent = p.role === 'hunter' ? `鬼: ${validKind(p.kind) ? KINDS[p.kind].name : 'おまかせ'}` : '逃げる'; role.className = 'role-tag ' + p.role;
+
+      let fCell;
+      if (p.id !== myId && p.fid && ext('validFid', p.fid)) {
+        if (ext('isFriend', p.fid)) {
+          fCell = document.createElement('small'); fCell.textContent = 'フレンド'; fCell.style.color = 'var(--toxic)';
+        } else {
+          fCell = document.createElement('button'); fCell.className = 'btn green lobby-fbtn'; fCell.textContent = '＋フレンド';
+          fCell.onclick = () => { ext('addAndRequest', p.fid, p.name, p.id); renderLobby(cd); };
+        }
+      } else {
+        fCell = document.createElement('span');
+      }
+
       const ping = document.createElement('small'); ping.textContent = p.id === 'host' ? 'HOST' : (p.ping ? p.ping + 'ms' : '--');
-      row.append(dot, nm, role, ping); list.appendChild(row);
+      row.append(dot, nm, role, fCell, ping); list.appendChild(row);
     }
     const hunters = L.players.filter(p => p.role === 'hunter').length;
     $('lobby-count').textContent = `PLAYERS ${L.players.length} / ${MAX_PLAYERS}　` + (hunters ? '' : '鬼はAI（みんなで協力して脱出）');
@@ -3935,7 +3663,6 @@
       }
       placeToast();
     }
-    updateDiag(force);
   }
 
   function showRoundEnd(result) {
@@ -4069,7 +3796,7 @@
   } catch (_) {}
 
   const toTitle = () => { Net.leave(); World.level = null; setOverlayState('TITLE'); };
-  on('btn-online-menu', () => { if (Settings.autoFullscreen) enterFullscreen(); setOverlayState('ONLINE'); });
+  on('btn-online-menu', () => { if (Settings.autoFullscreen) enterFullscreen(); ext('ensureIdentity'); setOverlayState('ONLINE'); });
   on('btn-online-back', toTitle);
   for (const id of ['btn-controls-back', 'btn-credits-back']) on(id, () => setOverlayState('TITLE'));
   on('btn-controls', () => setOverlayState('CONTROLS'));
@@ -4198,7 +3925,7 @@
       if (key === 'volume') audio.setVolume(Settings.volume);
       if (key === 'quality') { slowTime = 0; resizeViewport(); }
       if (key === 'touchMode' || key === 'scheme' || key === 'padScale') updateTouchVisibility();
-      if (key === 'netDiag') { updateDiag(true); placeToast(); }
+      if (key === 'showFps') updateFpsVisibility();
     });
   };
   bindSetting('set-volume', 'volume', 'range'); bindSetting('set-darkness', 'darkness', 'range');
@@ -4207,12 +3934,12 @@
   bindSetting('set-quality', 'quality', 'select'); bindSetting('set-vibrate', 'vibrate', 'check');
   bindSetting('set-hitstop', 'hitstop', 'check');
   bindSetting('set-scheme', 'scheme', 'select'); bindSetting('set-padscale', 'padScale', 'range');
-  bindSetting('set-netdiag', 'netDiag', 'check');
+  bindSetting('set-fps', 'showFps', 'check');
 
   // =========================================================================
   // LOOP
   // =========================================================================
-  let acc = 0, lastTime = performance.now();
+  let acc = 0, lastTime = performance.now(), fpsFrames = 0, fpsLast = performance.now(), fpsShown = -1;
   function matchRunning() {
     if (!World.level || World.over) return false;
     const m = GameState.mode;
@@ -4223,7 +3950,6 @@
     const dt = clamp((now - lastTime) / 1000, 0, 0.1);
     lastTime = now;
     GameState.time += dt;
-    if (isOnline()) Net.stats.tick(nowS());
     for (const k of ['scareFlash', 'glitchTimer']) if (GameState[k] > 0) GameState[k] = Math.max(0, GameState[k] - dt);
     if (GameState.toastTimer > 0) { GameState.toastTimer -= dt; if (GameState.toastTimer <= 0) $('toast-banner').classList.add('hidden'); }
 
@@ -4234,8 +3960,7 @@
       acc += sdt;
       let steps = 0;
       while (acc >= STEP && matchRunning() && steps < 8) {
-        acc -= STEP;
-        steps++;
+        acc -= STEP; steps++;
         if (GameState.netMode === 'guest') GuestSync.step(STEP); else simStep(STEP);
       }
       if (steps >= 8) acc = 0;
@@ -4245,7 +3970,6 @@
       acc = 0;
       audio.updateAmbience(dt, 0, false);
       particles.update(dt);
-      if (isOnline()) updateDiag();
     }
     if (Camera.shake > 0) Camera.shake = Math.max(0, Camera.shake - 38 * dt);
   }
@@ -4523,6 +4247,17 @@
   function frame(now) {
     const ms = now - lastTime;
     tick(now);
+    fpsFrames++;
+    if (now - fpsLast >= 500) {
+      const fps = Math.round(fpsFrames * 1000 / (now - fpsLast));
+      fpsFrames = 0; fpsLast = now;
+      if (Settings.showFps && fps !== fpsShown) {
+        fpsShown = fps;
+        const badge = $('fps-badge');
+        badge.textContent = `${fps} FPS`;
+        badge.style.color = fps >= 50 ? '#4ee47a' : fps >= 30 ? '#f5b942' : '#ff2a40';
+      }
+    }
     if (Settings.quality === 'auto' && slowTime < 2 && GameState.mode === 'PLAYING' && ms < 100) {
       frameAvg = frameAvg * 0.95 + ms * 0.05;
       slowTime = frameAvg > 24 ? slowTime + ms / 1000 : 0;
@@ -4533,22 +4268,10 @@
     requestAnimationFrame(frame);
   }
 
-  // ---------- invite links ----------
-  setOverlayState('TITLE');
-  if (location.hash) {
-    const hash = location.hash;
-    history.replaceState(null, '', location.pathname + location.search);
-    if (hash.startsWith('#room=')) {
-      const code = hash.slice(6).replace(/\D/g, '').slice(0, 6);
-      if (code) { setOverlayState('ONLINE'); inputRoomCode.value = code; Net.joinRoom(code); }
-    } else if (hash.startsWith('#offer=')) {
-      setOverlayState('ONLINE'); sdpRemote.value = decodeURIComponent(hash.slice(7)); pasteAndJoin(sdpRemote.value);
-    }
-  }
   window.__grip = { World, Net, GameState, Settings, GuestSync };
   window.GripCore = {
     Ext, Net, GameState, World, Profile, MqttLite, SIGNAL_BROKERS, MAX_PLAYERS, store, cleanName, cleanSkin,
-    setOverlayState, setNetStatus, showToast, lobbyNote, myId: () => myId,
+    setOverlayState, setNetStatus, showToast, lobbyNote, renderLobby, myId: () => myId,
     screenPos(id) {
       if (!World.level || (GameState.mode !== 'PLAYING' && GameState.mode !== 'PAUSED')) return null;
       const a = World.actors.find(q => q.id === id); if (!a || a.status === 'escaped') return null;
@@ -4558,13 +4281,27 @@
       return x < 0 || x > canvas.clientWidth || y < 0 || y > canvas.clientHeight ? null : { x, y };
     }
   };
+
+  setOverlayState('TITLE');
+  if (location.hash) {
+    const hash = location.hash;
+    history.replaceState(null, '', location.pathname + location.search);
+    if (hash.startsWith('#room=')) {
+      const code = hash.slice(6).replace(/\D/g, '').slice(0, 6);
+      if (code) { setOverlayState('ONLINE'); inputRoomCode.value = code; Net.joinRoom(code); }
+    } else if (hash.startsWith('#offer=')) {
+      setOverlayState('ONLINE'); sdpRemote.value = decodeURIComponent(hash.slice(7)); pasteAndJoin(sdpRemote.value);
+    } else if (hash.startsWith('#friend=')) {
+      const params = new URLSearchParams(hash.slice(1));
+      setTimeout(() => ext('openInvite', params.get('friend'), params.get('name')), 50);
+    }
+  }
   requestAnimationFrame(frame);
 
 })();
 </script>
 <script>
-// Community features (stamps, friends, friend-only rooms). Kept apart from the game:
-// if anything here fails, solo and online play keep working.
+// Community features (stamps, easy friends + recent players, friend-only rooms).
 (() => {
   'use strict';
   const G = window.GripCore;
@@ -4799,10 +4536,10 @@
   });
 
   // =====================================================================
-  // FRIENDS + FRIEND-ONLY ROOMS
+  // FRIENDS + RECENT PLAYERS + FRIEND REQUESTS + INVITE LINKS
   // =====================================================================
   safe('friends', () => {
-    const MAX_FRIENDS = 50, enc = new TextEncoder(), dec = new TextDecoder();
+    const MAX_FRIENDS = 50, MAX_RECENT = 20, MAX_REQS = 15, enc = new TextEncoder(), dec = new TextDecoder();
     const subtle = window.crypto && window.crypto.subtle;
     const b64 = bytes => btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
     const unb64 = str => { const bin = atob(str.replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from(bin, c => c.charCodeAt(0)); };
@@ -4823,22 +4560,29 @@
       const raw = new Uint8Array(65); raw[0] = 4; raw.set(k.slice(1), 1); raw.set(toBytes(y), 33); return raw;
     }
 
-    let friends = [], loadWarning = '';
+    let friends = [], recent = [], requests = [], loadWarning = '';
     safe('friend load', () => {
       let raw = null; try { raw = localStorage.getItem('grip_friends'); } catch (_) {}
-      if (!raw) return;
-      let data = null; try { data = JSON.parse(raw); } catch (_) {}
-      const seen = new Set();
-      if (Array.isArray(data)) for (const f of data) {
-        if (friends.length < MAX_FRIENDS && f && expand(f.id) && !seen.has(f.id)) { seen.add(f.id); friends.push({ id: f.id, name: cleanName(f.name) || 'フレンド', added: Number(f.added) || 0 }); }
+      if (raw) {
+        let data = null; try { data = JSON.parse(raw); } catch (_) {}
+        const seen = new Set();
+        if (Array.isArray(data)) for (const f of data) {
+          if (friends.length < MAX_FRIENDS && f && expand(f.id) && !seen.has(f.id)) { seen.add(f.id); friends.push({ id: f.id, name: cleanName(f.name) || 'フレンド', added: Number(f.added) || 0 }); }
+        }
+        if (!Array.isArray(data) || friends.length !== data.length) {
+          loadWarning = '保存データの一部が壊れていたため、読めた分だけ復元しました。';
+          try { localStorage.setItem('grip_friends_backup', raw); } catch (_) {}
+          store.set('grip_friends', friends);
+        }
       }
-      if (!Array.isArray(data) || friends.length !== data.length) {
-        loadWarning = '保存データの一部が壊れていたため、読めた分だけ復元しました。';
-        try { localStorage.setItem('grip_friends_backup', raw); } catch (_) {}
-        store.set('grip_friends', friends);
-      }
+      const rData = store.get('grip_recent_players');
+      if (Array.isArray(rData)) recent = rData.filter(r => r && expand(r.id)).slice(0, MAX_RECENT).map(r => ({ id: r.id, name: cleanName(r.name) || 'プレイヤー', at: Number(r.at) || 0 }));
+      const qData = store.get('grip_friend_reqs');
+      if (Array.isArray(qData)) requests = qData.filter(r => r && expand(r.id)).slice(0, MAX_REQS).map(r => ({ id: r.id, name: cleanName(r.name) || 'プレイヤー', at: Number(r.at) || 0 }));
     });
     const saveFriends = () => store.set('grip_friends', friends);
+    const saveRecent = () => store.set('grip_recent_players', recent);
+    const saveReqs = () => store.set('grip_friend_reqs', requests);
     let share = store.get('grip_friend_share') !== false;
 
     let me = null, identityPromise = null;
@@ -4857,6 +4601,10 @@
         const x = unb64(jwk.x), y = unb64(jwk.y), pub = new Uint8Array(33);
         pub[0] = 2 | (y[31] & 1); pub.set(x, 1);
         me = { id: 'GF' + b64(pub), key };
+        if (Net.lobby) {
+          if (GameState.netMode === 'host') { Net.lobby.players[0].fid = me.id; Net.broadcastLobby(); }
+          else if (Net.host) Net.host.rel({ t: 'me', fid: me.id });
+        }
         return me;
       })();
       identityPromise.catch(() => { identityPromise = null; });
@@ -4876,6 +4624,29 @@
       keyCache.set(id, keys); return keys;
     }
     const topicOf = async id => 'grip4/f/' + b64(new Uint8Array(await subtle.digest('SHA-256', enc.encode(id))).slice(0, 15));
+
+    Ext.fid = () => me ? me.id : null;
+    Ext.ensureIdentity = () => identity().catch(() => null);
+    Ext.validFid = id => !!expand(id);
+    Ext.isFriend = id => friends.some(f => f.id === id);
+
+    Ext.recordRecent = players => {
+      if (!Array.isArray(players)) return;
+      const myPeerId = G.myId(), now = Date.now();
+      let changed = false;
+      for (const p of players) {
+        if (!p || p.id === myPeerId || !expand(p.fid) || (me && p.fid === me.id)) continue;
+        const nm = cleanName(p.name) || 'プレイヤー';
+        recent = recent.filter(r => r.id !== p.fid);
+        recent.unshift({ id: p.fid, name: nm, at: now });
+        changed = true;
+      }
+      if (changed) {
+        if (recent.length > MAX_RECENT) recent.length = MAX_RECENT;
+        saveRecent();
+        if (screenOpen) renderRecent();
+      }
+    };
 
     const nonces = new Map();
     Ext.challenge = async link => {
@@ -4903,9 +4674,9 @@
       } catch (e) { console.warn(e); Net.deny(link); }
     };
 
-    const brokers = new Map(), status = new Map(), asked = new Map(), answeredAt = new Map();
+    const brokers = new Map(), status = new Map(), asked = new Map(), answeredAt = new Map(), reqCooldown = new Map();
     let screenOpen = false, pollTimer = 0, presenceState = 'idle';
-    const wanted = () => !!subtle && (screenOpen || (share && friends.length > 0));
+    const wanted = () => !!subtle && (screenOpen || (share && (friends.length > 0 || isOnline())));
     async function connectPresence() {
       if (!wanted()) return;
       let self; try { self = await identity(); } catch (e) { presenceState = 'error'; return renderStatus(e.message); }
@@ -4938,14 +4709,34 @@
       const code = /^(\d{4,6}|q[a-z0-9_]{4,20})$/.test(Net.roomCode || '') ? Net.roomCode : null;
       return { state: 'room', code, friendOnly: GameState.netMode === 'host' ? Net.friendOnly : !!L.friendOnly, n: L.players.length };
     }
+    function pushRequest(fid, name) {
+      if (!expand(fid) || (me && fid === me.id) || friends.some(f => f.id === fid)) return;
+      const nm = cleanName(name) || 'プレイヤー';
+      requests = requests.filter(r => r.id !== fid);
+      requests.unshift({ id: fid, name: nm, at: Date.now() });
+      if (requests.length > MAX_REQS) requests.length = MAX_REQS;
+      saveReqs();
+      if (screenOpen) renderRequests();
+      G.showToast(`${nm} さんからフレンド申請！FRIENDSから承認できます`, 3.2);
+    }
+    Ext.onRoomFriendReq = (fid, name) => pushRequest(fid, name);
+
     async function receive(payload) {
       if (typeof payload !== 'string' || payload.length > 1500) return;
-      const env = JSON.parse(payload), friend = env && friends.find(f => f.id === env.f);
-      if (!friend) return;
-      const plain = await subtle.decrypt({ name: 'AES-GCM', iv: unb64(env.iv) }, (await pairKeys(friend.id)).aes, unb64(env.c));
+      const env = JSON.parse(payload);
+      if (!env || !expand(env.f) || (me && env.f === me.id)) return;
+      const friend = friends.find(f => f.id === env.f);
+      const plain = await subtle.decrypt({ name: 'AES-GCM', iv: unb64(env.iv) }, (await pairKeys(env.f)).aes, unb64(env.c));
       const m = JSON.parse(dec.decode(plain));
-      if (!m || m.from !== friend.id || typeof m.n !== 'string') return;
+      if (!m || m.from !== env.f || typeof m.n !== 'string') return;
       const now = Date.now();
+      if (!friend) {
+        if (m.k === 'req' && now - (reqCooldown.get(env.f) || 0) > 60000) {
+          reqCooldown.set(env.f, now);
+          pushRequest(env.f, m.name);
+        }
+        return;
+      }
       if (m.k === 'q') {
         if (!share || now - (answeredAt.get(friend.id) || 0) < 2000) return;
         answeredAt.set(friend.id, now);
@@ -4956,6 +4747,10 @@
         status.set(friend.id, { at: now, name: cleanName(m.name), state: ['room', 'solo', 'menu'].includes(r.state) ? r.state : 'menu',
           code: /^(\d{4,6}|q[a-z0-9_]{4,20})$/.test(r.code || '') ? r.code : null, friendOnly: !!r.friendOnly, n: Math.max(1, Math.min(6, r.n | 0)) });
         renderList();
+      } else if (m.k === 'req') {
+        if (!share || now - (answeredAt.get(friend.id) || 0) < 1000) return;
+        answeredAt.set(friend.id, now);
+        await sendTo(friend.id, { k: 'r', n: m.n, name: Profile.name, room: myRoom() });
       }
     }
     function poll() {
@@ -4972,10 +4767,90 @@
 
     let returnTo = 'TITLE', confirmDelete = null;
     const msg = t => { const m = $('fr-msg'); if (m) m.textContent = t; };
+    const relTime = ts => {
+      if (!ts) return '';
+      const s = Math.max(0, Math.floor((Date.now() - ts) / 1000));
+      if (s < 60) return 'たった今';
+      if (s < 3600) return `${Math.floor(s / 60)}分前`;
+      if (s < 86400) return `${Math.floor(s / 3600)}時間前`;
+      return `${Math.floor(s / 86400)}日前`;
+    };
+
+    function addFriendCore(id, name, roomPlayerId) {
+      if (!expand(id)) { msg('フレンドIDが正しくありません。'); return false; }
+      if (me && id === me.id) { msg('自分のIDは登録できません。'); return false; }
+      if (friends.length >= MAX_FRIENDS) { msg(`フレンドは${MAX_FRIENDS}人までです。`); return false; }
+      const nm = cleanName(name) || 'フレンド';
+      if (!friends.some(f => f.id === id)) {
+        friends.push({ id, name: nm, added: Date.now() });
+        saveFriends();
+      }
+      requests = requests.filter(r => r.id !== id);
+      saveReqs();
+      connectPresence();
+      const n = b64(crypto.getRandomValues(new Uint8Array(9)));
+      sendTo(id, { k: 'req', name: Profile.name, n }).catch(() => {});
+      if (Net.lobby) {
+        const target = roomPlayerId ? Net.lobby.players.find(p => p.id === roomPlayerId) : Net.lobby.players.find(p => p.fid === id);
+        if (target && target.id !== G.myId()) Net.sendFriendReq(target.id);
+      }
+      if (screenOpen) { renderRequests(); renderRecent(); renderList(); }
+      return true;
+    }
+    Ext.addAndRequest = (fid, name, roomPlayerId) => {
+      if (addFriendCore(fid, name, roomPlayerId)) {
+        G.showToast(`${cleanName(name) || 'フレンド'} を追加＆フレンド申請を送りました！`, 2.4);
+      }
+    };
+
+    function renderRequests() {
+      const wrap = $('fr-req-wrap'), list = $('fr-req-list');
+      if (!wrap || !list) return;
+      wrap.classList.toggle('hidden', !requests.length);
+      list.textContent = '';
+      for (const r of requests) {
+        const row = el('div', 'fr-item req'), info = el('div');
+        info.append(el('b', '', r.name), el('small', '', `申請 · ${relTime(r.at)}`));
+        const ok = el('button', 'btn green', '承認');
+        ok.addEventListener('click', () => {
+          if (addFriendCore(r.id, r.name)) { msg(`${r.name} さんを承認しました！`); poll(); }
+        });
+        const no = el('button', 'btn secondary', '無視');
+        no.addEventListener('click', () => {
+          requests = requests.filter(x => x.id !== r.id); saveReqs(); renderRequests();
+        });
+        row.append(el('i'), info, ok, no);
+        list.appendChild(row);
+      }
+    }
+    function renderRecent() {
+      const list = $('fr-recent-list'); if (!list) return;
+      list.textContent = '';
+      if (!recent.length) {
+        list.appendChild(el('div', 'fr-note', 'まだオンライン対戦の履歴がありません。ロビーや試合で一緒になった人がここに並びます。'));
+        return;
+      }
+      for (const r of recent.slice(0, 10)) {
+        const row = el('div', 'fr-item'), info = el('div');
+        info.append(el('b', '', r.name), el('small', '', relTime(r.at)));
+        row.append(el('i'), info);
+        if (friends.some(f => f.id === r.id)) {
+          row.appendChild(el('small', '', '✓ 追加済み'));
+        } else {
+          const add = el('button', 'btn green', '＋ 追加');
+          add.addEventListener('click', () => {
+            if (addFriendCore(r.id, r.name)) msg(`${r.name} さんを追加し、フレンド申請を送りました！`);
+          });
+          row.appendChild(add);
+        }
+        list.appendChild(row);
+      }
+    }
+
     function renderStatus(error) {
       const box = $('fr-status'); if (!box) return;
       const n = connected().length;
-      box.textContent = error || (presenceState === 'error' ? 'フレンド機能を開始できません。' : n ? '状態確認サーバーに接続中。「応答なし」は、相手がゲームを開いていない・お互いに登録していない・通信できない、のいずれかです。' : '状態確認サーバーに接続しています... つながらない場合は回線を確認してください（ルーム番号での対戦は使えます）。');
+      box.textContent = error || (presenceState === 'error' ? 'フレンド機能を開始できません。' : n ? '状態確認サーバーに接続中。お互いに登録すると緑のオンライン状態と参加ボタンが表示されます。' : '状態確認サーバーに接続中...（ルーム番号・招待リンクでも追加できます）');
     }
     function renderList() {
       const list = $('fr-list'); if (!list || !screenOpen) return;
@@ -4985,10 +4860,10 @@
       if (sort === 'name') items.sort((a, b) => a.name.localeCompare(b.name, 'ja'));
       else if (sort === 'online') items.sort((a, b) => !!online(b.id) - !!online(a.id) || a.name.localeCompare(b.name, 'ja'));
       list.textContent = '';
-      if (!items.length) list.appendChild(el('div', 'fr-note', friends.length ? '該当するフレンドはいません。' : 'まだ登録がありません。'));
+      if (!items.length) list.appendChild(el('div', 'fr-note', friends.length ? '該当するフレンドはいません。' : 'まだ登録がありません。上の「最近遊んだ人」や招待リンクから簡単に追加できます。'));
       for (const f of items) {
         const s = online(f.id), row = el('div', 'fr-item' + (s ? ' on' : '')), info = el('div');
-        let text = '応答なし';
+        let text = 'オフライン / 未応答';
         if (s) text = s.state === 'room' ? `${s.friendOnly ? 'フレンド専用' : '公開'}ルーム ${s.n}/${G.MAX_PLAYERS}人` : s.state === 'solo' ? 'オンライン（ソロプレイ中）' : 'オンライン';
         if (s && s.name && s.name !== f.name) text += `（名前: ${s.name}）`;
         info.append(el('b', '', f.name), el('small', '', text)); row.append(el('i'), info);
@@ -5001,14 +4876,15 @@
         const del = el('button', 'btn secondary', confirmDelete === f.id ? '本当に削除' : '削除');
         del.addEventListener('click', () => {
           if (confirmDelete !== f.id) { confirmDelete = f.id; return renderList(); }
-          confirmDelete = null; friends = friends.filter(x => x.id !== f.id); status.delete(f.id); saveFriends(); renderList(); msg(`${f.name} を削除しました。`);
+          confirmDelete = null; friends = friends.filter(x => x.id !== f.id); status.delete(f.id); saveFriends(); renderRecent(); renderList(); msg(`${f.name} を削除しました。`);
         });
         row.appendChild(del); list.appendChild(row);
       }
     }
     async function openScreen() {
       returnTo = GameState.mode; screenOpen = true; confirmDelete = null;
-      G.setOverlayState('FRIENDS'); msg(loadWarning); $('fr-share').checked = share; renderStatus(); renderList();
+      G.setOverlayState('FRIENDS'); msg(loadWarning); $('fr-share').checked = share;
+      renderStatus(); renderRequests(); renderRecent(); renderList();
       try { $('fr-my-id').value = (await identity()).id; msg(loadWarning); } catch (e) { $('fr-my-id').value = ''; presenceState = 'error'; renderStatus(e.message); return; }
       connectPresence(); poll();
       clearInterval(pollTimer); pollTimer = setInterval(() => { poll(); renderList(); }, 5000);
@@ -5025,17 +4901,26 @@
       G.setOverlayState(to);
       if (to === 'LOBBY') G.lobbyNote($('lobby-note').textContent);
     }
-    function addFriend() {
-      const id = $('fr-add-id').value.trim(), name = cleanName($('fr-add-name').value) || 'フレンド';
-      if (!expand(id)) return msg('フレンドIDが正しくありません。「GF」で始まる46文字をそのまま貼り付けてください。');
-      if (me && id === me.id) return msg('自分のIDは登録できません。');
-      if (friends.some(f => f.id === id)) return msg('すでに登録されています。');
-      if (friends.length >= MAX_FRIENDS) return msg(`フレンドは${MAX_FRIENDS}人までです。`);
-      friends.push({ id, name, added: Date.now() }); saveFriends();
-      $('fr-add-id').value = ''; $('fr-add-name').value = '';
-      msg(`${name} を登録しました。相手にもあなたのIDを登録してもらってください。`);
-      renderList(); connectPresence(); poll();
+    function extractFid(raw) {
+      const m = String(raw || '').match(/GF[A-Za-z0-9_-]{44}/);
+      return m ? m[0] : String(raw || '').trim();
     }
+    function addFriend() {
+      const id = extractFid($('fr-add-id').value), name = cleanName($('fr-add-name').value) || 'フレンド';
+      if (addFriendCore(id, name)) {
+        $('fr-add-id').value = ''; $('fr-add-name').value = '';
+        msg(`${name} を登録し、相手にも通知しました。`);
+      }
+    }
+    Ext.openInvite = async (fid, name) => {
+      await openScreen();
+      const id = extractFid(fid);
+      if (expand(id)) {
+        $('fr-add-id').value = id;
+        if (name) $('fr-add-name').value = cleanName(name);
+        if (addFriendCore(id, name)) msg(`${cleanName(name) || 'フレンド'} さんを招待リンクから追加しました！`);
+      }
+    };
     async function createFriendRoom() {
       try { await identity(); } catch (e) { G.setOverlayState('ONLINE'); G.setNetStatus('フレンド専用ルームを作れません: この開き方では暗号機能が使えません。'); return; }
       World.level = null; G.setOverlayState('ONLINE'); G.setNetStatus('フレンド専用ルームを作成中...');
@@ -5054,6 +4939,28 @@
     on('fr-back', 'click', back);
     on('fr-add', 'click', addFriend);
     on('fr-add-id', 'keydown', e => { if (e.key === 'Enter') addFriend(); });
+    on('fr-paste', 'click', async () => {
+      if (!navigator.clipboard || !navigator.clipboard.readText) { $('fr-add-id').focus(); return msg('ID欄を長押しして貼り付けてください。'); }
+      try {
+        const txt = (await navigator.clipboard.readText()).trim();
+        const id = extractFid(txt);
+        if (!expand(id)) return msg('クリップボードに正しいフレンドIDが見つかりませんでした。');
+        $('fr-add-id').value = id;
+        const nm = txt.match(/name=([^&#\s]+)/);
+        if (nm && !$('fr-add-name').value) $('fr-add-name').value = cleanName(decodeURIComponent(nm[1]));
+        addFriend();
+      } catch (_) { $('fr-add-id').focus(); msg('貼り付けが許可されませんでした。入力欄に長押しで貼り付けてください。'); }
+    });
+    on('fr-invite', async () => {
+      if (!me) return;
+      const url = location.protocol.startsWith('http')
+        ? `${location.origin}${location.pathname}#friend=${me.id}&name=${encodeURIComponent(Profile.name)}`
+        : me.id;
+      if (navigator.share) {
+        try { await navigator.share({ title: 'GRIP: THE HUNT フレンド招待', text: `${Profile.name}からフレンド招待`, url: location.protocol.startsWith('http') ? url : undefined }); msg('招待リンクを共有しました！'); return; } catch (_) {}
+      }
+      msg(await copyText(url) ? '招待リンクをコピーしました！友達に送ってください。' : 'リンクのコピーに失敗しました。');
+    });
     on('fr-search', 'input', renderList);
     on('fr-sort', 'change', renderList);
     on('fr-copy', 'click', async () => { if (me) msg(await copyText(me.id, $('fr-my-id')) ? 'IDをコピーしました。' : 'IDを長押しして選択し、コピーしてください。'); });
