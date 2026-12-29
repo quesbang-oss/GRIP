@@ -423,6 +423,56 @@
       background: rgba(14,10,20,0.92); border: 2px solid var(--amber); padding: 6px 8px 6px 12px; font-size: 12px; font-weight: 800; color: var(--amber);
     }
   }
+
+  /* ---------- community: friends ---------- */
+  .fr-row { display: flex; gap: 6px; }
+  .fr-row .btn { flex-shrink: 0; }
+  .fr-input { flex: 1; min-width: 0; width: 100%; background: #0b0712; color: #fff; border: 2px solid #000; box-shadow: inset 0 0 0 1px var(--border-ink);
+    border-radius: 4px; padding: 8px; font-size: 16px; user-select: text; -webkit-user-select: text; touch-action: auto; }
+  .fr-select { flex: 0 0 auto; width: auto; font-size: 13px; }
+  .fr-msg { font-size: 12px; color: var(--amber); min-height: 16px; }
+  .fr-note { font-size: 12px; color: var(--text-dim); line-height: 1.6; }
+  #fr-list { display: flex; flex-direction: column; gap: 5px; }
+  .fr-item { display: flex; align-items: center; gap: 8px; background: rgba(0,0,0,0.34); border: 1px solid var(--border-ink); border-radius: 4px; padding: 6px 8px; }
+  .fr-item i { width: 10px; height: 10px; border-radius: 50%; background: #5b5266; flex-shrink: 0; }
+  .fr-item.on i { background: var(--toxic); box-shadow: 0 0 8px var(--toxic); }
+  .fr-item div { flex: 1; min-width: 0; }
+  .fr-item b { display: block; font-size: 13px; }
+  .fr-item small { display: block; font-size: 11px; color: var(--text-dim); }
+
+  /* ---------- community: stamps (separate DOM layer above the game) ---------- */
+  #stamp-layer { position: absolute; inset: 0; pointer-events: none; z-index: 34; overflow: hidden; }
+  .stamp-bubble { position: absolute; left: 0; top: 0; width: 84px; will-change: transform; }
+  .stamp-card { background: #efe7f4; border: 3px solid #000; box-shadow: 3px 4px 0 rgba(0,0,0,0.75); border-radius: 12px; padding: 2px 2px 3px; text-align: center; color: #1a1020;
+    animation: stamp-pop 3s ease forwards; transform-origin: 50% 100%; }
+  .stamp-card canvas { width: 60px; height: 60px; display: block; margin: 0 auto; cursor: default; }
+  .stamp-card b { display: block; font-family: Impact, 'Arial Black', sans-serif; font-size: 11px; letter-spacing: 0.5px; line-height: 1.15; }
+  .stamp-card small { display: block; font-size: 9px; font-weight: 800; color: #7a2540; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  @keyframes stamp-pop { 0% { transform: scale(0.3); opacity: 0; } 8% { transform: scale(1.12); opacity: 1; } 14% { transform: scale(1); } 80% { transform: translateY(-6px); opacity: 1; } 100% { transform: translateY(-20px); opacity: 0; } }
+  .anim-shake canvas { animation: stamp-shake 0.25s linear infinite; }
+  .anim-bounce canvas { animation: stamp-bounce 0.5s ease-in-out infinite; }
+  .anim-run canvas { animation: stamp-run 0.4s ease-in-out infinite; }
+  @keyframes stamp-shake { 25% { transform: translateX(-3px) rotate(-4deg); } 75% { transform: translateX(3px) rotate(4deg); } }
+  @keyframes stamp-bounce { 50% { transform: translateY(-5px); } }
+  @keyframes stamp-run { 0%, 100% { transform: translate(-4px, 0) rotate(8deg); } 50% { transform: translate(4px, -3px) rotate(8deg); } }
+  .stamp-open { pointer-events: auto; }
+  #stamp-fab { position: absolute; right: max(10px, env(safe-area-inset-right)); bottom: max(10px, env(safe-area-inset-bottom)); z-index: 35; font-size: 13px; }
+  #stamp-panel { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 36; width: min(360px, 94vw); max-height: 82%; overflow-y: auto;
+    background: var(--panel-bg); border: 3px solid #000; box-shadow: 0 0 0 2px var(--border-ink), 6px 8px 0 rgba(0,0,0,0.85); border-radius: 8px; padding: 8px; touch-action: pan-y; }
+  .stamp-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; font-size: 11px; font-weight: 800; color: var(--text-dim); }
+  .stamp-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; }
+  .stamp-grid.fav { grid-template-columns: repeat(4, 1fr); margin-bottom: 8px; padding-bottom: 8px; border-bottom: 2px solid var(--border-ink); }
+  .stamp-btn { background: #efe7f4; border: 2px solid #000; border-radius: 8px; padding: 2px; cursor: pointer; color: #1a1020; min-width: 0; }
+  .stamp-btn canvas { width: 100%; max-width: 48px; height: auto; display: block; margin: 0 auto; cursor: pointer; }
+  .stamp-btn span { display: block; font-size: 8px; font-weight: 900; line-height: 1.1; min-height: 18px; }
+  .stamp-btn:disabled { opacity: 0.4; }
+  @media (max-height: 520px) {
+    #stamp-panel { width: min(560px, 94vw); max-height: 94%; }
+    .stamp-grid { grid-template-columns: repeat(10, 1fr); }
+    .stamp-grid.fav { grid-template-columns: repeat(10, 1fr); margin-bottom: 5px; padding-bottom: 5px; }
+    .stamp-btn span { font-size: 7px; }
+  }
+  @media (max-width: 520px), (max-height: 480px) { .stamp-bubble { width: 68px; } .stamp-card canvas { width: 44px; height: 44px; } .stamp-card b { font-size: 9px; } }
 </style>
 </head>
 <body>
@@ -512,6 +562,7 @@
           <button class="btn secondary" id="btn-settings">SETTINGS</button>
           <button class="btn secondary" id="btn-title-fs">FULLSCREEN</button>
         </div>
+        <button class="btn green" id="btn-friends">👥 FRIENDS (フレンド)</button>
         <div class="grid-2">
           <button class="btn amber-btn" id="btn-custom">🎨 CUSTOMIZE (見た目)</button>
           <button class="btn secondary" id="btn-credits">CREDITS</button>
@@ -531,6 +582,7 @@
           • <b>友達と対戦:</b> 「CREATE ROOM」で出た<b>4桁の数字</b>を教えるだけ！<br>
           • <b>最大6人:</b> 鬼は1体。鬼役がいなければAIが鬼になり協力脱出！
         </div>
+        <button class="btn amber-btn hidden" id="btn-net-retry">↻ もう一度接続する</button>
 
         <div class="section-lbl">YOUR PREFERRED ROLE (希望の役割)</div>
         <div class="grid-3">
@@ -547,11 +599,12 @@
         <div class="step-card">
           <div class="section-lbl">FRIEND MATCH (4桁のあいことばで対戦)</div>
           <div>
-            <button class="btn primary" style="width:100%" id="btn-auto-host">CREATE ROOM (4桁コード発行)</button>
+            <button class="btn primary" style="width:100%" id="btn-auto-host">CREATE ROOM (4桁コード発行・公開)</button>
+            <button class="btn green" style="width:100%;margin-top:8px" id="btn-friend-host">👥 フレンド専用ルームを作る (6桁)</button>
           </div>
 
           <div class="room-join-row">
-            <input type="text" inputmode="numeric" maxlength="6" class="room-input" id="input-room-code" placeholder="4桁番号">
+            <input type="text" inputmode="numeric" maxlength="6" class="room-input" id="input-room-code" placeholder="4〜6桁">
             <button class="btn" id="btn-auto-join" style="flex:1;">JOIN ROOM (番号で参加)</button>
           </div>
         </div>
@@ -588,6 +641,8 @@
         <h2 class="panel-title">LOBBY</h2>
         <div id="lobby-code" class="room-code-display hidden"></div>
         <button class="btn amber-btn hidden" id="btn-share-room">SHARE INVITE (招待を送る)</button>
+        <div class="section-lbl" id="lobby-room-type"></div>
+        <button class="btn secondary hidden" id="btn-copy-code">ルームコードをコピー</button>
         <div class="net-status" id="lobby-note"></div>
         <div class="section-lbl" id="lobby-count"></div>
         <div id="lobby-list"></div>
@@ -602,6 +657,7 @@
         <div class="section-lbl">STAGE (ホストが選択)</div>
         <div class="stage-select-row"><button class="btn secondary stage-btn lobby-stage" data-stage="0">1. PARK</button><button class="btn secondary stage-btn lobby-stage" data-stage="1">2. FACILITY</button><button class="btn secondary stage-btn lobby-stage" data-stage="2">3. SEWERS</button><button class="btn secondary stage-btn lobby-stage" data-stage="3">4. LABS</button><button class="btn secondary stage-btn lobby-stage" data-stage="4">5. THE HUNT</button></div>
         <button class="btn primary" id="btn-lobby-start">START MATCH</button>
+        <button class="btn secondary" id="btn-lobby-friends">👥 フレンド</button>
         <button class="btn secondary" id="btn-lobby-leave">LEAVE (退出)</button>
       </div>
     </div>
@@ -630,6 +686,34 @@
           <button class="btn secondary" id="btn-custom-reset">初期に戻す</button>
         </div>
         <button class="btn primary" id="btn-custom-back">OK</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FRIENDS -->
+  <div id="screen-friends" class="overlay hidden">
+    <div class="overlay-inner">
+      <div class="menu-panel wide">
+        <h2 class="panel-title">FRIENDS (フレンド)</h2>
+        <div class="net-status" id="fr-status">読み込み中...</div>
+        <div class="section-lbl">あなたのフレンドID（相手に送って登録してもらう）</div>
+        <div class="fr-row"><input type="text" id="fr-my-id" class="fr-input" readonly aria-label="my friend id"><button class="btn secondary" id="fr-copy">コピー</button></div>
+        <div class="section-lbl">フレンドを登録（お互いに登録すると状態が見えます）</div>
+        <input type="text" id="fr-add-name" class="fr-input" maxlength="10" placeholder="呼び名（10文字まで）">
+        <div class="fr-row"><input type="text" id="fr-add-id" class="fr-input" maxlength="80" placeholder="相手のフレンドID (GF...)" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="btn green" id="fr-add">登録</button></div>
+        <div id="fr-msg" class="fr-msg" role="status"></div>
+        <div class="section-lbl" id="fr-count"></div>
+        <div class="fr-row"><input type="text" id="fr-search" class="fr-input" placeholder="名前で検索"><select id="fr-sort" class="fr-input fr-select"><option value="online">オンライン順</option><option value="name">名前順</option><option value="new">登録順</option></select></div>
+        <div id="fr-list"></div>
+        <button class="btn primary" id="fr-host">👥 フレンド専用ルームを作る</button>
+        <label class="setting-row"><span>登録した相手にオンライン状態を知らせる</span><input type="checkbox" id="fr-share" style="width:20px;height:20px"></label>
+        <details class="manual-fold"><summary>プライバシーと注意</summary>
+          <div class="fr-note">・フレンドの情報と鍵はこの端末のブラウザ内だけに保存します。閲覧データを消すとIDも変わります。<br>
+          ・状態の確認には無料の公開中継サーバー（EMQX / HiveMQ）を使います。内容は暗号化していますが、接続元IPは中継サーバーに伝わります。停止することもあります。<br>
+          ・対戦は端末どうしの直接通信(WebRTC)のため、同じ部屋の相手にIPアドレスが伝わる場合があります。知らない人と遊ぶ前に知っておいてください。<br>
+          ・フレンドIDは知っている人にだけ渡してください。</div>
+        </details>
+        <button class="btn secondary" id="fr-back">戻る</button>
       </div>
     </div>
   </div>
@@ -765,6 +849,7 @@
         <button class="btn" id="btn-respawn-cp">LAST CHECKPOINT</button>
         <button class="btn" id="btn-restart-stage">RESTART STAGE</button>
         <button class="btn" id="btn-pause-settings">SETTINGS</button>
+        <button class="btn" id="btn-pause-friends">FRIENDS (フレンド)</button>
         <button class="btn secondary" id="btn-quit-title">QUIT TO TITLE</button>
       </div>
     </div>
@@ -802,6 +887,9 @@
   'use strict';
 
   const $ = id => document.getElementById(id);
+  // Optional community features register here; an error in them never stops the game.
+  const Ext = {};
+  const ext = (name, ...args) => { try { return Ext[name] ? Ext[name](...args) : undefined; } catch (e) { console.warn('community', e); } };
   const canvas = $('gameCanvas');
   const ctx = canvas.getContext('2d');
   const lightCanvas = document.createElement('canvas');
@@ -1740,6 +1828,7 @@
       c.fillStyle = s.body; c.beginPath(); c.arc(hx, hy, 12, 0, Math.PI * 2); c.fill(); c.stroke();
       c.fillStyle = s.eye;
       c.beginPath(); c.arc(hx + this.facing * 4 - 2, hy - 1, 2.7, 0, Math.PI * 2); c.arc(hx + this.facing * 4 + 4, hy - 1, 2.4, 0, Math.PI * 2); c.fill();
+      this.drawMouth(c, hx + this.facing * 2.5, hy + 5.2);
       drawAccessory(c, s.acc, s.accColor, hx, hy, 12, this.facing);
       c.fillStyle = '#14101b';
       c.beginPath(); c.ellipse(-7, 17, 6, 8, 0.3, 0, Math.PI * 2); c.ellipse(7, 17, 6, 8, -0.3, 0, Math.PI * 2); c.fill(); c.stroke();
@@ -1748,6 +1837,17 @@
         for (let i = 0; i < 6; i++) { const g = i * 1.05; c.moveTo(Math.cos(g) * 26, Math.sin(g) * 26); c.lineTo(-Math.cos(g + 0.4) * 26, -Math.sin(g + 0.4) * 26); }
         c.stroke();
       }
+      c.restore();
+    }
+    // Smile by default; reacts to damage, slowing and fast swings. Visual only.
+    drawMouth(c, x, y) {
+      const h = this.skin.body, light = parseInt(h.slice(1, 3), 16) * 0.3 + parseInt(h.slice(3, 5), 16) * 0.59 + parseInt(h.slice(5, 7), 16) * 0.11 > 140;
+      const ink = light ? '#1a1020' : '#f4e9f1';
+      c.save(); c.strokeStyle = ink; c.fillStyle = ink; c.lineWidth = 1.6; c.lineCap = 'round'; c.beginPath();
+      if (this.hitFlash > 0) { c.ellipse(x, y + 0.5, 2.4, 3, 0, 0, Math.PI * 2); c.fill(); }
+      else if (this.slow > 0) { c.moveTo(x - 4.5, y + 1); c.quadraticCurveTo(x - 2, y - 2, x, y + 0.5); c.quadraticCurveTo(x + 2, y + 3, x + 4.5, y); c.stroke(); }
+      else if (Math.hypot(this.vx, this.vy) > 520) { c.arc(x, y - 0.8, 4.2, 0.1, Math.PI - 0.1); c.closePath(); c.fill(); }
+      else { c.arc(x, y - 2.4, 4.6, 0.55, Math.PI - 0.55); c.stroke(); }
       c.restore();
     }
     drawArm(c, arm, color) {
@@ -2345,6 +2445,7 @@
   const rid = p => p + Math.random().toString(36).slice(2, 10);
 
   const Net = {
+    friendOnly: false, pending: new Map(),
     myNetId: rid('p_'), links: new Map(), host: null, mqtt: null, bc: null, peers: new Map(),
     lobby: null, roomCode: null, quick: false, events: [], timers: [], countdown: 0, lastSnap: 0, ping: 0, manual: null, token: 0,
 
@@ -2356,6 +2457,8 @@
       for (const l of this.links.values()) l.rel({ t: 'bye' });
       const links = [...this.links.values()], host = this.host, bc = this.bc, peers = [...this.peers.values()];
       setTimeout(() => { links.forEach(l => l.close()); if (host) host.close(); peers.forEach(p => { try { p.pc.close(); } catch (_) {} }); if (bc) bc.close(); }, 60);
+      const waiting = [...this.pending.values()]; this.pending = new Map(); this.friendOnly = false;
+      waiting.forEach(l => l.close());
       this.links = new Map(); this.peers = new Map(); this.host = null; this.bc = null; this.manual = null;
       this.timers.forEach(clearInterval); this.timers = [];
       if (this.mqtt) { this.mqtt.close(); this.mqtt = null; }
@@ -2408,7 +2511,23 @@
     },
     addGuest(link) {
       if (GameState.netMode !== 'host') return link.close();
+      // Friend-only rooms: nothing is shared with a guest until it proves it is a registered friend.
+      // The guest speaks first (and repeats until welcomed), so no handshake message can be missed.
+      if (this.friendOnly) {
+        this.pending.set(link.id, link);
+        if (!Ext.challenge) return this.deny(link);
+        setTimeout(() => { if (this.pending.get(link.id) === link) this.deny(link); }, 10000);
+        return;
+      }
       this.links.set(link.id, link);
+    },
+    deny(link) {
+      this.pending.delete(link.id); this.peers.delete(link.id);
+      link.rel({ t: 'denied' }); setTimeout(() => link.close(), 300);
+    },
+    admit(link) {
+      if (this.pending.get(link.id) !== link) return;
+      this.pending.delete(link.id); link.seen = nowS(); this.links.set(link.id, link); link.rel({ t: 'authok' });
     },
     hostHeartbeat() {
       const t = nowS();
@@ -2468,6 +2587,7 @@
       if (this.mqtt) { this.mqtt.close(); this.mqtt = null; }
       link.rel({ t: 'hello', name: Profile.name, skins: Profile.skins, role: prefRole });
       this.every(1000, () => {
+        if (myId === 'me') link.rel({ t: 'hello', name: Profile.name, skins: Profile.skins, role: prefRole });
         link.rt({ t: 'ping', c: nowS(), p: this.ping });
         if (nowS() - link.seen > 12) { this.lost(link); }
       });
@@ -2476,6 +2596,7 @@
 
     lost(link) {
       if (GameState.netMode === 'host') {
+        this.pending.delete(link.id);
         if (!this.links.delete(link.id)) return;
         const p = this.lobby.players.find(q => q.id === link.id);
         this.lobby.players = this.lobby.players.filter(q => q.id !== link.id);
@@ -2492,12 +2613,14 @@
       } else if (this.host === link) {
         this.leave(); setOverlayState('ONLINE');
         setNetStatus('<b style="color:#ff2a40;">ホストとの接続が切れました。</b>');
+        ext('netFailed');
       }
     },
 
     receive(link, m) {
       if (!m || typeof m.t !== 'string') return;
       if (GameState.netMode === 'host') {
+        if (this.pending.get(link.id) === link) { if (m.t === 'hello') ext('challenge', link); else if (m.t === 'auth') ext('auth', link, m); return; }
         if (!this.links.has(link.id)) return;
         const L = this.lobby;
         if (m.t === 'hello') {
@@ -2505,7 +2628,10 @@
           if (L.players.some(p => p.id === link.id)) return;
           let role = m.role === 'hunter' || m.role === 'runner' ? m.role : (L.players.some(p => p.role === 'hunter') ? 'runner' : 'hunter');
           if (L.playing || (role === 'hunter' && L.players.some(p => p.role === 'hunter'))) role = 'runner';
-          const p = { id: link.id, name: cleanName(m.name) || 'P?', role, kind: -1, skins: cleanSkins(m.skins), ping: 0 };
+          // Two players can never show the same name (stamps and tags stay attributable).
+          let name = cleanName(m.name) || 'P?';
+          for (let n = 2; name === 'AI' || L.players.some(q => q.name === name); n++) name = (cleanName(m.name) || 'P?').slice(0, 8) + n;
+          const p = { id: link.id, name, role, kind: -1, skins: cleanSkins(m.skins), ping: 0 };
           L.players.push(p);
           link.rel({ t: 'welcome', you: link.id });
           if (L.playing) {
@@ -2528,6 +2654,7 @@
         }
         else if (m.t === 'ping') { p.ping = Math.round(Number(m.p) || 0); link.rt({ t: 'pong', c: m.c }); }
         else if (m.t === 'bye') { this.lost(link); link.close(); }
+        else if (m.t === 'stamp') ext('stampFrom', p.id, m.i);
         else if (m.t === 'in') {
           const a = World.actors.find(q => q.id === link.id);
           if (!a || m.round !== World.round || !(m.seq > a.seq)) return;
@@ -2543,6 +2670,10 @@
       }
       if (GameState.netMode !== 'guest' || link !== this.host) return;
       if (m.t === 'welcome') myId = m.you;
+      else if (m.t === 'challenge') ext('respond', link, m);
+      else if (m.t === 'authok') link.rel({ t: 'hello', name: Profile.name, skins: Profile.skins, role: prefRole });
+      else if (m.t === 'denied') { this.leave(); setOverlayState('ONLINE'); setNetStatus('<b style="color:#ff2a40;">フレンド専用ルームです。</b> ホストにあなたのフレンドIDを登録してもらってください。'); ext('netFailed'); }
+      else if (m.t === 'stamp') ext('stampShow', m.id, m.i);
       else if (m.t === 'lobby') {
         this.lobby = m.lobby; this.lobby.players.forEach(p => { p.name = cleanName(p.name); p.skins = cleanSkins(p.skins); });
         renderLobby(m.cd);
@@ -2576,7 +2707,8 @@
     hostSignal(msg) {
       const topic = `grip4/r/${this.roomCode}`, from = msg.from;
       if (msg.type === 'join') {
-        if (this.peers.has(from) || this.links.size >= MAX_PLAYERS - 1) return;
+        if (this.peers.has(from)) return;
+        if (this.links.size + this.pending.size >= MAX_PLAYERS - 1) { if (this.mqtt) this.mqtt.publish(topic, { type: 'full', from: 'host', to: from }); return; }
         const pc = new RTCPeerConnection(ICE), peer = { pc, pending: [] };
         this.peers.set(from, peer);
         this.makeChannels(from, pc);
@@ -2633,6 +2765,7 @@
         mq.onMessage = (t, payload) => {
           let msg; try { msg = JSON.parse(payload); } catch (_) { return; }
           if (t !== topic || !msg || msg.from !== 'host' || msg.to !== id) return;
+          if (msg.type === 'full' && !peer) { this.leave(); setOverlayState('ONLINE'); setNetStatus('<b style="color:#ff2a40;">部屋が満員です（最大6人）。</b>'); ext('netFailed'); return; }
           if (msg.type === 'offer' && !peer) {
             const pc = new RTCPeerConnection(ICE); peer = { pc, pending: [] };
             this.peers.set('host', peer);
@@ -2688,6 +2821,7 @@
       this.leave(); setOverlayState('ONLINE');
       setNetStatus(`<b style="color:#ff2a40;">${title}:</b> <span></span>`);
       $('net-status-box').querySelector('span').textContent = (e && e.message) || '';
+      ext('netFailed');
     },
 
     // ---------- same-browser tabs ----------
@@ -3134,7 +3268,7 @@
   // SCREENS / HUD
   // =========================================================================
   const screens = {};
-  for (const n of ['TITLE', 'ONLINE', 'LOBBY', 'CUSTOM', 'SETTINGS', 'CONTROLS', 'CREDITS', 'CAUGHT', 'CLEAR']) screens[n] = $('screen-' + n.toLowerCase());
+  for (const n of ['TITLE', 'ONLINE', 'LOBBY', 'CUSTOM', 'SETTINGS', 'CONTROLS', 'CREDITS', 'CAUGHT', 'CLEAR', 'FRIENDS']) screens[n] = $('screen-' + n.toLowerCase());
   screens.PAUSE = $('screen-pause');
 
   function setOverlayState(mode) {
@@ -3149,6 +3283,7 @@
     if (mode !== 'PLAYING') { clearInput(); $('toast-banner').classList.add('hidden'); }
     if (mode === 'ONLINE' && !Net.mqtt) { $('btn-quick-match').disabled = false; $('btn-cancel-match').classList.add('hidden'); }
     updateTouchVisibility(); placeToast();
+    ext('mode', mode);
   }
   const togglePause = () => { if (GameState.mode === 'PLAYING') setOverlayState('PAUSED'); else if (GameState.mode === 'PAUSED') setOverlayState('PLAYING'); };
 
@@ -3544,7 +3679,7 @@
     if (!World.level || World.over) return false;
     const m = GameState.mode;
     if (m === 'PLAYING') return true;
-    return isOnline() && (m === 'PAUSED' || m === 'SETTINGS');
+    return isOnline() && (m === 'PAUSED' || m === 'SETTINGS' || m === 'FRIENDS');
   }
   function tick(now) {
     const dt = clamp((now - lastTime) / 1000, 0, 0.1);
@@ -3673,195 +3808,4 @@
     const threat = Math.max(f.role === 'runner' ? clamp((550 - (World.near || 9999)) / 550, 0, 0.25) : 0, clamp((100 - hp) / 140, 0, 0.45));
     if (threat > 0.02) {
       const g = ctx.createRadialGradient(VIEW_W / 2, VIEW_H / 2, VIEW_H * 0.22, VIEW_W / 2, VIEW_H / 2, Math.max(VIEW_W, VIEW_H) * 0.72);
-      g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, `rgba(170, 8, 24, ${threat})`);
-      ctx.fillStyle = g; ctx.fillRect(0, 0, VIEW_W, VIEW_H);
-    }
-  }
-  function drawTag(a) {
-    const b = a.body, y = b.y - (a.role === 'hunter' ? 68 : 40);
-    ctx.font = 'bold 13px "Trebuchet MS", sans-serif'; ctx.textAlign = 'center';
-    ctx.lineWidth = 3.5; ctx.strokeStyle = '#000'; ctx.strokeText(a.name, b.x, y);
-    ctx.fillStyle = a.id === myId ? '#4ee47a' : a.role === 'hunter' ? '#ff6b7a' : '#ede6f2'; ctx.fillText(a.name, b.x, y);
-    if (a.status === 'down') {
-      ctx.lineWidth = 5; ctx.strokeStyle = 'rgba(255,42,64,0.6)'; ctx.beginPath(); ctx.arc(b.x, b.y, 34, 0, Math.PI * 2); ctx.stroke();
-      ctx.strokeStyle = '#4ee47a'; ctx.beginPath(); ctx.arc(b.x, b.y, 34, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * clamp(a.revive / 2, 0, 1)); ctx.stroke();
-    }
-  }
-  function drawOffscreen() {
-    const m = me(); if (!m || m.role !== 'runner') return;
-    for (const a of runnersOf()) {
-      if (a === m || a.status === 'escaped') continue;
-      const x = (a.body.x - Camera.x - VIEW_W / 2) * Camera.zoom + VIEW_W / 2, y = (a.body.y - Camera.y - VIEW_H / 2) * Camera.zoom + VIEW_H / 2;
-      if (x > 0 && x < VIEW_W && y > 0 && y < VIEW_H) continue;
-      const g = Math.atan2(y - VIEW_H / 2, x - VIEW_W / 2);
-      ctx.save(); ctx.translate(clamp(x, 40, VIEW_W - 40), clamp(y, VIEW_H * 0.2, VIEW_H * 0.66)); ctx.rotate(g);
-      ctx.fillStyle = a.status === 'down' ? '#ff2a40' : '#4ee47a';
-      ctx.beginPath(); ctx.moveTo(18, 0); ctx.lineTo(-10, -12); ctx.lineTo(-10, 12); ctx.closePath(); ctx.fill(); ctx.restore();
-    }
-  }
-  function drawSpeedLines(f) {
-    const b = f.body, speed = Math.hypot(b.vx, b.vy);
-    if (lowFx || speed < 650 || GameState.mode !== 'PLAYING') return;
-    const g = Math.atan2(b.vy, b.vx), R = Math.hypot(VIEW_W, VIEW_H) / 2;
-    ctx.strokeStyle = `rgba(255,255,255,${clamp((speed - 650) / 2400, 0, 0.28)})`; ctx.lineWidth = 2;
-    ctx.beginPath();
-    for (let i = 0; i < 16; i++) {
-      const off = (Math.random() - 0.5) * VIEW_H * 1.6, along = (0.45 + Math.random() * 0.4) * R * (Math.random() < 0.5 ? -1 : 1), len = 60 + Math.random() * 140;
-      const x = VIEW_W / 2 + Math.cos(g) * along - Math.sin(g) * off, y = VIEW_H / 2 + Math.sin(g) * along + Math.cos(g) * off;
-      if (Math.abs(off) < 120) continue;
-      ctx.moveTo(x, y); ctx.lineTo(x + Math.cos(g) * len, y + Math.sin(g) * len);
-    }
-    ctx.stroke();
-  }
-  function drawTitleBackdrop() {
-    ctx.fillStyle = '#050308'; ctx.fillRect(0, 0, VIEW_W, VIEW_H);
-    ctx.fillStyle = '#110a17'; ctx.beginPath(); ctx.arc(VIEW_W * 0.78, VIEW_H * 0.55, Math.min(VIEW_W, VIEW_H) * 0.3, 0, Math.PI * 2); ctx.fill();
-    const g = glowSprite('#ff2a40');
-    for (const [x, y, r] of [[0.74, 0.48, 9], [0.81, 0.49, 6.5]]) {
-      ctx.drawImage(g, VIEW_W * x - r * 4, VIEW_H * y - r * 4, r * 8, r * 8);
-      ctx.fillStyle = '#ff2a40'; ctx.beginPath(); ctx.arc(VIEW_W * x, VIEW_H * y, r, 0, Math.PI * 2); ctx.fill();
-    }
-  }
-  function drawParallax() {
-    const theme = World.level.theme;
-    ctx.save(); ctx.translate(-Camera.x * 0.22, -Camera.y * 0.15);
-    if (theme === 'playground') {
-      ctx.strokeStyle = '#191024'; ctx.lineWidth = 8;
-      ctx.beginPath(); ctx.arc(620, 360, 230, 0, Math.PI * 2); ctx.stroke();
-      for (let i = 0; i < 10; i++) {
-        const a = (i / 10) * Math.PI * 2 + GameState.time * 0.03;
-        ctx.beginPath(); ctx.moveTo(620, 360); ctx.lineTo(620 + Math.cos(a) * 230, 360 + Math.sin(a) * 230); ctx.stroke();
-        ctx.fillStyle = '#21142f'; ctx.fillRect(608 + Math.cos(a) * 230, 360 + Math.sin(a) * 230, 24, 22);
-      }
-      ctx.fillStyle = '#130b1d';
-      for (let x = 200; x < 1600; x += 480) { ctx.beginPath(); ctx.moveTo(x, 760); ctx.lineTo(x + 120, 480); ctx.lineTo(x + 240, 760); ctx.closePath(); ctx.fill(); }
-    } else if (theme === 'facility') {
-      ctx.fillStyle = '#0b161d'; ctx.strokeStyle = '#142a36'; ctx.lineWidth = 4;
-      for (let x = 260; x < 1800; x += 380) { ctx.fillRect(x, 180, 110, 480); ctx.strokeRect(x, 180, 110, 480); }
-    } else if (theme === 'sewer') {
-      ctx.fillStyle = '#0a1711';
-      for (let x = 120; x < 1800; x += 300) { ctx.fillRect(x, 0, 36, 900); ctx.fillRect(x - 40, 160, 120, 28); }
-    } else {
-      ctx.strokeStyle = '#210910'; ctx.lineWidth = 6;
-      for (let x = 140; x < 1900; x += 240) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, 1000); ctx.stroke(); }
-    }
-    ctx.restore();
-  }
-  const BLOCKS = { carnival: ['#2b1623', '#612034'], wood: ['#332018', '#5e3d2b'], metal: ['#1b222b', '#354457'], pipe: ['#1e2c26', '#3a594a'], ground: ['#15111c', '#282036'] };
-  function drawBlock(r) {
-    const [fill, top] = BLOCKS[r.style] || ['#201929', '#352845'];
-    ctx.fillStyle = fill; ctx.fillRect(r.x, r.y, r.w, r.h);
-    ctx.fillStyle = top; ctx.fillRect(r.x, r.y, r.w, Math.min(10, r.h));
-    if (r.style === 'carnival' && r.w > 120) {
-      ctx.fillStyle = 'rgba(217, 38, 56, 0.16)';
-      for (let x = r.x + 12; x < r.x + r.w - 20; x += 48) ctx.fillRect(x, r.y + 10, 18, Math.min(40, r.h - 10));
-    }
-    ctx.strokeStyle = '#000'; ctx.lineWidth = 3.5; ctx.strokeRect(r.x, r.y, r.w, r.h);
-  }
-  function drawCheckpoint(cp) {
-    ctx.fillStyle = '#181d26'; ctx.strokeStyle = '#000'; ctx.lineWidth = 3;
-    ctx.fillRect(cp.x - 16, cp.y - 54, 32, 54); ctx.strokeRect(cp.x - 16, cp.y - 54, 32, 54);
-    ctx.fillStyle = cp.activated ? '#4ee47a' : '#f5b942';
-    ctx.beginPath(); ctx.arc(cp.x, cp.y - 36, 7, 0, Math.PI * 2); ctx.fill();
-  }
-  function drawKey(k) {
-    ctx.save(); ctx.translate(k.x, k.y + Math.sin(GameState.time * 4 + k.id) * 6);
-    ctx.fillStyle = '#f5b942'; ctx.strokeStyle = '#000'; ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.arc(-8, 0, 10, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.fillRect(0, -3, 20, 6); ctx.strokeRect(0, -3, 20, 6); ctx.fillRect(12, 3, 5, 7); ctx.strokeRect(12, 3, 5, 7);
-    ctx.restore();
-  }
-  function drawExitDoor(ed) {
-    const open = World.door;
-    ctx.fillStyle = open ? '#123821' : '#331218'; ctx.strokeStyle = '#000'; ctx.lineWidth = 4;
-    ctx.fillRect(ed.x, ed.y, ed.w, ed.h); ctx.strokeRect(ed.x, ed.y, ed.w, ed.h);
-    ctx.fillStyle = open ? '#4ee47a' : '#ff2a40'; ctx.font = 'bold 13px Impact, sans-serif'; ctx.textAlign = 'center';
-    ctx.fillText(open ? 'EXIT OPEN' : 'LOCKED', ed.x + ed.w / 2, ed.y - 10);
-    if (!open) {
-      ctx.strokeStyle = '#f5b942'; ctx.beginPath();
-      ctx.moveTo(ed.x + 10, ed.y + 30); ctx.lineTo(ed.x + ed.w - 10, ed.y + ed.h - 30);
-      ctx.moveTo(ed.x + ed.w - 10, ed.y + 30); ctx.lineTo(ed.x + 10, ed.y + ed.h - 30); ctx.stroke();
-    }
-  }
-  function drawReticle() {
-    const a = me(); if (!a || a.status !== 'alive') return;
-    if (document.body.classList.contains('touch-ui') && Settings.scheme === 'easy') {
-      if (a.role === 'runner' && Easy.target) { ctx.strokeStyle = '#4ee47a'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(Easy.target.x, Easy.target.y, 13, 0, Math.PI * 2); ctx.stroke(); }
-      return;
-    }
-    if (document.body.classList.contains('touch-ui') && !Input.touchAimActive && !Input.canvasTouchHold) return;
-    const p = aimPoint(a.body);
-    ctx.strokeStyle = a.role === 'hunter' ? '#ff2a40' : (Input.leftArmHold || Input.rightArmHold) ? '#4ee47a' : 'rgba(255,255,255,0.45)';
-    ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(p.x, p.y, 10, 0, Math.PI * 2); ctx.stroke();
-    if (a.role === 'runner' || a.body.rig) {
-      ctx.strokeStyle = 'rgba(255,255,255,0.08)'; ctx.lineWidth = 1.5; ctx.setLineDash([6, 6]);
-      ctx.beginPath(); ctx.arc(a.body.x, a.body.y, (a.body.rig || a.body).arms.left.maxLen, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
-    }
-  }
-  // Half-resolution light mask with pre-rendered sprites: far cheaper than gradients per frame.
-  function drawDarkness(sx, sy) {
-    const f = focusActor(), near = World.near || 9999;
-    const dim = f.role === 'runner' ? clamp((450 - near) / 450, 0, 0.08) : 0;
-    lightCtx.setTransform(0.5, 0, 0, 0.5, 0, 0);
-    lightCtx.globalCompositeOperation = 'source-over';
-    lightCtx.clearRect(0, 0, VIEW_W, VIEW_H);
-    lightCtx.fillStyle = `rgba(3, 2, 6, ${clamp(Settings.darkness + dim, 0.4, 0.96)})`;
-    lightCtx.fillRect(0, 0, VIEW_W + 2, VIEW_H + 2);
-    lightCtx.globalCompositeOperation = 'destination-out';
-    const toS = (x, y) => [(x - Camera.x - VIEW_W / 2) * Camera.zoom + VIEW_W / 2 + sx, (y - Camera.y - VIEW_H / 2) * Camera.zoom + VIEW_H / 2 + sy];
-    const hole = (img, x, y, r) => { if (x + r > 0 && x - r < VIEW_W && y + r > 0 && y - r < VIEW_H) lightCtx.drawImage(img, x - r, y - r, r * 2, r * 2); };
-    const pulse = Math.sin(GameState.time * 4.5) * 14;
-    const lit = GameState.netMode === 'local2p' ? World.actors : [f];
-    for (const a of lit) hole(actorHole, ...toS(a.body.x, a.body.y), ((a.role === 'hunter' ? 430 : 320) + pulse) * Camera.zoom);
-    if (isOnline()) for (const a of World.actors) if (a !== f && a.role === f.role && a.status !== 'escaped') hole(actorHole, ...toS(a.body.x, a.body.y), 180 * Camera.zoom);
-    const flicker = near < 500 && Math.sin(GameState.time * 31) > 0.72 ? 0.35 : 1;
-    for (const l of World.level.lights) {
-      const k = (1 - (Math.sin(GameState.time * 26 + l.x) * 0.5 + 0.5) * l.flicker) * flicker;
-      hole(lampHole, ...toS(l.x, l.y), l.r * k * Camera.zoom);
-    }
-    ctx.drawImage(lightCanvas, 0, 0, lightCanvas.width * 2, lightCanvas.height * 2);
-    if (lowFx) return;
-    ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.22;
-    for (const l of World.level.lights) {
-      const [x, y] = toS(l.x, l.y), r = l.r * 0.65 * flicker * Camera.zoom;
-      if (x + r < 0 || x - r > VIEW_W || y + r < 0 || y - r > VIEW_H) continue;
-      ctx.drawImage(glowSprite(l.color), x - r, y - r, r * 2, r * 2);
-    }
-    ctx.restore();
-  }
-
-  function frame(now) {
-    const ms = now - lastTime;
-    tick(now);
-    // Auto quality: drop to low effects after sustained slow frames.
-    if (Settings.quality === 'auto' && slowTime < 2 && GameState.mode === 'PLAYING' && ms < 100) {
-      frameAvg = frameAvg * 0.95 + ms * 0.05;
-      slowTime = frameAvg > 24 ? slowTime + ms / 1000 : 0;
-      if (slowTime >= 2) resizeViewport();
-    }
-    render();
-    if (GameState.mode === 'CUSTOM') drawPreview();
-    requestAnimationFrame(frame);
-  }
-
-  // ---------- invite links ----------
-  setOverlayState('TITLE');
-  if (location.hash) {
-    const hash = location.hash;
-    history.replaceState(null, '', location.pathname + location.search);
-    if (hash.startsWith('#room=')) {
-      const code = hash.slice(6).replace(/\D/g, '').slice(0, 6);
-      if (code) { setOverlayState('ONLINE'); inputRoomCode.value = code; Net.joinRoom(code); }
-    } else if (hash.startsWith('#offer=')) {
-      setOverlayState('ONLINE'); sdpRemote.value = decodeURIComponent(hash.slice(7)); pasteAndJoin(sdpRemote.value);
-    }
-  }
-  window.__grip = { World, Net, GameState, Settings };
-  requestAnimationFrame(frame);
-
-
-})();
-
-</script>
-</body>
-</html>
+      g.addColorStop(0, 'rgba(0,0,0,0)'
