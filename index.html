@@ -70,18 +70,26 @@
     touch-action: pan-y;
   }
 
-  .title-logo { text-align: center; margin-bottom: 12px; flex-shrink: 0; }
+  .title-logo { text-align: center; margin-bottom: 10px; flex-shrink: 0; }
   .title-logo h1 {
     font-family: Impact, 'Arial Black', sans-serif;
-    font-size: clamp(34px, 6.2vw, 78px);
+    font-size: clamp(34px, 6.2vw, 76px);
     letter-spacing: 5px; margin: 0; color: var(--text-main);
     text-shadow: 4px 4px 0 #000, -2px -2px 0 #000, 0 0 34px rgba(255, 42, 64, 0.8);
     transform: skewX(-4deg);
   }
   .title-logo h1 span { color: var(--blood-glow); }
   .title-sub {
-    font-size: clamp(10px, 1.8vw, 13px); letter-spacing: 3px; color: var(--amber);
+    font-size: clamp(10px, 1.8vw, 13px); letter-spacing: 2.5px; color: var(--amber);
     text-transform: uppercase; margin-top: 4px; text-shadow: 2px 2px 0 #000;
+  }
+  .title-ver-row {
+    display: flex; gap: 8px; justify-content: center; align-items: center; flex-wrap: wrap;
+    margin-top: 5px; font-size: 11px; color: var(--text-dim);
+  }
+  .ver-pill {
+    background: #1b1324; border: 1px solid var(--border-ink); border-radius: 3px;
+    padding: 1px 7px; color: var(--toxic); font-weight: 800; font-family: monospace;
   }
 
   .menu-panel {
@@ -91,11 +99,11 @@
     padding: 16px 20px;
     width: min(520px, 94vw);
     border-radius: 6px;
-    display: flex; flex-direction: column; gap: 9px;
+    display: flex; flex-direction: column; gap: 8px;
     flex-shrink: 0;
     touch-action: pan-y;
   }
-  .menu-panel.wide { width: min(700px, 95vw); }
+  .menu-panel.wide { width: min(740px, 95vw); }
   .menu-panel > * { flex-shrink: 0; }
 
   .btn {
@@ -211,12 +219,49 @@
   @media (max-width: 600px) { .controls-grid { grid-template-columns: 1fr; } }
   .ctrl-card { background: rgba(0,0,0,0.38); border: 2px solid var(--border-ink); padding: 10px; border-radius: 4px; }
   .ctrl-card h3 { margin: 0 0 5px 0; color: var(--blood-glow); font-size: 13px; letter-spacing: 1px; text-transform: uppercase; }
-  .ctrl-card p { margin: 3px 0; font-size: 12px; color: var(--text-dim); line-height: 1.4; }
+  .ctrl-card p { margin: 3px 0; font-size: 12px; color: var(--text-dim); line-height: 1.45; }
   .kbd {
     display: inline-block; background: #2b2236; border: 1px solid #000;
     box-shadow: 1px 2px 0 #000; padding: 1px 5px; border-radius: 3px;
     color: #fff; font-weight: 700; font-size: 11px;
   }
+
+  /* HUNTER SELECTION SCREEN */
+  #hunters-grid {
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px;
+    max-height: 44dvh; overflow-y: auto; padding-right: 2px;
+    touch-action: pan-y;
+  }
+  @media (max-width: 520px) { #hunters-grid { grid-template-columns: 1fr; max-height: 40dvh; } }
+  .hunter-card {
+    background: rgba(18, 12, 26, 0.92); border: 2px solid #000; box-shadow: 3px 3px 0 #000;
+    border-radius: 5px; padding: 8px 10px; text-align: left; cursor: pointer;
+    display: flex; flex-direction: column; gap: 4px; color: var(--text-main);
+    transition: transform 0.08s ease, border-color 0.12s ease;
+  }
+  .hunter-card:hover { border-color: var(--blood-glow); transform: translate(-1px, -1px); }
+  .hunter-card.active-opt { border-color: var(--amber); background: #2d1826; box-shadow: 0 0 0 2px var(--amber), 3px 3px 0 #000; }
+  .hunter-card-head { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+  .hunter-card-head b { font-size: 14px; color: #fff; }
+  .hunter-card-head span { font-size: 10px; font-weight: 800; padding: 2px 6px; border-radius: 3px; background: #1a1224; color: var(--amber); }
+  .hunter-card small { font-size: 11px; color: var(--text-dim); line-height: 1.3; }
+  .stat-bars { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 2px; }
+  .stat-item { font-size: 10px; color: var(--text-dim); }
+  .stat-track { height: 6px; background: #09060d; border: 1px solid #000; margin-top: 2px; border-radius: 2px; overflow: hidden; }
+  .stat-fill { height: 100%; background: var(--blood-glow); }
+
+  /* NOTICE MODAL */
+  #notice-scroll {
+    max-height: 54dvh; overflow-y: auto; -webkit-overflow-scrolling: touch; touch-action: pan-y;
+    background: rgba(0,0,0,0.42); border: 2px solid var(--border-ink); border-radius: 5px;
+    padding: 12px 14px; font-size: 12.5px; line-height: 1.65; color: var(--text-main);
+  }
+  #notice-scroll h3 {
+    margin: 10px 0 4px 0; font-size: 13px; color: var(--amber); letter-spacing: 0.8px;
+  }
+  #notice-scroll h3:first-child { margin-top: 0; }
+  #notice-scroll ul { margin: 0 0 6px 0; padding-left: 18px; color: var(--text-dim); }
+  #notice-scroll li { margin: 2px 0; }
 
   @media (max-height: 520px) {
     .title-logo { margin-bottom: 6px; }
@@ -330,7 +375,7 @@
     right: max(16px, env(safe-area-inset-right));
     bottom: calc(114px + env(safe-area-inset-bottom));
     width: 76px; height: 76px;
-    border-color: rgba(245, 185, 66, 0.7); font-size: 12px;
+    border-color: rgba(245, 185, 66, 0.7); font-size: 11px;
     background: rgba(65, 28, 20, 0.75);
   }
   .touch-pad.active-touch {
@@ -367,7 +412,7 @@
     .hud-stage { font-size: 11px; letter-spacing: 0.5px; }
     .hud-keys { font-size: 9px; }
     .meter-wrap { width: 128px; }
-    .role-pill { font-size: 9px; max-width: 150px; text-align: right; }
+    .role-pill { font-size: 9px; max-width: 165px; text-align: right; }
     #hud-roster { font-size: 9px; min-width: 100px; }
     .banner-toast { font-size: 11px; letter-spacing: 0.5px; }
   }
@@ -383,7 +428,7 @@
   .swatches, .chips { display: flex; flex-wrap: wrap; gap: 6px; }
   .swatch { width: 30px; height: 30px; border-radius: 50%; border: 3px solid #000; cursor: pointer; }
   .swatch.on { border-color: var(--amber); box-shadow: 0 0 0 2px var(--amber); }
-  .chip { text-transform: none; padding: 6px 9px; }
+  .chip { text-transform: none; padding: 6px 9px; font-size: 11px; }
   #custom-name { width: 100%; font-size: 16px; letter-spacing: 1px; }
 
   html, body { position: fixed; inset: 0; width: 100%; height: 100%; overscroll-behavior: none; }
@@ -494,6 +539,7 @@
           <div class="meter-bar"><div class="meter-fill" id="hud-health-fill" style="width:100%"></div></div>
         </div>
         <div class="role-pill" id="hud-role-pill"></div>
+        <div class="role-pill hidden" id="hud-sp-pill" style="color:var(--toxic);"></div>
         <div class="hud-box hidden" id="hud-roster"></div>
       </div>
     </div>
@@ -508,7 +554,7 @@
     <div id="touch-arm-pad" class="touch-pad runner-only"><span id="arm-label">GRAB<br>AIM</span><div class="touch-knob" id="knob-arm"></div></div>
     <div id="touch-jump-btn" class="touch-pad">JUMP</div>
     <div id="touch-slash-pad" class="touch-pad hunter-only hidden"><span>SLASH</span><div class="touch-knob" id="knob-slash"></div></div>
-    <div id="touch-lunge-btn" class="touch-pad hunter-only hidden">LUNGE</div>
+    <div id="touch-lunge-btn" class="touch-pad hunter-only hidden">ABILITY</div>
   </div>
 
   <div id="rotate-hint"><span>↻ 横向きにすると遊びやすい</span><button class="hud-btn" id="btn-rotate-close">OK</button></div>
@@ -530,7 +576,11 @@
     <div class="overlay-inner">
       <div class="title-logo">
         <h1>GRIP: <span>THE HUNT</span></h1>
-        <div class="title-sub">5-Stage Horror &nbsp;|&nbsp; Runner vs Hunter &nbsp;|&nbsp; Cross-Play &amp; Mobile</div>
+        <div class="title-sub">10 Hunters | 5-Stage Horror | Cross-Play &amp; Mobile</div>
+        <div class="title-ver-row">
+          <span class="ver-pill" id="title-version">v2.0.0-beta</span>
+          <span id="title-dev-note">開発中テスト版：通信環境や端末により不具合が発生する場合があります</span>
+        </div>
       </div>
       <div class="menu-panel">
         <div class="section-lbl">CHOOSE YOUR ROLE (SOLO VS AI)</div>
@@ -538,6 +588,8 @@
           <button class="btn secondary active-opt" id="role-runner">RUNNER (逃げる役)</button>
           <button class="btn secondary" id="role-hunter">HUNTER (鬼役)</button>
         </div>
+
+        <button class="btn secondary" id="btn-pick-hunter" style="border-color:var(--blood);">👹 鬼キャラクター選択：おまかせ（ステージ標準）</button>
 
         <div class="section-lbl">AI DIFFICULTY (敵AIの強さ)</div>
         <div class="grid-4">
@@ -563,7 +615,7 @@
           <button class="btn" id="btn-local-2p">1 PC / 2P VERSUS</button>
         </div>
         <div class="grid-3">
-          <button class="btn secondary" id="btn-controls">CONTROLS</button>
+          <button class="btn secondary" id="btn-controls">操作説明</button>
           <button class="btn secondary" id="btn-settings">SETTINGS</button>
           <button class="btn secondary" id="btn-title-fs">FULLSCREEN</button>
         </div>
@@ -571,6 +623,61 @@
         <div class="grid-2">
           <button class="btn amber-btn" id="btn-custom">🎨 CUSTOMIZE (見た目)</button>
           <button class="btn secondary" id="btn-credits">CREDITS</button>
+        </div>
+        <button class="btn secondary" id="btn-title-notice">⚠ 利用上の注意・オンライン通信について</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- HUNTER SELECT SCREEN (10 HUNTERS) -->
+  <div id="screen-hunters" class="overlay hidden">
+    <div class="overlay-inner">
+      <div class="menu-panel wide">
+        <h2 class="panel-title">鬼キャラクター選択（全10体）</h2>
+        <div id="hunters-grid"></div>
+        <div class="step-card" id="hunter-detail"></div>
+        <button class="btn primary" id="btn-hunters-ok">この鬼に決定 (OK)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PUBLIC RELEASE NOTICE MODAL -->
+  <div id="screen-notice" class="overlay hidden" style="z-index:45;">
+    <div class="overlay-inner">
+      <div class="menu-panel wide">
+        <h2 class="panel-title">オンラインプレイ・利用上の注意事項</h2>
+        <div id="notice-scroll">
+          <h3>【オンライン対戦について】</h3>
+          <ul>
+            <li>オンライン対戦にはインターネット接続が必要です。</li>
+            <li>通信状況によって遅延や同期ズレが発生する場合があります。</li>
+            <li>接続が切断された場合、試合が正常に進行できない場合があります。</li>
+            <li>このゲームはP2P通信（WebRTC）を利用するため、同じ部屋の接続相手にIPアドレスが伝わる可能性があります。</li>
+            <li>知らない相手と遊ぶ場合は十分にご注意ください。</li>
+            <li>ルームコードやフレンドIDの不特定多数への公開には注意してください。</li>
+          </ul>
+          <h3>【個人情報について】</h3>
+          <ul>
+            <li>本名・住所・電話番号・学校名などをゲーム内やチャット・名前に共有しないでください。</li>
+            <li>表示名（NAME）には個人を特定できる情報を使用しないことを推奨します。</li>
+            <li>フレンド登録は信頼できる相手と行ってください。</li>
+          </ul>
+          <h3>【ゲームプレイについて】</h3>
+          <ul>
+            <li>ホラー演出、暗闇、追跡、驚かせる演出（音・フラッシュ等）が含まれます。</li>
+            <li>苦手な方は設定画面から暗闇の濃さ・画面揺れ・音量を調整してください。</li>
+            <li>長時間の連続プレイを避け、適度に休憩をとってください。</li>
+            <li>本バージョン（<span class="notice-ver"></span>）は開発中の機能を含むため、予期せぬ不具合が発生する可能性があります。</li>
+          </ul>
+          <h3>【通信サービスについて】</h3>
+          <ul>
+            <li>マッチング・フレンド状態確認には無料の公開中継サービス（EMQX / HiveMQ）を使用しており、停止した場合はオンライン機能が利用できなくなる可能性があります。</li>
+            <li>ご利用のネットワーク環境（学校・職場・モバイル回線の制限等）によっては接続できない場合があります。</li>
+          </ul>
+        </div>
+        <div class="grid-2">
+          <button class="btn secondary" id="btn-notice-reread">注意事項をもう一度見る</button>
+          <button class="btn primary" id="btn-notice-agree">確認してゲームを開始</button>
         </div>
       </div>
     </div>
@@ -659,6 +766,7 @@
         <div class="section-lbl">鬼の種類（鬼役が選ぶ。AIの鬼はホストが選ぶ）</div>
         <div class="chips" id="lobby-kinds"></div>
         <div id="lobby-kind-desc"></div>
+        <button class="btn secondary" id="btn-lobby-hunters">👹 全10体の詳細を見て選ぶ</button>
         <div class="section-lbl" id="lobby-diff-lbl">AI 鬼の強さ（AIの鬼の時・ホスト選択）</div>
         <div class="chips" id="lobby-diffs"></div>
         <div class="section-lbl">STAGE (ホストが選択)</div>
@@ -805,6 +913,7 @@
           <label for="set-fps">SHOW FPS (FPS表示)</label>
           <input type="checkbox" id="set-fps" checked style="width:20px;height:20px;accent-color:var(--toxic);">
         </div>
+        <button class="btn secondary" id="btn-settings-notice">⚠ 注意事項をもう一度見る</button>
         <button class="btn primary" id="btn-settings-back" style="margin-top:4px;">BACK</button>
       </div>
     </div>
@@ -814,7 +923,7 @@
   <div id="screen-controls" class="overlay hidden">
     <div class="overlay-inner">
       <div class="menu-panel wide">
-        <h2 class="panel-title">CONTROLS (SOLO / 2P / SMARTPHONE)</h2>
+        <h2 class="panel-title">操作説明 &amp; 鬼キャラクター能力一覧</h2>
         <div class="controls-grid">
           <div class="ctrl-card">
             <h3>Runner (逃げる役) - PC</h3>
@@ -822,9 +931,9 @@
             <p><span class="kbd">Space</span> — <b>Super Jump</b> &nbsp;|&nbsp; <span class="kbd">WASD</span> — Run/Steer</p>
           </div>
           <div class="ctrl-card">
-            <h3>Hunter (鬼役) - Solo / 2P</h3>
-            <p><b>Solo:</b> <span class="kbd">A/D</span> Sprint, <span class="kbd">W/Space</span> Leap, <span class="kbd">LMB/F</span> Slash, <span class="kbd">RMB/E</span> Lunge</p>
-            <p><b>1 PC / 2P Versus:</b> 2P uses <span class="kbd">← →</span> Sprint, <span class="kbd">↑</span> Climb/Leap, <span class="kbd">Enter / /</span> Slash, <span class="kbd">R-Shift</span> Lunge!</p>
+            <h3>Hunter (鬼役) - Solo / 2P / Online</h3>
+            <p><b>Solo / Online:</b> 腕でつかんで移動 + <span class="kbd">Space</span> ジャンプ + <span class="kbd">F / 中クリック</span> 攻撃 + <span class="kbd">R / L-Shift</span> 固有能力</p>
+            <p><b>1 PC / 2P Versus:</b> 2P uses <span class="kbd">← →</span> Sprint, <span class="kbd">↑</span> Climb/Leap, <span class="kbd">Enter / /</span> Slash, <span class="kbd">R-Shift</span> 固有能力!</p>
           </div>
           <div class="ctrl-card">
             <h3>Smartphone (Runner)</h3>
@@ -834,18 +943,18 @@
           </div>
           <div class="ctrl-card">
             <h3>Smartphone (Hunter)</h3>
-            <p><b>MOVE Stick:</b> Sprint &amp; climb walls.</p>
-            <p><b>SLASH:</b> 押すだけで近くの相手を狙う。ドラッグで手動。</p>
-            <p><b>JUMP / LUNGE:</b> Leap &amp; burst forward.</p>
+            <p><b>左側スティック＋つかむ:</b> 移動・壁登り（オンライン＆ソロ）</p>
+            <p><b>SLASH / 固有能力ボタン:</b> 右側のボタンで攻撃＆固有能力発動！</p>
           </div>
         </div>
         <div class="ctrl-card">
           <h3>爽快テク &amp; 協力プレイ</h3>
           <p><b>SWING COMBO:</b> 空中で次々につかむと加速（地面にいるとリセット）。</p>
-          <p><b>ジャンプ先行入力:</b> 着地の少し前に押してもOK。</p>
-          <p><b>蘇生:</b> オンラインで倒れた仲間のそばに2秒いると復活。</p>
-          <p><b>オンラインの鬼:</b> 腕でつかんで移動（逃げる役と同じ）。F こうげき、R 能力。</p>
-          <p><b>鬼の種類:</b> 1影這い 2怪力 3蜘蛛女 4亡霊 5深淵の王（ステージごと）。</p>
+          <p><b>蘇生:</b> オンラインで倒れた仲間のそばに2秒いると復活。罠（スパイデーの糸・トラッパーの罠）はよく見れば飛び越えられます。</p>
+        </div>
+        <div class="ctrl-card">
+          <h3>全10体の鬼と固有能力</h3>
+          <div id="ctrl-hunters-list" style="font-size:11.5px; color:var(--text-dim); line-height:1.55;"></div>
         </div>
         <button class="btn primary" id="btn-controls-back">GOT IT</button>
       </div>
@@ -858,10 +967,9 @@
       <div class="menu-panel">
         <h2 class="panel-title">CREDITS</h2>
         <p style="font-size:14px; color:var(--text-dim); line-height:1.6;">
-          <b>GRIP: THE HUNT</b><br>
+          <b>GRIP: THE HUNT</b> (<span class="notice-ver"></span>)<br>
           2D Physical Arm-Locomotion Survival Horror.<br><br>
-          • 5 handcrafted horror sectors<br>
-          • Edge-to-edge dynamic fullscreen rendering<br>
+          • 10 unique Hunters &amp; 5 horror sectors<br>
           • Solo, 1 PC 2P Versus, &amp; up to 6-player P2P Cross-Play
         </p>
         <button class="btn primary" id="btn-credits-back">BACK</button>
@@ -916,6 +1024,7 @@
 (() => {
   'use strict';
 
+  const APP_VERSION = 'v2.0.0-beta';
   const $ = id => document.getElementById(id);
   const Ext = {};
   const ext = (name, ...args) => { try { return Ext[name] ? Ext[name](...args) : undefined; } catch (e) { console.warn('community', e); } };
@@ -934,15 +1043,17 @@
     store.get('grip_settings') || {}
   );
   const AI_DIFFS = {
-    easy:   { label: 'EASY',   vision: 660,  hear: 430,  wake: 360, patrolSp: 170, investSp: 230, searchSp: 155, chaseSp: 295, climbSp: -280, leapSp: -530, windup: 1.45, recover: 0.62, atkCdMul: 1.45, spCdScale: 3.4,  dmgMul: 0.72, lead: 0.08, searchTime: 3.0, runnerFlee: 230, runnerPhase: 0.03,  runnerJumpProb: 0.008 },
-    normal: { label: 'NORMAL', vision: 920,  hear: 650,  wake: 490, patrolSp: 210, investSp: 295, searchSp: 190, chaseSp: 375, climbSp: -340, leapSp: -590, windup: 1.0,  recover: 0.38, atkCdMul: 1.0,  spCdScale: 2.2,  dmgMul: 1.0,  lead: 0.30, searchTime: 4.5, runnerFlee: 340, runnerPhase: 0.04,  runnerJumpProb: 0.015 },
-    hard:   { label: 'HARD',   vision: 1120, hear: 850,  wake: 620, patrolSp: 255, investSp: 345, searchSp: 235, chaseSp: 430, climbSp: -395, leapSp: -635, windup: 0.78, recover: 0.26, atkCdMul: 0.85, spCdScale: 1.55, dmgMul: 1.15, lead: 0.45, searchTime: 6.2, runnerFlee: 440, runnerPhase: 0.05,  runnerJumpProb: 0.025 },
-    extra:  { label: 'EXTRA',  vision: 1350, hear: 1050, wake: 780, patrolSp: 290, investSp: 390, searchSp: 265, chaseSp: 475, climbSp: -440, leapSp: -670, windup: 0.64, recover: 0.20, atkCdMul: 0.72, spCdScale: 1.2,  dmgMul: 1.28, lead: 0.55, searchTime: 8.0, runnerFlee: 520, runnerPhase: 0.058, runnerJumpProb: 0.035 }
+    easy:   { label: 'EASY',   vision: 660,  hear: 430,  wake: 360, patrolSp: 170, investSp: 230, searchSp: 155, chaseSp: 295, climbSp: -280, leapSp: -530, windup: 1.45, recover: 0.62, atkCdMul: 1.45, spCdScale: 2.8,  dmgMul: 0.72, lead: 0.08, searchTime: 3.0, runnerFlee: 230, runnerPhase: 0.03,  runnerJumpProb: 0.008 },
+    normal: { label: 'NORMAL', vision: 920,  hear: 650,  wake: 490, patrolSp: 210, investSp: 295, searchSp: 190, chaseSp: 375, climbSp: -340, leapSp: -590, windup: 1.0,  recover: 0.38, atkCdMul: 1.0,  spCdScale: 1.8,  dmgMul: 1.0,  lead: 0.30, searchTime: 4.5, runnerFlee: 340, runnerPhase: 0.04,  runnerJumpProb: 0.015 },
+    hard:   { label: 'HARD',   vision: 1120, hear: 850,  wake: 620, patrolSp: 255, investSp: 345, searchSp: 235, chaseSp: 430, climbSp: -395, leapSp: -635, windup: 0.78, recover: 0.26, atkCdMul: 0.85, spCdScale: 1.35, dmgMul: 1.15, lead: 0.45, searchTime: 6.2, runnerFlee: 440, runnerPhase: 0.05,  runnerJumpProb: 0.025 },
+    extra:  { label: 'EXTRA',  vision: 1350, hear: 1050, wake: 780, patrolSp: 290, investSp: 390, searchSp: 265, chaseSp: 475, climbSp: -440, leapSp: -670, windup: 0.64, recover: 0.20, atkCdMul: 0.72, spCdScale: 1.05, dmgMul: 1.28, lead: 0.55, searchTime: 8.0, runnerFlee: 520, runnerPhase: 0.058, runnerJumpProb: 0.035 }
   };
   const validDiff = d => !!AI_DIFFS[d];
   const savedDiff = store.get('grip_ai_diff');
+  const savedHK = store.get('grip_hunter_kind');
   const GameState = {
     mode: 'TITLE', stageIndex: 0, prevMenu: 'TITLE', soloRole: 'runner', netMode: 'solo',
+    soloHunterKind: Number.isInteger(savedHK) && savedHK >= -1 && savedHK < 10 ? savedHK : -1,
     aiDiff: validDiff(savedDiff) ? savedDiff : 'normal',
     time: 0, toastTimer: 0, scareFlash: 0, glitchTimer: 0, whisperTimer: 3.5, hitstop: 0, slowmo: 0
   };
@@ -967,9 +1078,7 @@
   resizeViewport();
   canvas.addEventListener('contextmenu', e => e.preventDefault());
 
-  function isFullscreen() {
-    return !!(document.fullscreenElement || document.webkitFullscreenElement);
-  }
+  function isFullscreen() { return !!(document.fullscreenElement || document.webkitFullscreenElement); }
   async function enterFullscreen() {
     const el = document.documentElement;
     try {
@@ -977,9 +1086,7 @@
         if (el.requestFullscreen) await el.requestFullscreen({ navigationUI: 'hide' });
         else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
       }
-      if (isTouchDevice && screen.orientation && screen.orientation.lock) {
-        screen.orientation.lock('landscape').catch(() => {});
-      }
+      if (isTouchDevice && screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(() => {});
     } catch (_) {}
   }
   async function toggleFullscreen() {
@@ -987,9 +1094,7 @@
       if (isFullscreen()) {
         if (document.exitFullscreen) await document.exitFullscreen();
         else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
-      } else {
-        await enterFullscreen();
-      }
+      } else await enterFullscreen();
     } catch (_) {}
   }
 
@@ -1088,6 +1193,20 @@
       g.gain.setValueAtTime(0.24, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.5);
       o1.connect(g); o2.connect(g); g.connect(this.master); o1.start(t); o2.start(t); o1.stop(t + 0.52); o2.stop(t + 0.52);
     }
+    playHeavyThud() {
+      if (!this.initialized) return;
+      const t = this.ctx.currentTime, o = this.ctx.createOscillator(), g = this.ctx.createGain();
+      o.type = 'sine'; o.frequency.setValueAtTime(115, t); o.frequency.exponentialRampToValueAtTime(24, t + 0.35);
+      g.gain.setValueAtTime(0.45, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.38);
+      o.connect(g); g.connect(this.master); o.start(t); o.stop(t + 0.4);
+    }
+    playTelegraph() {
+      if (!this.initialized) return;
+      const t = this.ctx.currentTime, o = this.ctx.createOscillator(), g = this.ctx.createGain();
+      o.type = 'triangle'; o.frequency.setValueAtTime(220, t); o.frequency.linearRampToValueAtTime(480, t + 0.22);
+      g.gain.setValueAtTime(0.14, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.24);
+      o.connect(g); g.connect(this.master); o.start(t); o.stop(t + 0.25);
+    }
     playKey() {
       if (!this.initialized) return;
       const t = this.ctx.currentTime;
@@ -1129,22 +1248,15 @@
   const lerp = (a, b, t) => a + (b - a) * t;
   const dist = (x1, y1, x2, y2) => Math.hypot(x2 - x1, y2 - y1);
 
-  function closestPointOnRect(px, py, r) {
-    return { x: clamp(px, r.x, r.x + r.w), y: clamp(py, r.y, r.y + r.h) };
-  }
-
+  function closestPointOnRect(px, py, r) { return { x: clamp(px, r.x, r.x + r.w), y: clamp(py, r.y, r.y + r.h) }; }
   function pushOutOfRects(b, rects) {
     const rad = b.radius;
     for (let i = 0; i < rects.length; i++) {
       const r = rects[i], cp = closestPointOnRect(b.x, b.y, r);
       const dx = b.x - cp.x, dy = b.y - cp.y, d = Math.hypot(dx, dy);
-      if (d < rad && d > 0.0001) {
-        b.x += (dx / d) * (rad - d);
-        b.y += (dy / d) * (rad - d);
-      }
+      if (d < rad && d > 0.0001) { b.x += (dx / d) * (rad - d); b.y += (dy / d) * (rad - d); }
     }
   }
-
   function pointToSegmentDist(px, py, x1, y1, x2, y2) {
     const dx = x2 - x1, dy = y2 - y1, lenSq = dx * dx + dy * dy;
     let t = 0;
@@ -1152,7 +1264,6 @@
     const cx = x1 + dx * t, cy = y1 + dy * t;
     return { d: Math.hypot(px - cx, py - cy), x: cx, y: cy, t };
   }
-
   function segmentIntersectsRect(x1, y1, x2, y2, r) {
     let t0 = 0, t1 = 1;
     const dx = x2 - x1, dy = y2 - y1;
@@ -1167,12 +1278,10 @@
     }
     return t0 <= t1;
   }
-
   function hasLineOfSight(x1, y1, x2, y2, rects) {
     for (let i = 0; i < rects.length; i++) if (segmentIntersectsRect(x1, y1, x2, y2, rects[i])) return false;
     return true;
   }
-
   function solve2BoneIK(sx, sy, tx, ty, l1, l2, bendDir = 1) {
     let dx = tx - sx, dy = ty - sy, d = Math.hypot(dx, dy);
     const maxR = l1 + l2 - 0.5, minR = Math.abs(l1 - l2) + 0.5;
@@ -1180,10 +1289,7 @@
     const cd = clamp(d, minR, maxR), angle = Math.atan2(dy, dx);
     const cosA = clamp((l1 * l1 + cd * cd - l2 * l2) / (2 * l1 * cd), -1, 1);
     const shoulderAngle = angle + Math.acos(cosA) * bendDir;
-    return {
-      ex: sx + Math.cos(shoulderAngle) * l1, ey: sy + Math.sin(shoulderAngle) * l1,
-      hx: sx + (dx / d) * Math.min(d, maxR), hy: sy + (dy / d) * Math.min(d, maxR)
-    };
+    return { ex: sx + Math.cos(shoulderAngle) * l1, ey: sy + Math.sin(shoulderAngle) * l1, hx: sx + (dx / d) * Math.min(d, maxR), hy: sy + (dy / d) * Math.min(d, maxR) };
   }
 
   function toUrlB64(bytes) {
@@ -1199,45 +1305,32 @@
     for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
     return bytes;
   }
-
   async function encodeSignal(desc) {
-    const json = JSON.stringify({ type: desc.type, sdp: desc.sdp });
-    const rawBytes = new TextEncoder().encode(json);
+    const rawBytes = new TextEncoder().encode(JSON.stringify({ type: desc.type, sdp: desc.sdp }));
     if (typeof CompressionStream !== 'undefined') {
       try {
-        const cs = new CompressionStream('deflate-raw');
-        const writer = cs.writable.getWriter();
+        const cs = new CompressionStream('deflate-raw'), writer = cs.writable.getWriter();
         writer.write(rawBytes); writer.close();
-        const buf = await new Response(cs.readable).arrayBuffer();
-        return 'GRIPZ:' + toUrlB64(new Uint8Array(buf));
+        return 'GRIPZ:' + toUrlB64(new Uint8Array(await new Response(cs.readable).arrayBuffer()));
       } catch (_) {}
     }
     return 'GRIP1:' + toUrlB64(rawBytes);
   }
-
   async function decodeSignal(raw) {
     let text = (raw || '').trim();
     if (!text) throw new Error('Code is empty.');
-    if (text.startsWith('{')) {
-      const obj = JSON.parse(text);
-      if (obj && obj.type && obj.sdp) return obj;
-    }
+    if (text.startsWith('{')) { const obj = JSON.parse(text); if (obj && obj.type && obj.sdp) return obj; }
     const isCompressed = text.includes('GRIPZ:');
-    const zIdx = text.indexOf('GRIPZ:');
-    const pIdx = text.indexOf('GRIP1:');
-    if (zIdx !== -1) text = text.slice(zIdx + 6);
-    else if (pIdx !== -1) text = text.slice(pIdx + 6);
+    const zIdx = text.indexOf('GRIPZ:'), pIdx = text.indexOf('GRIP1:');
+    if (zIdx !== -1) text = text.slice(zIdx + 6); else if (pIdx !== -1) text = text.slice(pIdx + 6);
     text = text.replace(/[\s\u200B-\u200D\uFEFF]/g, '');
-
     const bytes = fromUrlB64(text);
     let jsonBytes = bytes;
     if (isCompressed) {
       if (typeof DecompressionStream === 'undefined') throw new Error('Browser cannot decompress GRIPZ code.');
-      const ds = new DecompressionStream('deflate-raw');
-      const writer = ds.writable.getWriter();
+      const ds = new DecompressionStream('deflate-raw'), writer = ds.writable.getWriter();
       writer.write(bytes); writer.close();
-      const buf = await new Response(ds.readable).arrayBuffer();
-      jsonBytes = new Uint8Array(buf);
+      jsonBytes = new Uint8Array(await new Response(ds.readable).arrayBuffer());
     }
     const obj = JSON.parse(new TextDecoder().decode(jsonBytes));
     if (!obj || !obj.type || !obj.sdp) throw new Error('Invalid signal format.');
@@ -1256,17 +1349,13 @@
       do { let b = len % 128; len = Math.floor(len / 128); if (len > 0) b |= 0x80; out.push(b); } while (len > 0);
       return out;
     }
-    encodeStr(str) {
-      const bytes = this.encoder.encode(str);
-      return [(bytes.length >> 8) & 0xff, bytes.length & 0xff, ...bytes];
-    }
+    encodeStr(str) { const bytes = this.encoder.encode(str); return [(bytes.length >> 8) & 0xff, bytes.length & 0xff, ...bytes]; }
     connect(urls) {
       this.closed = false;
       return new Promise(async (resolve, reject) => {
         for (const url of urls) {
           if (this.closed) return reject(new Error('Cancelled'));
-          try { await this.trySingleBroker(url); return resolve(url); }
-          catch (_) { this.cleanupSocket(); }
+          try { await this.trySingleBroker(url); return resolve(url); } catch (_) { this.cleanupSocket(); }
         }
         reject(new Error('Could not reach signaling broker.'));
       });
@@ -1276,33 +1365,26 @@
         let settled = false;
         const clientId = 'gh_' + Math.random().toString(36).slice(2, 11);
         const ws = new WebSocket(url, 'mqtt');
-        ws.binaryType = 'arraybuffer';
-        this.ws = ws; this.rxBuf = new Uint8Array(0);
-        const timeout = setTimeout(() => {
-          if (!settled) { settled = true; try { ws.close(); } catch (_) {} reject(new Error('Timeout')); }
-        }, 3500);
+        ws.binaryType = 'arraybuffer'; this.ws = ws; this.rxBuf = new Uint8Array(0);
+        const timeout = setTimeout(() => { if (!settled) { settled = true; try { ws.close(); } catch (_) {} reject(new Error('Timeout')); } }, 3500);
         ws.onopen = () => {
           const varHdr = [0x00, 0x04, 0x4d, 0x51, 0x54, 0x54, 0x04, 0x02, 0x00, 0x3c];
           const payload = this.encodeStr(clientId);
-          const rem = this.encodeVarInt(varHdr.length + payload.length);
-          ws.send(new Uint8Array([0x10, ...rem, ...varHdr, ...payload]));
+          ws.send(new Uint8Array([0x10, ...this.encodeVarInt(varHdr.length + payload.length), ...varHdr, ...payload]));
         };
         ws.onmessage = ev => {
           const chunk = new Uint8Array(ev.data);
           const merged = new Uint8Array(this.rxBuf.length + chunk.length);
-          merged.set(this.rxBuf); merged.set(chunk, this.rxBuf.length);
-          this.rxBuf = merged;
+          merged.set(this.rxBuf); merged.set(chunk, this.rxBuf.length); this.rxBuf = merged;
           while (this.rxBuf.length >= 2) {
             let mul = 1, val = 0, idx = 1, completeHdr = false;
             while (idx < this.rxBuf.length) {
-              const enc = this.rxBuf[idx++];
-              val += (enc & 127) * mul;
+              const enc = this.rxBuf[idx++]; val += (enc & 127) * mul;
               if ((enc & 128) === 0) { completeHdr = true; break; }
               mul *= 128;
             }
             if (!completeHdr || this.rxBuf.length < idx + val) break;
-            const packet = this.rxBuf.slice(0, idx + val);
-            this.rxBuf = this.rxBuf.slice(idx + val);
+            const packet = this.rxBuf.slice(0, idx + val); this.rxBuf = this.rxBuf.slice(idx + val);
             const pType = packet[0] & 0xf0;
             if (pType === 0x20) {
               clearTimeout(timeout);
@@ -1310,19 +1392,15 @@
                 settled = true;
                 if (packet[3] === 0) {
                   this.connected = true;
-                  this.pingTimer = setInterval(() => {
-                    if (this.ws && this.ws.readyState === 1) this.ws.send(new Uint8Array([0xc0, 0x00]));
-                  }, 25000);
+                  this.pingTimer = setInterval(() => { if (this.ws && this.ws.readyState === 1) this.ws.send(new Uint8Array([0xc0, 0x00])); }, 25000);
                   resolve();
                 } else reject(new Error('CONNACK error'));
               }
             } else if (pType === 0x30) {
-              let p = idx;
-              const topicLen = (packet[p] << 8) | packet[p + 1]; p += 2;
+              let p = idx; const topicLen = (packet[p] << 8) | packet[p + 1]; p += 2;
               const topic = this.decoder.decode(packet.slice(p, p + topicLen)); p += topicLen;
               if (((packet[0] & 0x06) >> 1) > 0) p += 2;
-              const payload = this.decoder.decode(packet.slice(p));
-              if (this.onMessage) this.onMessage(topic, payload);
+              if (this.onMessage) this.onMessage(topic, this.decoder.decode(packet.slice(p)));
             }
           }
         };
@@ -1340,36 +1418,28 @@
     }
     subscribe(topic) {
       if (!this.ws || this.ws.readyState !== 1) return;
-      const pid = this.packetId++;
-      const varHdr = [(pid >> 8) & 0xff, pid & 0xff];
-      const payload = [...this.encodeStr(topic), 0x00];
-      const rem = this.encodeVarInt(varHdr.length + payload.length);
-      this.ws.send(new Uint8Array([0x82, ...rem, ...varHdr, ...payload]));
+      const pid = this.packetId++, varHdr = [(pid >> 8) & 0xff, pid & 0xff], payload = [...this.encodeStr(topic), 0x00];
+      this.ws.send(new Uint8Array([0x82, ...this.encodeVarInt(varHdr.length + payload.length), ...varHdr, ...payload]));
     }
     publish(topic, obj) {
       if (!this.ws || this.ws.readyState !== 1) return;
-      const varHdr = this.encodeStr(topic);
-      const payload = this.encoder.encode(typeof obj === 'string' ? obj : JSON.stringify(obj));
-      const rem = this.encodeVarInt(varHdr.length + payload.length);
-      this.ws.send(new Uint8Array([0x30, ...rem, ...varHdr, ...payload]));
+      const varHdr = this.encodeStr(topic), payload = this.encoder.encode(typeof obj === 'string' ? obj : JSON.stringify(obj));
+      this.ws.send(new Uint8Array([0x30, ...this.encodeVarInt(varHdr.length + payload.length), ...varHdr, ...payload]));
     }
-    cleanupSocket() {
-      this.connected = false;
-      if (this.pingTimer) { clearInterval(this.pingTimer); this.pingTimer = null; }
-      if (this.ws) { try { this.ws.close(); } catch (_) {} this.ws = null; }
-    }
+    cleanupSocket() { this.connected = false; if (this.pingTimer) { clearInterval(this.pingTimer); this.pingTimer = null; } if (this.ws) { try { this.ws.close(); } catch (_) {} this.ws = null; } }
     close() { this.closed = true; this.cleanupSocket(); }
   }
 
+  // =========================================================================
+  // 10 STAGES (5 EXISTING + 5 NEW FOR THE 5 NEW HUNTERS)
+  // =========================================================================
+  const STAGE_LABELS = ['1. PARK', '2. FACILITY', '3. SEWERS', '4. LABS', '5. THE HUNT', '6. SHRINE', '7. FOREST', '8. FOUNDRY', '9. TUNNEL', '10. CITADEL'];
   function buildStages() {
     return [
       {
-        name: 'STAGE 1: ABANDONED PLAYGROUND', theme: 'playground',
-        width: 3800, height: 1350, bgColor: '#09050e',
-        spawn: { x: 180, y: 980 }, hunterSpawn: { x: 1820, y: 960 }, hunterStartWait: true,
-        exitDoor: { x: 3560, y: 890, w: 70, h: 150 },
-        keys: [{ id: 0, x: 2560, y: 470, collected: false }],
-        checkpoints: [{ x: 1360, y: 970, activated: false }, { x: 2680, y: 970, activated: false }],
+        name: 'STAGE 1: ABANDONED PLAYGROUND', theme: 'playground', width: 3800, height: 1350, bgColor: '#09050e',
+        spawn: { x: 180, y: 980 }, hunterSpawn: { x: 1820, y: 960 }, hunterStartWait: true, exitDoor: { x: 3560, y: 890, w: 70, h: 150 },
+        keys: [{ id: 0, x: 2560, y: 470, collected: false }], checkpoints: [{ x: 1360, y: 970, activated: false }, { x: 2680, y: 970, activated: false }],
         lights: [
           { x: 220, y: 860, r: 300, color: '#f5b942', flicker: 0.14 }, { x: 860, y: 820, r: 290, color: '#ff4433', flicker: 0.35 },
           { x: 1360, y: 890, r: 250, color: '#4ee47a', flicker: 0.08 }, { x: 2050, y: 650, r: 310, color: '#d838ff', flicker: 0.45 },
@@ -1382,103 +1452,75 @@
           { x: 1850, y: 800, text: 'WATCH OUT FOR ITS DEADLY CLAW SLASHES!' }
         ],
         rects: [
-          { x: 0, y: 0, w: 3800, h: 60, style: 'metal' }, { x: 0, y: 0, w: 60, h: 1350, style: 'wall' },
-          { x: 3740, y: 0, w: 60, h: 1350, style: 'wall' },
-          { x: 60, y: 1040, w: 880, h: 310, style: 'carnival' }, { x: 660, y: 920, w: 120, h: 120, style: 'wood' },
-          { x: 940, y: 760, w: 170, h: 590, style: 'carnival' }, { x: 1180, y: 630, w: 380, h: 46, style: 'metal' },
-          { x: 1110, y: 1040, w: 460, h: 310, style: 'carnival' }, { x: 1570, y: 1230, w: 380, h: 120, style: 'ground' },
-          { x: 1680, y: 770, w: 190, h: 55, style: 'wood' }, { x: 1950, y: 1040, w: 960, h: 310, style: 'carnival' },
-          { x: 2260, y: 790, w: 70, h: 250, style: 'metal' }, { x: 2120, y: 750, w: 360, h: 45, style: 'carnival' },
-          { x: 2450, y: 540, w: 280, h: 45, style: 'wood' }, { x: 2770, y: 680, w: 140, h: 45, style: 'metal' },
-          { x: 1960, y: 410, w: 320, h: 40, style: 'metal' }, { x: 2680, y: 370, w: 340, h: 40, style: 'metal' },
-          { x: 2910, y: 1040, w: 830, h: 310, style: 'ground' }, { x: 2980, y: 680, w: 440, h: 150, style: 'wall' },
-          { x: 3000, y: 430, w: 360, h: 45, style: 'pipe' }
+          { x: 0, y: 0, w: 3800, h: 60, style: 'metal' }, { x: 0, y: 0, w: 60, h: 1350, style: 'wall' }, { x: 3740, y: 0, w: 60, h: 1350, style: 'wall' },
+          { x: 60, y: 1040, w: 880, h: 310, style: 'carnival' }, { x: 660, y: 920, w: 120, h: 120, style: 'wood' }, { x: 940, y: 760, w: 170, h: 590, style: 'carnival' },
+          { x: 1180, y: 630, w: 380, h: 46, style: 'metal' }, { x: 1110, y: 1040, w: 460, h: 310, style: 'carnival' }, { x: 1570, y: 1230, w: 380, h: 120, style: 'ground' },
+          { x: 1680, y: 770, w: 190, h: 55, style: 'wood' }, { x: 1950, y: 1040, w: 960, h: 310, style: 'carnival' }, { x: 2260, y: 790, w: 70, h: 250, style: 'metal' },
+          { x: 2120, y: 750, w: 360, h: 45, style: 'carnival' }, { x: 2450, y: 540, w: 280, h: 45, style: 'wood' }, { x: 2770, y: 680, w: 140, h: 45, style: 'metal' },
+          { x: 1960, y: 410, w: 320, h: 40, style: 'metal' }, { x: 2680, y: 370, w: 340, h: 40, style: 'metal' }, { x: 2910, y: 1040, w: 830, h: 310, style: 'ground' },
+          { x: 2980, y: 680, w: 440, h: 150, style: 'wall' }, { x: 3000, y: 430, w: 360, h: 45, style: 'pipe' }
         ],
         waypoints: [
-          { x: 400, y: 990 }, { x: 720, y: 870 }, { x: 1020, y: 710 }, { x: 1350, y: 990 },
-          { x: 1760, y: 1180 }, { x: 1770, y: 720 }, { x: 2050, y: 990 }, { x: 2300, y: 700 },
-          { x: 2580, y: 490 }, { x: 2700, y: 990 }, { x: 3180, y: 990 }, { x: 3180, y: 630 }, { x: 3500, y: 990 }
+          { x: 400, y: 990 }, { x: 720, y: 870 }, { x: 1020, y: 710 }, { x: 1350, y: 990 }, { x: 1760, y: 1180 }, { x: 1770, y: 720 },
+          { x: 2050, y: 990 }, { x: 2300, y: 700 }, { x: 2580, y: 490 }, { x: 2700, y: 990 }, { x: 3180, y: 990 }, { x: 3180, y: 630 }, { x: 3500, y: 990 }
         ]
       },
       {
-        name: 'STAGE 2: THE FACILITY', theme: 'facility',
-        width: 4200, height: 1650, bgColor: '#05090d',
-        spawn: { x: 170, y: 1320 }, hunterSpawn: { x: 1340, y: 1320 }, hunterStartWait: false,
-        exitDoor: { x: 3960, y: 630, w: 72, h: 150 },
-        keys: [{ id: 0, x: 1630, y: 410, collected: false }, { id: 1, x: 3190, y: 1330, collected: false }],
-        checkpoints: [{ x: 1500, y: 930, activated: false }, { x: 2820, y: 710, activated: false }],
+        name: 'STAGE 2: THE FACILITY', theme: 'facility', width: 4200, height: 1650, bgColor: '#05090d',
+        spawn: { x: 170, y: 1320 }, hunterSpawn: { x: 1340, y: 1320 }, hunterStartWait: false, exitDoor: { x: 3960, y: 630, w: 72, h: 150 },
+        keys: [{ id: 0, x: 1630, y: 410, collected: false }, { id: 1, x: 3190, y: 1330, collected: false }], checkpoints: [{ x: 1500, y: 930, activated: false }, { x: 2820, y: 710, activated: false }],
         lights: [
           { x: 220, y: 1220, r: 270, color: '#4ee47a', flicker: 0.14 }, { x: 960, y: 1120, r: 280, color: '#38b6ff', flicker: 0.35 },
           { x: 1500, y: 860, r: 300, color: '#4ee47a', flicker: 0.1 }, { x: 1630, y: 380, r: 260, color: '#f5b942', flicker: 0.28 },
           { x: 2450, y: 1050, r: 310, color: '#ff2a40', flicker: 0.55 }, { x: 2820, y: 660, r: 260, color: '#4ee47a', flicker: 0.08 },
           { x: 3190, y: 1300, r: 260, color: '#f5b942', flicker: 0.4 }, { x: 3950, y: 660, r: 300, color: '#4ee47a', flicker: 0.15 }
         ],
-        graffiti: [
-          { x: 130, y: 1190, text: 'BIO-SECTOR B: CLIMB FAST. IT CAN LEAP UP AFTER YOU!' },
-          { x: 2250, y: 540, text: 'HIDDEN VENTILATION DUCT ->' }
-        ],
+        graffiti: [{ x: 130, y: 1190, text: 'BIO-SECTOR B: CLIMB FAST. IT CAN LEAP UP AFTER YOU!' }, { x: 2250, y: 540, text: 'HIDDEN VENTILATION DUCT ->' }],
         rects: [
-          { x: 0, y: 0, w: 4200, h: 60, style: 'metal' }, { x: 0, y: 0, w: 60, h: 1650, style: 'wall' },
-          { x: 4140, y: 0, w: 60, h: 1650, style: 'wall' }, { x: 0, y: 1560, w: 4200, h: 90, style: 'metal' },
-          { x: 60, y: 1390, w: 720, h: 170, style: 'metal' }, { x: 380, y: 1100, w: 260, h: 48, style: 'pipe' },
-          { x: 780, y: 1390, w: 1050, h: 170, style: 'ground' }, { x: 780, y: 450, w: 90, h: 740, style: 'wall' },
-          { x: 1140, y: 680, w: 80, h: 520, style: 'metal' }, { x: 930, y: 980, w: 150, h: 40, style: 'pipe' },
-          { x: 1220, y: 1000, w: 440, h: 55, style: 'metal' }, { x: 1460, y: 480, w: 320, h: 50, style: 'metal' },
-          { x: 1020, y: 500, w: 220, h: 40, style: 'pipe' }, { x: 1830, y: 780, w: 80, h: 780, style: 'wall' },
-          { x: 1910, y: 1390, w: 1550, h: 170, style: 'ground' }, { x: 2040, y: 1090, w: 380, h: 48, style: 'metal' },
-          { x: 2560, y: 1090, w: 420, h: 48, style: 'metal' }, { x: 1910, y: 310, w: 980, h: 110, style: 'wall' },
-          { x: 2000, y: 600, w: 740, h: 60, style: 'pipe' }, { x: 2740, y: 780, w: 340, h: 60, style: 'metal' },
-          { x: 3040, y: 1020, w: 420, h: 60, style: 'wall' }, { x: 3460, y: 780, w: 680, h: 780, style: 'metal' },
+          { x: 0, y: 0, w: 4200, h: 60, style: 'metal' }, { x: 0, y: 0, w: 60, h: 1650, style: 'wall' }, { x: 4140, y: 0, w: 60, h: 1650, style: 'wall' }, { x: 0, y: 1560, w: 4200, h: 90, style: 'metal' },
+          { x: 60, y: 1390, w: 720, h: 170, style: 'metal' }, { x: 380, y: 1100, w: 260, h: 48, style: 'pipe' }, { x: 780, y: 1390, w: 1050, h: 170, style: 'ground' },
+          { x: 780, y: 450, w: 90, h: 740, style: 'wall' }, { x: 1140, y: 680, w: 80, h: 520, style: 'metal' }, { x: 930, y: 980, w: 150, h: 40, style: 'pipe' },
+          { x: 1220, y: 1000, w: 440, h: 55, style: 'metal' }, { x: 1460, y: 480, w: 320, h: 50, style: 'metal' }, { x: 1020, y: 500, w: 220, h: 40, style: 'pipe' },
+          { x: 1830, y: 780, w: 80, h: 780, style: 'wall' }, { x: 1910, y: 1390, w: 1550, h: 170, style: 'ground' }, { x: 2040, y: 1090, w: 380, h: 48, style: 'metal' },
+          { x: 2560, y: 1090, w: 420, h: 48, style: 'metal' }, { x: 1910, y: 310, w: 980, h: 110, style: 'wall' }, { x: 2000, y: 600, w: 740, h: 60, style: 'pipe' },
+          { x: 2740, y: 780, w: 340, h: 60, style: 'metal' }, { x: 3040, y: 1020, w: 420, h: 60, style: 'wall' }, { x: 3460, y: 780, w: 680, h: 780, style: 'metal' },
           { x: 3200, y: 760, w: 200, h: 42, style: 'pipe' }, { x: 3560, y: 430, w: 340, h: 45, style: 'pipe' }
         ],
         waypoints: [
-          { x: 350, y: 1340 }, { x: 830, y: 1340 }, { x: 1000, y: 930 }, { x: 1450, y: 950 },
-          { x: 1620, y: 430 }, { x: 1650, y: 1340 }, { x: 1870, y: 730 }, { x: 2200, y: 1340 },
-          { x: 2230, y: 1040 }, { x: 2370, y: 550 }, { x: 2780, y: 1040 }, { x: 2880, y: 730 },
-          { x: 3180, y: 1340 }, { x: 3300, y: 710 }, { x: 3800, y: 730 }
+          { x: 350, y: 1340 }, { x: 830, y: 1340 }, { x: 1000, y: 930 }, { x: 1450, y: 950 }, { x: 1620, y: 430 },
+          { x: 1650, y: 1340 }, { x: 1870, y: 730 }, { x: 2200, y: 1340 }, { x: 2230, y: 1040 }, { x: 2370, y: 550 },
+          { x: 2780, y: 1040 }, { x: 2880, y: 730 }, { x: 3180, y: 1340 }, { x: 3300, y: 710 }, { x: 3800, y: 730 }
         ]
       },
       {
-        name: 'STAGE 3: FLOODED SEWERS', theme: 'sewer',
-        width: 4400, height: 1500, bgColor: '#040a07',
-        spawn: { x: 170, y: 690 }, hunterSpawn: { x: 1260, y: 1230 }, hunterStartWait: false,
-        exitDoor: { x: 4160, y: 580, w: 74, h: 150 },
-        keys: [{ id: 0, x: 1520, y: 1240, collected: false }, { id: 1, x: 2980, y: 390, collected: false }],
-        checkpoints: [{ x: 1960, y: 700, activated: false }, { x: 3250, y: 1240, activated: false }],
+        name: 'STAGE 3: FLOODED SEWERS', theme: 'sewer', width: 4400, height: 1500, bgColor: '#040a07',
+        spawn: { x: 170, y: 690 }, hunterSpawn: { x: 1260, y: 1230 }, hunterStartWait: false, exitDoor: { x: 4160, y: 580, w: 74, h: 150 },
+        keys: [{ id: 0, x: 1520, y: 1240, collected: false }, { id: 1, x: 2980, y: 390, collected: false }], checkpoints: [{ x: 1960, y: 700, activated: false }, { x: 3250, y: 1240, activated: false }],
         lights: [
           { x: 210, y: 650, r: 260, color: '#63ff91', flicker: 0.2 }, { x: 960, y: 950, r: 260, color: '#ff3b4e', flicker: 0.45 },
           { x: 1520, y: 1210, r: 250, color: '#f5b942', flicker: 0.35 }, { x: 1960, y: 670, r: 270, color: '#4ee47a', flicker: 0.08 },
           { x: 2680, y: 800, r: 280, color: '#ff3b4e', flicker: 0.5 }, { x: 2980, y: 370, r: 240, color: '#f5b942', flicker: 0.25 },
           { x: 3250, y: 1200, r: 260, color: '#4ee47a', flicker: 0.1 }, { x: 4160, y: 630, r: 290, color: '#4ee47a', flicker: 0.16 }
         ],
-        graffiti: [
-          { x: 130, y: 570, text: 'DRAINAGE SECTOR: USE THE HIGH PIPES OR GET CORNERED BELOW!' },
-          { x: 2040, y: 540, text: 'SWING OVERHEAD TO EVADE!' }
-        ],
+        graffiti: [{ x: 130, y: 570, text: 'DRAINAGE SECTOR: USE THE HIGH PIPES OR GET CORNERED BELOW!' }, { x: 2040, y: 540, text: 'SWING OVERHEAD TO EVADE!' }],
         rects: [
-          { x: 0, y: 0, w: 4400, h: 60, style: 'metal' }, { x: 0, y: 0, w: 60, h: 1500, style: 'wall' },
-          { x: 4340, y: 0, w: 60, h: 1500, style: 'wall' }, { x: 0, y: 1410, w: 4400, h: 90, style: 'ground' },
-          { x: 60, y: 760, w: 580, h: 650, style: 'wall' }, { x: 640, y: 1300, w: 1220, h: 110, style: 'ground' },
-          { x: 760, y: 620, w: 260, h: 45, style: 'pipe' }, { x: 1150, y: 540, w: 300, h: 45, style: 'pipe' },
-          { x: 960, y: 980, w: 300, h: 55, style: 'metal' }, { x: 1450, y: 920, w: 240, h: 55, style: 'pipe' },
-          { x: 1860, y: 760, w: 420, h: 360, style: 'wall' }, { x: 1860, y: 1300, w: 1620, h: 110, style: 'ground' },
-          { x: 1960, y: 310, w: 320, h: 110, style: 'wall' }, { x: 2440, y: 980, w: 260, h: 48, style: 'pipe' },
-          { x: 2540, y: 520, w: 260, h: 45, style: 'pipe' }, { x: 2840, y: 450, w: 280, h: 48, style: 'metal' },
-          { x: 2820, y: 840, w: 240, h: 50, style: 'pipe' }, { x: 3120, y: 1300, w: 500, h: 110, style: 'ground' },
-          { x: 3480, y: 480, w: 80, h: 610, style: 'wall' }, { x: 3660, y: 960, w: 240, h: 48, style: 'pipe' },
-          { x: 3920, y: 730, w: 420, h: 680, style: 'wall' }
+          { x: 0, y: 0, w: 4400, h: 60, style: 'metal' }, { x: 0, y: 0, w: 60, h: 1500, style: 'wall' }, { x: 4340, y: 0, w: 60, h: 1500, style: 'wall' }, { x: 0, y: 1410, w: 4400, h: 90, style: 'ground' },
+          { x: 60, y: 760, w: 580, h: 650, style: 'wall' }, { x: 640, y: 1300, w: 1220, h: 110, style: 'ground' }, { x: 760, y: 620, w: 260, h: 45, style: 'pipe' },
+          { x: 1150, y: 540, w: 300, h: 45, style: 'pipe' }, { x: 960, y: 980, w: 300, h: 55, style: 'metal' }, { x: 1450, y: 920, w: 240, h: 55, style: 'pipe' },
+          { x: 1860, y: 760, w: 420, h: 360, style: 'wall' }, { x: 1860, y: 1300, w: 1620, h: 110, style: 'ground' }, { x: 1960, y: 310, w: 320, h: 110, style: 'wall' },
+          { x: 2440, y: 980, w: 260, h: 48, style: 'pipe' }, { x: 2540, y: 520, w: 260, h: 45, style: 'pipe' }, { x: 2840, y: 450, w: 280, h: 48, style: 'metal' },
+          { x: 2820, y: 840, w: 240, h: 50, style: 'pipe' }, { x: 3120, y: 1300, w: 500, h: 110, style: 'ground' }, { x: 3480, y: 480, w: 80, h: 610, style: 'wall' },
+          { x: 3660, y: 960, w: 240, h: 48, style: 'pipe' }, { x: 3920, y: 730, w: 420, h: 680, style: 'wall' }
         ],
         waypoints: [
-          { x: 360, y: 710 }, { x: 850, y: 1250 }, { x: 1100, y: 930 }, { x: 1520, y: 1250 },
-          { x: 1560, y: 870 }, { x: 1960, y: 710 }, { x: 2100, y: 1250 }, { x: 2560, y: 930 },
-          { x: 2960, y: 400 }, { x: 2960, y: 1250 }, { x: 3250, y: 1250 }, { x: 3760, y: 910 }, { x: 4080, y: 680 }
+          { x: 360, y: 710 }, { x: 850, y: 1250 }, { x: 1100, y: 930 }, { x: 1520, y: 1250 }, { x: 1560, y: 870 },
+          { x: 1960, y: 710 }, { x: 2100, y: 1250 }, { x: 2560, y: 930 }, { x: 2960, y: 400 }, { x: 2960, y: 1250 },
+          { x: 3250, y: 1250 }, { x: 3760, y: 910 }, { x: 4080, y: 680 }
         ]
       },
       {
-        name: 'STAGE 4: CONTAINMENT LABS', theme: 'facility',
-        width: 4600, height: 1750, bgColor: '#07050c',
-        spawn: { x: 170, y: 1480 }, hunterSpawn: { x: 1180, y: 1020 }, hunterStartWait: false,
-        exitDoor: { x: 4360, y: 410, w: 74, h: 150 },
+        name: 'STAGE 4: CONTAINMENT LABS', theme: 'facility', width: 4600, height: 1750, bgColor: '#07050c',
+        spawn: { x: 170, y: 1480 }, hunterSpawn: { x: 1180, y: 1020 }, hunterStartWait: false, exitDoor: { x: 4360, y: 410, w: 74, h: 150 },
         keys: [{ id: 0, x: 960, y: 310, collected: false }, { id: 1, x: 2460, y: 1490, collected: false }, { id: 2, x: 3620, y: 360, collected: false }],
         checkpoints: [{ x: 1840, y: 820, activated: false }, { x: 3260, y: 1120, activated: false }],
         lights: [
@@ -1489,30 +1531,23 @@
         ],
         graffiti: [{ x: 120, y: 1360, text: 'CONTAINMENT LABS: 3 CLEARANCE KEYS REQUIRED!' }],
         rects: [
-          { x: 0, y: 0, w: 4600, h: 60, style: 'metal' }, { x: 0, y: 0, w: 60, h: 1750, style: 'wall' },
-          { x: 4540, y: 0, w: 60, h: 1750, style: 'wall' }, { x: 0, y: 1660, w: 4600, h: 90, style: 'metal' },
-          { x: 60, y: 1550, w: 680, h: 110, style: 'metal' }, { x: 740, y: 1550, w: 940, h: 110, style: 'ground' },
-          { x: 740, y: 500, w: 80, h: 830, style: 'wall' }, { x: 1140, y: 1080, w: 320, h: 50, style: 'metal' },
-          { x: 880, y: 780, w: 280, h: 48, style: 'pipe' }, { x: 1240, y: 580, w: 280, h: 48, style: 'metal' },
-          { x: 840, y: 370, w: 280, h: 48, style: 'metal' }, { x: 1680, y: 880, w: 420, h: 780, style: 'wall' },
-          { x: 2100, y: 1550, w: 960, h: 110, style: 'ground' }, { x: 2240, y: 1140, w: 280, h: 48, style: 'pipe' },
-          { x: 2660, y: 1100, w: 280, h: 48, style: 'pipe' }, { x: 2300, y: 580, w: 340, h: 44, style: 'metal' },
-          { x: 3060, y: 1180, w: 460, h: 480, style: 'wall' }, { x: 3520, y: 1550, w: 1020, h: 110, style: 'ground' },
-          { x: 3520, y: 860, w: 280, h: 50, style: 'metal' }, { x: 3460, y: 420, w: 320, h: 48, style: 'metal' },
-          { x: 3920, y: 980, w: 240, h: 48, style: 'pipe' }, { x: 4180, y: 560, w: 360, h: 1100, style: 'wall' }
+          { x: 0, y: 0, w: 4600, h: 60, style: 'metal' }, { x: 0, y: 0, w: 60, h: 1750, style: 'wall' }, { x: 4540, y: 0, w: 60, h: 1750, style: 'wall' }, { x: 0, y: 1660, w: 4600, h: 90, style: 'metal' },
+          { x: 60, y: 1550, w: 680, h: 110, style: 'metal' }, { x: 740, y: 1550, w: 940, h: 110, style: 'ground' }, { x: 740, y: 500, w: 80, h: 830, style: 'wall' },
+          { x: 1140, y: 1080, w: 320, h: 50, style: 'metal' }, { x: 880, y: 780, w: 280, h: 48, style: 'pipe' }, { x: 1240, y: 580, w: 280, h: 48, style: 'metal' },
+          { x: 840, y: 370, w: 280, h: 48, style: 'metal' }, { x: 1680, y: 880, w: 420, h: 780, style: 'wall' }, { x: 2100, y: 1550, w: 960, h: 110, style: 'ground' },
+          { x: 2240, y: 1140, w: 280, h: 48, style: 'pipe' }, { x: 2660, y: 1100, w: 280, h: 48, style: 'pipe' }, { x: 2300, y: 580, w: 340, h: 44, style: 'metal' },
+          { x: 3060, y: 1180, w: 460, h: 480, style: 'wall' }, { x: 3520, y: 1550, w: 1020, h: 110, style: 'ground' }, { x: 3520, y: 860, w: 280, h: 50, style: 'metal' },
+          { x: 3460, y: 420, w: 320, h: 48, style: 'metal' }, { x: 3920, y: 980, w: 240, h: 48, style: 'pipe' }, { x: 4180, y: 560, w: 360, h: 1100, style: 'wall' }
         ],
         waypoints: [
-          { x: 380, y: 1500 }, { x: 900, y: 1500 }, { x: 1260, y: 1030 }, { x: 1020, y: 730 },
-          { x: 960, y: 320 }, { x: 1840, y: 830 }, { x: 2460, y: 1500 }, { x: 2360, y: 1090 },
-          { x: 2800, y: 1050 }, { x: 3260, y: 1130 }, { x: 3640, y: 810 }, { x: 3620, y: 370 },
-          { x: 4040, y: 930 }, { x: 4320, y: 510 }
+          { x: 380, y: 1500 }, { x: 900, y: 1500 }, { x: 1260, y: 1030 }, { x: 1020, y: 730 }, { x: 960, y: 320 },
+          { x: 1840, y: 830 }, { x: 2460, y: 1500 }, { x: 2360, y: 1090 }, { x: 2800, y: 1050 }, { x: 3260, y: 1130 },
+          { x: 3640, y: 810 }, { x: 3620, y: 370 }, { x: 4040, y: 930 }, { x: 4320, y: 510 }
         ]
       },
       {
-        name: 'STAGE 5: THE HUNT', theme: 'hunt',
-        width: 5000, height: 1750, bgColor: '#0a0205',
-        spawn: { x: 170, y: 840 }, hunterSpawn: { x: 1050, y: 840 }, hunterStartWait: false,
-        exitDoor: { x: 4750, y: 730, w: 76, h: 160 },
+        name: 'STAGE 5: THE HUNT', theme: 'hunt', width: 5000, height: 1750, bgColor: '#0a0205',
+        spawn: { x: 170, y: 840 }, hunterSpawn: { x: 1050, y: 840 }, hunterStartWait: false, exitDoor: { x: 4750, y: 730, w: 76, h: 160 },
         keys: [{ id: 0, x: 1340, y: 310, collected: false }, { id: 1, x: 2560, y: 1410, collected: false }, { id: 2, x: 3880, y: 360, collected: false }],
         checkpoints: [{ x: 1960, y: 850, activated: false }, { x: 3380, y: 1080, activated: false }],
         lights: [
@@ -1523,24 +1558,142 @@
         ],
         graffiti: [{ x: 130, y: 700, text: 'ABYSSAL CORE: FINAL ESCAPE! DO NOT LET IT CLOSE IN!' }],
         rects: [
-          { x: 0, y: 0, w: 5000, h: 60, style: 'metal' }, { x: 0, y: 0, w: 60, h: 1750, style: 'wall' },
-          { x: 4940, y: 0, w: 60, h: 1750, style: 'wall' }, { x: 0, y: 1650, w: 5000, h: 100, style: 'metal' },
-          { x: 60, y: 920, w: 640, h: 730, style: 'wall' }, { x: 700, y: 1480, w: 1120, h: 170, style: 'ground' },
-          { x: 860, y: 920, w: 560, h: 65, style: 'metal' }, { x: 1060, y: 620, w: 420, h: 55, style: 'pipe' },
-          { x: 1200, y: 380, w: 300, h: 48, style: 'metal' }, { x: 760, y: 420, w: 220, h: 45, style: 'pipe' },
-          { x: 1580, y: 1140, w: 240, h: 55, style: 'metal' }, { x: 1820, y: 920, w: 380, h: 730, style: 'wall' },
-          { x: 2200, y: 1480, w: 960, h: 170, style: 'ground' }, { x: 2360, y: 1130, w: 320, h: 50, style: 'metal' },
-          { x: 2340, y: 500, w: 340, h: 44, style: 'pipe' }, { x: 2820, y: 540, w: 320, h: 44, style: 'pipe' },
-          { x: 2840, y: 920, w: 260, h: 55, style: 'metal' }, { x: 3160, y: 1150, w: 520, h: 500, style: 'wall' },
-          { x: 3680, y: 1480, w: 820, h: 170, style: 'ground' }, { x: 3740, y: 430, w: 300, h: 48, style: 'metal' },
-          { x: 3560, y: 760, w: 260, h: 50, style: 'pipe' }, { x: 4040, y: 940, w: 260, h: 50, style: 'metal' },
+          { x: 0, y: 0, w: 5000, h: 60, style: 'metal' }, { x: 0, y: 0, w: 60, h: 1750, style: 'wall' }, { x: 4940, y: 0, w: 60, h: 1750, style: 'wall' }, { x: 0, y: 1650, w: 5000, h: 100, style: 'metal' },
+          { x: 60, y: 920, w: 640, h: 730, style: 'wall' }, { x: 700, y: 1480, w: 1120, h: 170, style: 'ground' }, { x: 860, y: 920, w: 560, h: 65, style: 'metal' },
+          { x: 1060, y: 620, w: 420, h: 55, style: 'pipe' }, { x: 1200, y: 380, w: 300, h: 48, style: 'metal' }, { x: 760, y: 420, w: 220, h: 45, style: 'pipe' },
+          { x: 1580, y: 1140, w: 240, h: 55, style: 'metal' }, { x: 1820, y: 920, w: 380, h: 730, style: 'wall' }, { x: 2200, y: 1480, w: 960, h: 170, style: 'ground' },
+          { x: 2360, y: 1130, w: 320, h: 50, style: 'metal' }, { x: 2340, y: 500, w: 340, h: 44, style: 'pipe' }, { x: 2820, y: 540, w: 320, h: 44, style: 'pipe' },
+          { x: 2840, y: 920, w: 260, h: 55, style: 'metal' }, { x: 3160, y: 1150, w: 520, h: 500, style: 'wall' }, { x: 3680, y: 1480, w: 820, h: 170, style: 'ground' },
+          { x: 3740, y: 430, w: 300, h: 48, style: 'metal' }, { x: 3560, y: 760, w: 260, h: 50, style: 'pipe' }, { x: 4040, y: 940, w: 260, h: 50, style: 'metal' },
           { x: 4220, y: 560, w: 240, h: 45, style: 'pipe' }, { x: 4500, y: 890, w: 440, h: 760, style: 'wall' }
         ],
         waypoints: [
-          { x: 350, y: 870 }, { x: 850, y: 1430 }, { x: 1120, y: 870 }, { x: 1260, y: 570 },
-          { x: 1340, y: 330 }, { x: 1680, y: 1090 }, { x: 1960, y: 870 }, { x: 2560, y: 1430 },
-          { x: 2520, y: 1080 }, { x: 2960, y: 870 }, { x: 3380, y: 1100 }, { x: 3660, y: 710 },
-          { x: 3880, y: 380 }, { x: 4160, y: 890 }, { x: 4680, y: 840 }
+          { x: 350, y: 870 }, { x: 850, y: 1430 }, { x: 1120, y: 870 }, { x: 1260, y: 570 }, { x: 1340, y: 330 },
+          { x: 1680, y: 1090 }, { x: 1960, y: 870 }, { x: 2560, y: 1430 }, { x: 2520, y: 1080 }, { x: 2960, y: 870 },
+          { x: 3380, y: 1100 }, { x: 3660, y: 710 }, { x: 3880, y: 380 }, { x: 4160, y: 890 }, { x: 4680, y: 840 }
+        ]
+      },
+      {
+        name: 'STAGE 6: CURSED SHRINE', theme: 'shrine', width: 4400, height: 1550, bgColor: '#08040e',
+        spawn: { x: 180, y: 1290 }, hunterSpawn: { x: 1450, y: 1290 }, hunterStartWait: false, exitDoor: { x: 4160, y: 690, w: 74, h: 150 },
+        keys: [{ id: 0, x: 1620, y: 420, collected: false }, { id: 1, x: 3220, y: 1290, collected: false }], checkpoints: [{ x: 1880, y: 830, activated: false }, { x: 3100, y: 750, activated: false }],
+        lights: [
+          { x: 220, y: 1210, r: 280, color: '#f5b942', flicker: 0.16 }, { x: 1020, y: 860, r: 260, color: '#b44cff', flicker: 0.35 },
+          { x: 1620, y: 400, r: 250, color: '#f5b942', flicker: 0.25 }, { x: 1880, y: 780, r: 270, color: '#4ee47a', flicker: 0.08 },
+          { x: 2600, y: 1120, r: 290, color: '#b44cff', flicker: 0.45 }, { x: 3100, y: 700, r: 270, color: '#4ee47a', flicker: 0.1 },
+          { x: 3220, y: 1260, r: 250, color: '#f5b942', flicker: 0.3 }, { x: 4160, y: 740, r: 300, color: '#4ee47a', flicker: 0.14 }
+        ],
+        graffiti: [{ x: 130, y: 1140, text: 'CURSED SHRINE: WATCH FOR WARP TELEGRAPHS ON THE ROOFTOPS!' }],
+        rects: [
+          { x: 0, y: 0, w: 4400, h: 60, style: 'wood' }, { x: 0, y: 0, w: 60, h: 1550, style: 'wall' }, { x: 4340, y: 0, w: 60, h: 1550, style: 'wall' }, { x: 0, y: 1460, w: 4400, h: 90, style: 'ground' },
+          { x: 60, y: 1350, w: 1100, h: 110, style: 'ground' }, { x: 520, y: 1140, w: 220, h: 48, style: 'wood' }, { x: 860, y: 920, w: 320, h: 50, style: 'carnival' },
+          { x: 1260, y: 1350, w: 680, h: 110, style: 'ground' }, { x: 1420, y: 490, w: 380, h: 48, style: 'wood' }, { x: 1320, y: 760, w: 240, h: 44, style: 'pipe' },
+          { x: 1760, y: 890, w: 360, h: 570, style: 'wall' }, { x: 2120, y: 1350, w: 1420, h: 110, style: 'ground' }, { x: 2300, y: 1030, w: 320, h: 48, style: 'wood' },
+          { x: 2420, y: 560, w: 340, h: 44, style: 'pipe' }, { x: 2940, y: 810, w: 360, h: 55, style: 'carnival' }, { x: 3540, y: 1100, w: 260, h: 48, style: 'wood' },
+          { x: 3920, y: 840, w: 420, h: 620, style: 'wall' }
+        ],
+        waypoints: [
+          { x: 360, y: 1300 }, { x: 630, y: 1090 }, { x: 1020, y: 870 }, { x: 1520, y: 1300 }, { x: 1600, y: 440 },
+          { x: 1920, y: 840 }, { x: 2440, y: 980 }, { x: 2700, y: 1300 }, { x: 3100, y: 760 }, { x: 3220, y: 1300 }, { x: 3660, y: 1050 }, { x: 4080, y: 790 }
+        ]
+      },
+      {
+        name: 'STAGE 7: FOGGY FOREST', theme: 'forest', width: 4600, height: 1600, bgColor: '#040908',
+        spawn: { x: 180, y: 1350 }, hunterSpawn: { x: 1380, y: 840 }, hunterStartWait: false, exitDoor: { x: 4360, y: 840, w: 74, h: 150 },
+        keys: [{ id: 0, x: 1140, y: 390, collected: false }, { id: 1, x: 2920, y: 1360, collected: false }], checkpoints: [{ x: 1920, y: 950, activated: false }, { x: 3340, y: 760, activated: false }],
+        lights: [
+          { x: 210, y: 1290, r: 260, color: '#63ff91', flicker: 0.14 }, { x: 1140, y: 370, r: 250, color: '#f5b942', flicker: 0.28 },
+          { x: 1380, y: 800, r: 270, color: '#ff3b4e', flicker: 0.4 }, { x: 1920, y: 900, r: 270, color: '#4ee47a', flicker: 0.08 },
+          { x: 2920, y: 1320, r: 260, color: '#f5b942', flicker: 0.32 }, { x: 3340, y: 710, r: 270, color: '#4ee47a', flicker: 0.1 },
+          { x: 4360, y: 890, r: 300, color: '#4ee47a', flicker: 0.15 }
+        ],
+        graffiti: [{ x: 130, y: 1220, text: 'FOGGY FOREST: KEEP MOVING — YOUR TRAIL LINGERS BEHIND YOU!' }],
+        rects: [
+          { x: 0, y: 0, w: 4600, h: 60, style: 'wood' }, { x: 0, y: 0, w: 60, h: 1600, style: 'wall' }, { x: 4540, y: 0, w: 60, h: 1600, style: 'wall' }, { x: 0, y: 1510, w: 4600, h: 90, style: 'ground' },
+          { x: 60, y: 1410, w: 1200, h: 100, style: 'ground' }, { x: 680, y: 1080, w: 90, h: 330, style: 'wood' }, { x: 560, y: 1040, w: 320, h: 45, style: 'wood' },
+          { x: 1020, y: 740, w: 90, h: 670, style: 'wood' }, { x: 960, y: 450, w: 340, h: 48, style: 'wood' }, { x: 1280, y: 890, w: 320, h: 50, style: 'wood' },
+          { x: 1740, y: 1010, w: 380, h: 500, style: 'wall' }, { x: 2120, y: 1410, w: 1360, h: 100, style: 'ground' }, { x: 2280, y: 1020, w: 280, h: 46, style: 'wood' },
+          { x: 2460, y: 580, w: 360, h: 44, style: 'pipe' }, { x: 2740, y: 1040, w: 90, h: 370, style: 'wood' }, { x: 3160, y: 820, w: 360, h: 52, style: 'wood' },
+          { x: 3680, y: 1120, w: 280, h: 48, style: 'wood' }, { x: 4120, y: 990, w: 420, h: 520, style: 'wall' }
+        ],
+        waypoints: [
+          { x: 340, y: 1360 }, { x: 720, y: 990 }, { x: 1140, y: 400 }, { x: 1420, y: 840 }, { x: 1920, y: 960 },
+          { x: 2420, y: 970 }, { x: 2920, y: 1360 }, { x: 3340, y: 770 }, { x: 3800, y: 1070 }, { x: 4260, y: 940 }
+        ]
+      },
+      {
+        name: 'STAGE 8: SCRAP FOUNDRY', theme: 'foundry', width: 4600, height: 1650, bgColor: '#0b0604',
+        spawn: { x: 180, y: 1380 }, hunterSpawn: { x: 1520, y: 980 }, hunterStartWait: false, exitDoor: { x: 4360, y: 690, w: 74, h: 150 },
+        keys: [{ id: 0, x: 1080, y: 420, collected: false }, { id: 1, x: 2480, y: 1410, collected: false }, { id: 2, x: 3680, y: 430, collected: false }],
+        checkpoints: [{ x: 1860, y: 880, activated: false }, { x: 3220, y: 1080, activated: false }],
+        lights: [
+          { x: 220, y: 1320, r: 270, color: '#ff7b24', flicker: 0.2 }, { x: 1080, y: 400, r: 250, color: '#f5b942', flicker: 0.3 },
+          { x: 1520, y: 960, r: 280, color: '#ff3b4e', flicker: 0.45 }, { x: 1860, y: 830, r: 270, color: '#4ee47a', flicker: 0.08 },
+          { x: 2480, y: 1380, r: 260, color: '#f5b942', flicker: 0.35 }, { x: 3220, y: 1040, r: 270, color: '#4ee47a', flicker: 0.1 },
+          { x: 3680, y: 410, r: 250, color: '#f5b942', flicker: 0.28 }, { x: 4360, y: 740, r: 300, color: '#4ee47a', flicker: 0.14 }
+        ],
+        graffiti: [{ x: 130, y: 1260, text: 'SCRAP FOUNDRY: CHECK CORRIDOR FLOORS FOR BEAR TRAPS!' }],
+        rects: [
+          { x: 0, y: 0, w: 4600, h: 60, style: 'metal' }, { x: 0, y: 0, w: 60, h: 1650, style: 'wall' }, { x: 4540, y: 0, w: 60, h: 1650, style: 'wall' }, { x: 0, y: 1560, w: 4600, h: 90, style: 'metal' },
+          { x: 60, y: 1460, w: 1400, h: 100, style: 'metal' }, { x: 640, y: 1120, w: 320, h: 48, style: 'metal' }, { x: 920, y: 480, w: 340, h: 48, style: 'pipe' },
+          { x: 900, y: 800, w: 280, h: 46, style: 'metal' }, { x: 1320, y: 1040, w: 360, h: 52, style: 'metal' }, { x: 1740, y: 940, w: 380, h: 620, style: 'wall' },
+          { x: 2120, y: 1460, w: 1040, h: 100, style: 'ground' }, { x: 2280, y: 1080, w: 320, h: 48, style: 'pipe' }, { x: 2340, y: 560, w: 360, h: 46, style: 'metal' },
+          { x: 3040, y: 1140, w: 400, h: 420, style: 'wall' }, { x: 3440, y: 1460, w: 1100, h: 100, style: 'ground' }, { x: 3520, y: 490, w: 340, h: 48, style: 'metal' },
+          { x: 3560, y: 880, w: 280, h: 48, style: 'pipe' }, { x: 4100, y: 840, w: 440, h: 720, style: 'wall' }
+        ],
+        waypoints: [
+          { x: 360, y: 1410 }, { x: 800, y: 1070 }, { x: 1080, y: 430 }, { x: 1500, y: 990 }, { x: 1860, y: 890 },
+          { x: 2480, y: 1410 }, { x: 2440, y: 1030 }, { x: 3220, y: 1090 }, { x: 3680, y: 440 }, { x: 3700, y: 830 }, { x: 4260, y: 790 }
+        ]
+      },
+      {
+        name: 'STAGE 9: HYPER TUNNEL', theme: 'tunnel', width: 5200, height: 1500, bgColor: '#04070d',
+        spawn: { x: 180, y: 1180 }, hunterSpawn: { x: 1150, y: 1180 }, hunterStartWait: false, exitDoor: { x: 4960, y: 660, w: 76, h: 150 },
+        keys: [{ id: 0, x: 1640, y: 380, collected: false }, { id: 1, x: 2880, y: 1220, collected: false }, { id: 2, x: 4020, y: 410, collected: false }],
+        checkpoints: [{ x: 2100, y: 800, activated: false }, { x: 3520, y: 840, activated: false }],
+        lights: [
+          { x: 220, y: 1120, r: 270, color: '#45c8ff', flicker: 0.14 }, { x: 1640, y: 360, r: 250, color: '#f5b942', flicker: 0.28 },
+          { x: 2100, y: 750, r: 280, color: '#4ee47a', flicker: 0.08 }, { x: 2880, y: 1180, r: 260, color: '#f5b942', flicker: 0.35 },
+          { x: 3520, y: 790, r: 270, color: '#4ee47a', flicker: 0.1 }, { x: 4020, y: 390, r: 250, color: '#f5b942', flicker: 0.28 },
+          { x: 4960, y: 710, r: 300, color: '#4ee47a', flicker: 0.15 }
+        ],
+        graffiti: [{ x: 130, y: 1050, text: 'HYPER TUNNEL: CHAIN OVERHEAD PIPE SWINGS TO OUTRUN SPEEDEE!' }],
+        rects: [
+          { x: 0, y: 0, w: 5200, h: 60, style: 'metal' }, { x: 0, y: 0, w: 60, h: 1500, style: 'wall' }, { x: 5140, y: 0, w: 60, h: 1500, style: 'wall' }, { x: 0, y: 1410, w: 5200, h: 90, style: 'metal' },
+          { x: 60, y: 1270, w: 1500, h: 140, style: 'ground' }, { x: 520, y: 780, w: 420, h: 44, style: 'pipe' }, { x: 1080, y: 660, w: 420, h: 44, style: 'pipe' },
+          { x: 1480, y: 440, w: 340, h: 48, style: 'metal' }, { x: 1920, y: 860, w: 380, h: 550, style: 'wall' }, { x: 2300, y: 1270, w: 1120, h: 140, style: 'ground' },
+          { x: 2420, y: 540, w: 440, h: 44, style: 'pipe' }, { x: 3000, y: 580, w: 380, h: 44, style: 'pipe' }, { x: 3360, y: 900, w: 360, h: 510, style: 'wall' },
+          { x: 3720, y: 1270, w: 1020, h: 140, style: 'ground' }, { x: 3860, y: 470, w: 340, h: 48, style: 'metal' }, { x: 4040, y: 880, w: 320, h: 48, style: 'pipe' },
+          { x: 4700, y: 810, w: 440, h: 600, style: 'wall' }
+        ],
+        waypoints: [
+          { x: 360, y: 1220 }, { x: 740, y: 730 }, { x: 1280, y: 610 }, { x: 1640, y: 390 }, { x: 2100, y: 810 },
+          { x: 2880, y: 1220 }, { x: 2640, y: 490 }, { x: 3520, y: 850 }, { x: 4020, y: 420 }, { x: 4200, y: 830 }, { x: 4880, y: 760 }
+        ]
+      },
+      {
+        name: 'STAGE 10: TITAN CITADEL', theme: 'hunt', width: 5200, height: 1800, bgColor: '#0c0305',
+        spawn: { x: 180, y: 1460 }, hunterSpawn: { x: 1400, y: 1000 }, hunterStartWait: false, exitDoor: { x: 4950, y: 740, w: 78, h: 160 },
+        keys: [{ id: 0, x: 1260, y: 340, collected: false }, { id: 1, x: 2720, y: 1490, collected: false }, { id: 2, x: 3980, y: 360, collected: false }],
+        checkpoints: [{ x: 2050, y: 880, activated: false }, { x: 3480, y: 1020, activated: false }],
+        lights: [
+          { x: 220, y: 1400, r: 280, color: '#ff2a40', flicker: 0.3 }, { x: 1260, y: 320, r: 260, color: '#f5b942', flicker: 0.25 },
+          { x: 2050, y: 830, r: 280, color: '#4ee47a', flicker: 0.08 }, { x: 2720, y: 1450, r: 260, color: '#f5b942', flicker: 0.4 },
+          { x: 3480, y: 970, r: 280, color: '#4ee47a', flicker: 0.1 }, { x: 3980, y: 340, r: 260, color: '#f5b942', flicker: 0.28 },
+          { x: 4950, y: 790, r: 320, color: '#4ee47a', flicker: 0.15 }
+        ],
+        graffiti: [{ x: 130, y: 1330, text: 'TITAN CITADEL: STAY AIRBORNE WHEN THE GIANT SLAMS THE GROUND!' }],
+        rects: [
+          { x: 0, y: 0, w: 5200, h: 60, style: 'metal' }, { x: 0, y: 0, w: 60, h: 1800, style: 'wall' }, { x: 5140, y: 0, w: 60, h: 1800, style: 'wall' }, { x: 0, y: 1700, w: 5200, h: 100, style: 'metal' },
+          { x: 60, y: 1550, w: 1200, h: 150, style: 'ground' }, { x: 620, y: 1180, w: 340, h: 52, style: 'metal' }, { x: 1060, y: 1060, w: 460, h: 58, style: 'carnival' },
+          { x: 960, y: 680, w: 320, h: 50, style: 'pipe' }, { x: 1120, y: 400, w: 300, h: 48, style: 'metal' }, { x: 1840, y: 940, w: 420, h: 760, style: 'wall' },
+          { x: 2260, y: 1550, w: 1040, h: 150, style: 'ground' }, { x: 2420, y: 1140, w: 360, h: 50, style: 'metal' }, { x: 2460, y: 540, w: 400, h: 46, style: 'pipe' },
+          { x: 3300, y: 1080, w: 420, h: 620, style: 'wall' }, { x: 3720, y: 1550, w: 1040, h: 150, style: 'ground' }, { x: 3840, y: 420, w: 320, h: 48, style: 'metal' },
+          { x: 3880, y: 840, w: 340, h: 50, style: 'pipe' }, { x: 4320, y: 1100, w: 280, h: 50, style: 'metal' }, { x: 4720, y: 900, w: 420, h: 800, style: 'wall' }
+        ],
+        waypoints: [
+          { x: 360, y: 1500 }, { x: 780, y: 1130 }, { x: 1280, y: 1010 }, { x: 1260, y: 350 }, { x: 2050, y: 890 },
+          { x: 2720, y: 1500 }, { x: 2600, y: 1090 }, { x: 3480, y: 1030 }, { x: 3980, y: 370 }, { x: 4040, y: 790 }, { x: 4880, y: 850 }
         ]
       }
     ];
@@ -1582,10 +1735,8 @@
     c.save(); c.translate(x, y); c.scale(r / 12, r / 12);
     c.fillStyle = color; c.strokeStyle = '#000'; c.lineWidth = 2; c.lineJoin = 'round';
     const poly = pts => { c.beginPath(); c.moveTo(pts[0], pts[1]); for (let i = 2; i < pts.length; i += 2) c.lineTo(pts[i], pts[i + 1]); c.closePath(); c.fill(); c.stroke(); };
-    if (kind === 'cap') {
-      c.beginPath(); c.arc(0, -4, 11, Math.PI, 0); c.closePath(); c.fill(); c.stroke();
-      c.fillRect(facing > 0 ? 4 : -18, -6, 14, 4); c.strokeRect(facing > 0 ? 4 : -18, -6, 14, 4);
-    } else if (kind === 'cat') { poly([-11, -5, -10, -21, -1, -11]); poly([11, -5, 10, -21, 1, -11]); }
+    if (kind === 'cap') { c.beginPath(); c.arc(0, -4, 11, Math.PI, 0); c.closePath(); c.fill(); c.stroke(); c.fillRect(facing > 0 ? 4 : -18, -6, 14, 4); c.strokeRect(facing > 0 ? 4 : -18, -6, 14, 4); }
+    else if (kind === 'cat') { poly([-11, -5, -10, -21, -1, -11]); poly([11, -5, 10, -21, 1, -11]); }
     else if (kind === 'horns') { poly([-8, -8, -17, -23, -2, -12]); poly([8, -8, 17, -23, 2, -12]); }
     else if (kind === 'halo') { c.lineWidth = 3.5; c.strokeStyle = color; c.beginPath(); c.ellipse(0, -19, 11, 4, 0, 0, Math.PI * 2); c.stroke(); }
     else if (kind === 'ribbon') { poly([0, -12, -13, -20, -12, -7]); poly([0, -12, 13, -20, 12, -7]); c.beginPath(); c.arc(0, -12, 3.5, 0, Math.PI * 2); c.fill(); c.stroke(); }
@@ -1600,7 +1751,7 @@
   // =========================================================================
   class ParticleSystem {
     constructor() { this.clear(); }
-    clear() { this.items = []; this.slashes = []; this.rings = []; this.texts = []; }
+    clear() { this.items = []; this.slashes = []; this.rings = []; this.texts = []; this.preps = []; }
     emit(x, y, vx, vy, color, size, life, g = 420) {
       if (this.items.length >= (lowFx ? 140 : 420)) this.items.shift();
       this.items.push({ x, y, vx, vy, color, size, life, maxLife: life, g });
@@ -1614,34 +1765,30 @@
     }
     addSlashArc(x, y, angle, radius) { this.slashes.push({ x, y, angle, radius, life: 0.22, maxLife: 0.22 }); }
     ring(x, y, color, radius = 80, life = 0.35) { this.rings.push({ x, y, color, radius, life, maxLife: life }); }
+    prep(x, y, color, radius, dur) { this.preps.push({ x, y, color, radius, life: dur, maxLife: dur }); }
     text(x, y, str, color, size = 24) { this.texts.push({ x, y, str, color, size, life: 0.9, maxLife: 0.9 }); }
     update(dt) {
       let n = 0;
-      for (const p of this.items) {
-        p.life -= dt; if (p.life <= 0) continue;
-        p.vy += p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt; this.items[n++] = p;
-      }
+      for (const p of this.items) { p.life -= dt; if (p.life <= 0) continue; p.vy += p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt; this.items[n++] = p; }
       this.items.length = n;
-      for (const list of [this.slashes, this.rings, this.texts]) for (let i = list.length - 1; i >= 0; i--) { list[i].life -= dt; if (list[i].life <= 0) list.splice(i, 1); }
+      for (const list of [this.slashes, this.rings, this.texts, this.preps]) for (let i = list.length - 1; i >= 0; i--) { list[i].life -= dt; if (list[i].life <= 0) list.splice(i, 1); }
       for (const t of this.texts) t.y -= 46 * dt;
     }
     draw(c) {
-      for (const p of this.items) {
-        c.globalAlpha = clamp(p.life / p.maxLife, 0, 1); c.fillStyle = p.color;
-        c.fillRect(p.x - p.size * 0.8, p.y - p.size * 0.8, p.size * 1.6, p.size * 1.6);
-      }
-      for (const r of this.rings) {
-        const k = 1 - r.life / r.maxLife;
-        c.globalAlpha = 1 - k; c.strokeStyle = r.color; c.lineWidth = 7 * (1 - k) + 1;
-        c.beginPath(); c.arc(r.x, r.y, 8 + r.radius * k, 0, Math.PI * 2); c.stroke();
+      for (const p of this.items) { c.globalAlpha = clamp(p.life / p.maxLife, 0, 1); c.fillStyle = p.color; c.fillRect(p.x - p.size * 0.8, p.y - p.size * 0.8, p.size * 1.6, p.size * 1.6); }
+      for (const r of this.rings) { const k = 1 - r.life / r.maxLife; c.globalAlpha = 1 - k; c.strokeStyle = r.color; c.lineWidth = 7 * (1 - k) + 1; c.beginPath(); c.arc(r.x, r.y, 8 + r.radius * k, 0, Math.PI * 2); c.stroke(); }
+      for (const w of this.preps) {
+        const k = clamp(1 - w.life / w.maxLife, 0, 1);
+        c.globalAlpha = 0.72; c.strokeStyle = w.color; c.lineWidth = 3; c.setLineDash([8, 6]);
+        c.beginPath(); c.arc(w.x, w.y, w.radius, 0, Math.PI * 2); c.stroke(); c.setLineDash([]);
+        c.globalAlpha = 0.25; c.fillStyle = w.color;
+        c.beginPath(); c.arc(w.x, w.y, w.radius * k, 0, Math.PI * 2); c.fill();
       }
       for (const s of this.slashes) {
         const a = clamp(s.life / s.maxLife, 0, 1);
         c.globalAlpha = a; c.lineCap = 'round';
-        c.strokeStyle = '#ff2a40'; c.lineWidth = 18 * a;
-        c.beginPath(); c.arc(s.x, s.y, s.radius, s.angle - 0.95, s.angle + 0.95); c.stroke();
-        c.strokeStyle = '#fff'; c.lineWidth = 6 * a;
-        c.beginPath(); c.arc(s.x, s.y, s.radius - 4, s.angle - 0.75, s.angle + 0.75); c.stroke();
+        c.strokeStyle = '#ff2a40'; c.lineWidth = 18 * a; c.beginPath(); c.arc(s.x, s.y, s.radius, s.angle - 0.95, s.angle + 0.95); c.stroke();
+        c.strokeStyle = '#fff'; c.lineWidth = 6 * a; c.beginPath(); c.arc(s.x, s.y, s.radius - 4, s.angle - 0.75, s.angle + 0.75); c.stroke();
       }
       c.textAlign = 'center'; c.lineWidth = 5; c.strokeStyle = '#000';
       for (const t of this.texts) {
@@ -1664,9 +1811,7 @@
       this.arms = { left: this.createArm('left', -8, -4), right: this.createArm('right', 8, -4) };
       this.resetAt(x, y);
     }
-    createArm(side, offX, offY) {
-      return { side, shoulderOffX: offX, shoulderOffY: offY, hx: 0, hy: 0, ex: 0, ey: 0, gripping: false, gripX: 0, gripY: 0, maxLen: 132, l1: 66, l2: 66, pushForceX: 0, pushForceY: 0 };
-    }
+    createArm(side, offX, offY) { return { side, shoulderOffX: offX, shoulderOffY: offY, hx: 0, hy: 0, ex: 0, ey: 0, gripping: false, gripX: 0, gripY: 0, maxLen: 132, l1: 66, l2: 66, pushForceX: 0, pushForceY: 0 }; }
     resetAt(x, y) {
       this.x = x; this.y = y; this.vx = 0; this.vy = 0; this.health = this.maxHealth;
       this.grounded = false; this.coyoteTimer = 0; this.jumpCooldown = 0; this.jumpBuffer = 0; this.hitFlash = 0; this.invuln = 0;
@@ -1714,10 +1859,8 @@
       if (this.airGrace > 0) this.airGrace -= dt;
       this.groundTime = this.grounded ? this.groundTime + dt : 0;
       if (this.groundTime > 0.3) this.combo = 0;
-
       if (this.slow > 0) {
-        this.slow -= dt;
-        ctrl = Object.assign({}, ctrl, { leanX: ctrl.leanX * 0.4 });
+        this.slow -= dt; ctrl = Object.assign({}, ctrl, { leanX: ctrl.leanX * 0.4 });
         this.vx *= Math.pow(0.12, dt); if (this.vy < 0) this.vy *= Math.pow(0.25, dt);
       }
       this.vy += 980 * dt;
@@ -1726,13 +1869,10 @@
       if (ctrl.leanY > 0.25) this.vy += 280 * dt;
       this.vx *= Math.pow(this.grounded ? 0.12 : 0.74, dt);
       this.vy *= Math.pow(0.89, dt);
-
       this.updateArm(this.arms.left, ctrl.leftHold, ctrl.aimX, ctrl.aimY, dt, level, fx);
       this.updateArm(this.arms.right, ctrl.rightHold, ctrl.aimX, ctrl.aimY, dt, level, fx);
-
       if (Math.abs(this.vx) > 35) this.facing = Math.sign(this.vx);
       else if (Math.abs(ctrl.aimX - this.x) > 15) this.facing = Math.sign(ctrl.aimX - this.x);
-
       const speed = Math.hypot(this.vx, this.vy), cap = 1450 + Math.min(this.combo, 8) * 35;
       if (speed > cap) { this.vx = (this.vx / speed) * cap; this.vy = (this.vy / speed) * cap; }
       this.x += this.vx * dt; this.y += this.vy * dt;
@@ -1744,30 +1884,25 @@
     }
     solveArms() {
       for (const side of ['left', 'right']) {
-        const a = this.arms[side];
-        const ik = solve2BoneIK(this.x + a.shoulderOffX, this.y + a.shoulderOffY, a.hx, a.hy, a.l1, a.l2, side === 'left' ? -1 : 1);
+        const a = this.arms[side], ik = solve2BoneIK(this.x + a.shoulderOffX, this.y + a.shoulderOffY, a.hx, a.hy, a.l1, a.l2, side === 'left' ? -1 : 1);
         a.ex = ik.ex; a.ey = ik.ey;
       }
     }
     updateArm(arm, holding, aimX, aimY, dt, level, fx) {
       const sx = this.x + arm.shoulderOffX, sy = this.y + arm.shoulderOffY;
       let offX = aimX - sx, offY = aimY - sy;
-      const offDist = Math.hypot(offX, offY) || 1;
-      const dirX = offX / offDist, dirY = offY / offDist;
+      const offDist = Math.hypot(offX, offY) || 1, dirX = offX / offDist, dirY = offY / offDist;
       if (offDist > arm.maxLen) { offX = dirX * arm.maxLen; offY = dirY * arm.maxLen; }
-
       if (!holding) {
         if (arm.gripping) {
           arm.gripping = false;
           const sp = Math.hypot(this.vx, this.vy);
           if (sp > 220) { const b = 1.14 + Math.min(this.combo, 8) * 0.012; this.vx *= b; this.vy *= b; }
-          this.airGrace = 1.2;
-          fx({ e: 'release', x: arm.hx, y: arm.hy, fast: sp > 450 ? 1 : 0 });
+          this.airGrace = 1.2; fx({ e: 'release', x: arm.hx, y: arm.hy, fast: sp > 450 ? 1 : 0 });
         }
         arm.pushForceX = 0; arm.pushForceY = 0;
         const k = Math.min(1, 18 * dt);
-        arm.hx = lerp(arm.hx, sx + offX * 0.45 + arm.shoulderOffX * 1.4, k);
-        arm.hy = lerp(arm.hy, sy + offY * 0.45 + 22, k);
+        arm.hx = lerp(arm.hx, sx + offX * 0.45 + arm.shoulderOffX * 1.4, k); arm.hy = lerp(arm.hy, sy + offY * 0.45 + 22, k);
         return;
       }
       if (!arm.gripping) {
@@ -1806,8 +1941,7 @@
     collide(rects, fx) {
       this.grounded = false;
       for (const r of rects) {
-        const cp = closestPointOnRect(this.x, this.y, r);
-        const dx = this.x - cp.x, dy = this.y - cp.y, d = Math.hypot(dx, dy);
+        const cp = closestPointOnRect(this.x, this.y, r), dx = this.x - cp.x, dy = this.y - cp.y, d = Math.hypot(dx, dy);
         if (d >= this.radius) continue;
         if (d > 0.0001) {
           const nx = dx / d, ny = dy / d;
@@ -1819,8 +1953,7 @@
           }
           if (ny < -0.55) this.grounded = true;
         } else {
-          const left = this.x - r.x, right = r.x + r.w - this.x, top = this.y - r.y, bottom = r.y + r.h - this.y;
-          const m = Math.min(left, right, top, bottom);
+          const left = this.x - r.x, right = r.x + r.w - this.x, top = this.y - r.y, bottom = r.y + r.h - this.y, m = Math.min(left, right, top, bottom);
           if (m === top) { this.y = r.y - this.radius; this.vy = Math.min(0, this.vy); this.grounded = true; }
           else if (m === bottom) { this.y = r.y + r.h + this.radius; this.vy = Math.max(0, this.vy); }
           else if (m === left) { this.x = r.x - this.radius; this.vx = Math.min(0, this.vx); }
@@ -1880,22 +2013,27 @@
       c.beginPath(); c.arc(arm.hx, arm.hy, arm.gripping ? 8 : 6.5, 0, Math.PI * 2); c.fill(); c.stroke();
     }
   }
-
-  // =========================================================================
-  // HUNTER TYPES & HUNTER CLASS
+// === PART 2/5 END ===
+// =========================================================================
+  // 10 HUNTERS (5 UPGRADED CLASSICS + 5 NEW HUNTERS)
   // =========================================================================
   const KINDS = [
-    { name: '影這い', desc: 'バランス型。能力「突進」で一気に距離を詰める。', sp: '突進', spCd: 2.6, speed: 1, move: 1.18, range: 215, dmg: 38, atkCd: 0.65, body: '#140a1a', arm: '#241225', eye: '#ff9922' },
-    { name: '怪力', desc: '重い一撃で足は遅め。能力「地響き」は周りをまとめて攻撃。', sp: '地響き', spCd: 6, speed: 0.88, move: 1.08, range: 240, dmg: 48, atkCd: 0.95, body: '#1c2b22', arm: '#2c4434', eye: '#b6ff3b' },
-    { name: '蜘蛛女', desc: '腕が長く素早い。能力「糸」で離れた相手の動きを鈍らせる。', sp: '糸', spCd: 4, speed: 1.05, move: 1.25, range: 200, dmg: 30, atkCd: 0.55, body: '#231030', arm: '#3b1c4e', eye: '#ff4fd8' },
-    { name: '亡霊', desc: '足がなく宙をただよう。能力「瞬間移動」で狙った方向へ跳ぶ。', sp: '瞬間移動', spCd: 4.5, speed: 0.96, move: 1.15, range: 205, dmg: 34, atkCd: 0.7, body: '#6f8fa8', arm: '#9fc0d6', eye: '#8ff6ff' },
-    { name: '深淵の王', desc: '最後の鬼。能力「咆哮」で近くの相手の手を離させ、足を鈍らせる。', sp: '咆哮', spCd: 7, speed: 1.06, move: 1.2, range: 230, dmg: 40, atkCd: 0.7, body: '#2a0710', arm: '#4a0d1c', eye: '#ffdd33' }
+    { name: 'タックル',   roleTag: '接近・奇襲型', desc: '低い姿勢と影まといで高速突進。体当たりで弾き飛ばし＋20ダメージ。接近時は赤い予兆が光る。', sp: 'シャドウタックル', spCd: 3.4, speed: 1.04, move: 1.20, range: 215, dmg: 38, atkCd: 0.62, stats: [4, 3, 4], body: '#140a1a', arm: '#241225', eye: '#ff9922' },
+    { name: 'シュタイン', roleTag: '怪力・重撃型', desc: 'フランケン風の怪力鬼。長いリーチと高火力。能力は0.38s電流予兆後に周囲225pxへ強衝撃波（後隙あり）。', sp: 'メガスマッシュ', spCd: 6.2, speed: 0.90, move: 1.08, range: 260, dmg: 52, atkCd: 0.98, stats: [2, 5, 2], body: '#1c2b22', arm: '#2c4434', eye: '#b6ff3b' },
+    { name: 'スパイデー', roleTag: '壁移動・拘束型', desc: '人間が刺さった蜘蛛鬼。素早い壁登りと拘束糸に加え、回避可能な蜘蛛の巣罠（最大2個）を設置。', sp: 'スパイダーウェブ', spCd: 4.2, speed: 1.08, move: 1.28, range: 205, dmg: 30, atkCd: 0.55, stats: [4, 2, 4], body: '#231030', arm: '#3b1c4e', eye: '#ff4fd8' },
+    { name: 'ポリー',     roleTag: '浮遊・奇襲型', desc: '顔付きポリ袋の怪異。宙を漂い、0.28sの不気味な膨張予兆のあと壁を避けて瞬間移動＋着地周囲を鈍化。', sp: 'ポルターワープ', spCd: 4.6, speed: 0.98, move: 1.16, range: 210, dmg: 34, atkCd: 0.68, stats: [3, 3, 4], body: '#d8e0e8', arm: '#b9c6d4', eye: '#22ffff' },
+    { name: 'シャウト',   roleTag: '最強・狂乱型', desc: '向きを変えると赤い大口が開く。0.28s予兆の広範囲咆哮＋5秒間「狂乱状態」（高速・連撃／終了後息切れ）。', sp: 'アビスシャウト', spCd: 8.0, speed: 1.06, move: 1.20, range: 235, dmg: 42, atkCd: 0.70, stats: [4, 4, 4], body: '#2a0710', arm: '#520c1e', eye: '#ffdd33' },
+    { name: 'ザ・リング', roleTag: '瞬間移動型',   desc: '呪いの瞬間移動型。0.35s前に移動先へ紫の予兆リングを出してから安全地点へ最大340pxワープ（連続使用不可）。', sp: 'カースワープ', spCd: 5.2, speed: 0.98, move: 1.16, range: 210, dmg: 36, atkCd: 0.68, stats: [4, 3, 4], body: '#12101a', arm: '#272336', eye: '#d888ff' },
+    { name: 'ストーカー', roleTag: '追跡特化型',   desc: '逃げる役の移動痕跡（時間経過で消える足跡と方向）を読み取る。発動中5秒間は足が速くなり痕跡が鮮明化。', sp: 'ブラッドトレース', spCd: 6.5, speed: 1.02, move: 1.18, range: 215, dmg: 34, atkCd: 0.62, stats: [4, 3, 5], body: '#141e18', arm: '#223629', eye: '#4ee47a' },
+    { name: 'トラッパー', roleTag: '罠設置型',     desc: '足場の上に金属トラバサミを最大3個設置。見つけて飛び越えれば回避可能だが、踏むと18ダメージ＋2.2s拘束。', sp: 'ベアトラップ', spCd: 3.8, speed: 0.97, move: 1.15, range: 210, dmg: 35, atkCd: 0.68, stats: [3, 3, 4], body: '#241a12', arm: '#453222', eye: '#ffaa33' },
+    { name: 'スピーデー', roleTag: '高速追跡型',   desc: '3秒間1.52倍の超高速移動（旋回はやや鈍くなる）。終了後は1.1秒間の疲労状態になり減速する。', sp: 'ハイパードライブ', spCd: 6.8, speed: 1.06, move: 1.22, range: 205, dmg: 30, atkCd: 0.55, stats: [5, 2, 4], body: '#2e0a14', arm: '#661428', eye: '#45e6ff' },
+    { name: 'タイタン',   roleTag: '重量・高リーチ型', desc: '全鬼最長295pxリーチ＆50ダメージの巨人。移動と旋回は重め。能力は0.42s溜め後260px地震衝撃波。', sp: 'タイタンクエイク', spCd: 6.5, speed: 0.84, move: 1.04, range: 295, dmg: 50, atkCd: 1.05, stats: [1, 5, 2], body: '#222126', arm: '#3f3d47', eye: '#ff4838' }
   ];
   const validKind = k => Number.isInteger(k) && k >= 0 && k < KINDS.length;
 
   class Hunter {
     constructor(x, y, waitInitially, skin, kind = 0, climb = false) {
-      this.radius = 28; this.skin = skin || DEFAULT_SKIN.hunter;
+      this.skin = skin || DEFAULT_SKIN.hunter;
       this.arms = [{}, {}];
       this.setKind(kind);
       this.rig = null;
@@ -1906,41 +2044,102 @@
       }
       this.reset(x, y, waitInitially);
     }
-    setKind(k) { this.kind = validKind(k) ? k : 0; this.type = KINDS[this.kind]; }
+    setKind(k) {
+      this.kind = validKind(k) ? k : 0;
+      this.type = KINDS[this.kind];
+      this.radius = this.kind === 9 ? 34 : 28;
+      if (this.rig) this.rig.radius = this.radius;
+    }
     col(part) { const v = this.skin[part]; return v === DEFAULT_SKIN.hunter[part] ? this.type[part] : v; }
     release() { if (this.rig) this.rig.release(); }
     reset(x, y, waitInitially = false) {
-      this.x = x; this.y = y; this.vx = 0; this.vy = 0; this.facing = -1; this.grounded = false;
+      this.x = x; this.y = y; this.vx = 0; this.vy = 0; this.facing = -1; this.lastFacing = -1; this.grounded = false;
       this.state = waitInitially ? 'WAIT' : 'PATROL'; this.stateTimer = 0; this.patrolIndex = 0; this.stepPhase = 0; this.headTwitch = 0;
       this.screechCooldown = 0; this.attackCooldown = 0; this.lungeCooldown = 0; this.lungeTimer = 0; this.slashActiveTimer = 0; this.slashAngle = 0;
+      this.spWindup = 0; this.spAngle = 0; this.spWx = x; this.spWy = y; this.spPending = null;
+      this.slashWindup = 0; this.slashPending = null;
+      this.boostTimer = 0; this.fatigueTimer = 0; this.enrageTimer = 0; this.senseTimer = 0; this.recoverTimer = 0; this.mouthOpenTimer = 0;
+      this.tackleHitAt = new Map();
       this.lastKnownX = x; this.lastKnownY = y;
       for (const a of this.arms) { a.hx = x; a.hy = y; a.tx = x; a.ty = y; }
       if (this.rig) this.rig.resetAt(x, y);
     }
+    speedMul() {
+      let m = this.type.speed;
+      if (this.lungeTimer > 0) m *= 1.42;
+      if (this.boostTimer > 0) m *= 1.52;
+      if (this.fatigueTimer > 0) m *= 0.68;
+      if (this.enrageTimer > 0) m *= 1.18;
+      if (this.senseTimer > 0) m *= 1.16;
+      if (this.spWindup > 0 || this.recoverTimer > 0 || this.slashWindup > 0) m *= 0.45;
+      return m;
+    }
     tickTimers(dt) {
       this.stateTimer -= dt;
-      for (const k of ['attackCooldown', 'lungeCooldown', 'lungeTimer', 'slashActiveTimer', 'screechCooldown']) if (this[k] > 0) this[k] -= dt;
-      this.headTwitch = Math.sin(GameState.time * 25) * (this.state === 'CHASE' || this.slashActiveTimer > 0 ? 0.22 : 0.06);
+      if (this.facing !== this.lastFacing) {
+        this.lastFacing = this.facing;
+        if (this.kind === 4) this.mouthOpenTimer = 0.45;
+      }
+      if (this.boostTimer > 0) {
+        this.boostTimer -= dt;
+        if (this.boostTimer <= 0) { this.boostTimer = 0; this.fatigueTimer = 1.1; }
+      }
+      if (this.enrageTimer > 0) {
+        this.enrageTimer -= dt;
+        if (this.enrageTimer <= 0) { this.enrageTimer = 0; this.recoverTimer = 0.5; }
+      }
+      for (const k of ['attackCooldown', 'lungeCooldown', 'lungeTimer', 'slashActiveTimer', 'screechCooldown', 'fatigueTimer', 'senseTimer', 'recoverTimer', 'mouthOpenTimer']) {
+        if (this[k] > 0) this[k] = Math.max(0, this[k] - dt);
+      }
+      if (this.spWindup > 0) {
+        this.spWindup -= dt;
+        if (this.spWindup <= 0) {
+          this.spWindup = 0;
+          if (this.spPending) { const p = this.spPending; this.spPending = null; this.finishSpecial(p); }
+        }
+      }
+      if (this.slashWindup > 0) {
+        this.slashWindup -= dt;
+        if (this.slashWindup <= 0) {
+          this.slashWindup = 0;
+          if (this.slashPending) { const p = this.slashPending; this.slashPending = null; this.executeSlash(p.angle, p.runners, p.fx, p.posAt); }
+        }
+      }
+      this.headTwitch = Math.sin(GameState.time * 25) * (this.state === 'CHASE' || this.slashActiveTimer > 0 || this.enrageTimer > 0 ? 0.22 : 0.06);
     }
     slash(angle, runners, fx, posAt = r => r) {
-      if (this.attackCooldown > 0) return;
+      if (this.attackCooldown > 0 || this.slashWindup > 0 || this.spWindup > 0) return;
       const T = this.type, df = this.isAi ? (AI_DIFFS[this.aiDiff] || AI_DIFFS.normal) : AI_DIFFS.normal;
-      this.attackCooldown = T.atkCd * df.atkCdMul; this.slashActiveTimer = 0.22; this.slashAngle = angle;
+      const cdMul = (this.enrageTimer > 0 ? 0.8 : 1) * df.atkCdMul;
+      this.attackCooldown = T.atkCd * cdMul;
+      if (this.kind === 9 && !this.isAi) {
+        // Titan's massive reach gets a readable 0.20s telegraph for human players too
+        this.slashWindup = 0.20; this.slashAngle = angle;
+        this.facing = Math.cos(angle) >= 0 ? 1 : -1;
+        this.slashPending = { angle, runners, fx, posAt };
+        fx({ e: 'sp_prep', kind: 99, x: this.x, y: this.y, wx: this.x + Math.cos(angle) * T.range * 0.5, wy: this.y + Math.sin(angle) * T.range * 0.5, dur: 0.20 });
+        return;
+      }
+      this.executeSlash(angle, runners, fx, posAt);
+    }
+    executeSlash(angle, runners, fx, posAt = r => r) {
+      const T = this.type, df = this.isAi ? (AI_DIFFS[this.aiDiff] || AI_DIFFS.normal) : AI_DIFFS.normal;
+      this.slashActiveTimer = 0.22; this.slashAngle = angle;
       this.facing = Math.cos(angle) >= 0 ? 1 : -1;
-      this.vx += Math.cos(angle) * 230; this.vy += Math.sin(angle) * 140;
+      this.vx += Math.cos(angle) * (this.kind === 9 ? 170 : 230); this.vy += Math.sin(angle) * 140;
       const tx = this.x + Math.cos(angle) * T.range, ty = this.y + Math.sin(angle) * T.range;
       this.arms[0].hx = tx; this.arms[0].hy = ty;
       let hit = 0; const near = [];
       for (const r of runners) {
         const p = posAt(r);
         const d = pointToSegmentDist(p.x, p.y, this.x, this.y, tx, ty).d;
-        if (d <= r.radius + 36 && r.invuln <= 0) { hit++; near.push([r, true]); }
-        else if (d <= r.radius + 110) near.push([r, false]);
+        if (d <= r.radius + (this.kind === 9 ? 42 : 36) && r.invuln <= 0) { hit++; near.push([r, true]); }
+        else if (d <= r.radius + 115) near.push([r, false]);
       }
-      fx({ e: 'slash', x: this.x, y: this.y, a: angle, hit });
+      fx({ e: 'slash', x: this.x, y: this.y, a: angle, hit, reach: T.range });
       const dmg = Math.round(T.dmg * df.dmgMul);
       for (const [r, isHit] of near) {
-        if (isHit) this.damage(r, dmg, Math.cos(angle) * 430, Math.sin(angle) * 260 - 180, fx);
+        if (isHit) this.damage(r, dmg, Math.cos(angle) * (this.kind === 1 || this.kind === 9 ? 520 : 430), Math.sin(angle) * 260 - 180, fx);
         else fx({ e: 'dodge', x: r.x, y: r.y - 40 }, r);
       }
     }
@@ -1948,45 +2147,129 @@
       r.health = Math.max(0, r.health - dmg); r.vx += kx; r.vy += ky; r.hitFlash = 0.25; r.invuln = 0.35; r.combo = 0; r.release();
       fx({ e: 'hurt', x: r.x, y: r.y, kx, ky, dmg }, r);
     }
+    findSafeWarp(ox, oy, angle, maxD, level) {
+      const c = Math.cos(angle), s = Math.sin(angle);
+      for (let d = maxD; d >= 45; d -= 15) {
+        const nx = ox + c * d, ny = oy + s * d;
+        if (nx < this.radius + 6 || ny < this.radius + 6 || nx > level.width - this.radius - 6 || ny > level.height - this.radius - 6) continue;
+        if (level.rects.some(r => { const p = closestPointOnRect(nx, ny, r); return Math.hypot(nx - p.x, ny - p.y) < this.radius + 2; })) continue;
+        return { x: nx, y: ny };
+      }
+      return { x: ox, y: oy };
+    }
+    findTrapSpot(ox, oy, level) {
+      let bestY = null;
+      for (const r of level.rects) {
+        if (ox >= r.x + 14 && ox <= r.x + r.w - 14 && r.y >= oy - 12 && r.y <= oy + 140) {
+          if (bestY === null || r.y < bestY) bestY = r.y;
+        }
+      }
+      const tx = clamp(ox, 40, level.width - 40), ty = bestY !== null ? bestY - 6 : clamp(oy + this.radius - 4, 40, level.height - 40);
+      if (level.rects.some(r => tx >= r.x && tx <= r.x + r.w && ty >= r.y && ty <= r.y + r.h)) return null;
+      return { x: tx, y: ty };
+    }
     special(angle, level, runners, fx, cooldownScale = 1, posAt = r => r) {
-      if (this.lungeCooldown > 0) return;
+      if (this.lungeCooldown > 0 || this.spWindup > 0) return;
       this.lungeCooldown = this.type.spCd * cooldownScale;
+      const ox = this.x, oy = this.y;
+      this.facing = Math.cos(angle) >= 0 ? 1 : -1;
+      const prepDurs = { 0: 0.14, 1: 0.38, 3: 0.28, 4: 0.28, 5: 0.35, 9: 0.42 };
+      const dur = prepDurs[this.kind] || 0;
+      let wx = ox, wy = oy;
+      if (this.kind === 3 || this.kind === 5) {
+        const w = this.findSafeWarp(ox, oy, angle, this.kind === 5 ? 340 : 280, level);
+        wx = w.x; wy = w.y;
+      }
+      const p = { angle, level, runners, fx, posAt, wx, wy };
+      if (dur > 0) {
+        this.spWindup = dur; this.spAngle = angle; this.spWx = wx; this.spWy = wy; this.spPending = p;
+        fx({ e: 'sp_prep', kind: this.kind, x: ox, y: oy, wx, wy, dur });
+        return;
+      }
+      this.finishSpecial(p);
+    }
+    finishSpecial(p) {
+      const { angle, level, runners, fx, posAt, wx, wy } = p;
       const c = Math.cos(angle), s = Math.sin(angle), ox = this.x, oy = this.y;
-      this.facing = c >= 0 ? 1 : -1;
       let x2 = ox, y2 = oy;
-      const hit = [], slow = (r, t) => { r.slow = t; r.release(); fx({ e: 'slow', x: r.x, y: r.y, dur: t }, r); };
+      const slow = (r, t) => { r.slow = Math.max(r.slow, t); r.release(); fx({ e: 'slow', x: r.x, y: r.y, dur: t }, r); };
       if (this.kind === 0) {
-        this.lungeTimer = 0.9; this.release();
-        this.vx += c * 420; this.vy += s * 260 - 110;
+        this.lungeTimer = 0.95; this.release();
+        this.vx = c * 560; this.vy = s * 300 - 40;
       } else if (this.kind === 1) {
-        for (const r of runners) { const p = posAt(r); if (r.invuln <= 0 && dist(ox, oy, p.x, p.y) < 200) hit.push(r); }
-        for (const r of hit) this.damage(r, 26, Math.sign(r.x - ox || 1) * 380, -460, fx);
+        const hit = [];
+        for (const r of runners) { const rp = posAt(r); if (r.invuln <= 0 && dist(ox, oy, rp.x, rp.y) < 225) hit.push(r); }
+        for (const r of hit) this.damage(r, 34, Math.sign(r.x - ox || 1) * 440, -510, fx);
+        this.recoverTimer = 0.35;
       } else if (this.kind === 2) {
-        x2 = ox + c * 460; y2 = oy + s * 460;
+        x2 = ox + c * 480; y2 = oy + s * 480;
         let best = null, t = 2;
         for (const r of runners) {
-          const p = posAt(r);
-          const seg = pointToSegmentDist(p.x, p.y, ox, oy, x2, y2);
-          if (seg.d < r.radius + 26 && seg.t < t && hasLineOfSight(ox, oy, p.x, p.y, level.rects)) { best = r; t = seg.t; }
+          const rp = posAt(r), seg = pointToSegmentDist(rp.x, rp.y, ox, oy, x2, y2);
+          if (seg.d < r.radius + 26 && seg.t < t && hasLineOfSight(ox, oy, rp.x, rp.y, level.rects)) { best = r; t = seg.t; }
         }
-        if (best) { const bp = posAt(best); x2 = bp.x; y2 = bp.y; slow(best, 2.5); }
+        if (best) { const bp = posAt(best); x2 = bp.x; y2 = bp.y; slow(best, 2.8); }
+        if (runners.length || GameState.netMode !== 'guest') {
+          const spot = this.findTrapSpot(best ? x2 : ox + c * 150, best ? y2 : oy + s * 150, level);
+          if (spot) addTrap('web', spot.x, spot.y, this);
+        }
       } else if (this.kind === 3) {
-        for (let d = 300; d > 30; d -= 15) {
-          const nx = ox + c * d, ny = oy + s * d;
-          if (nx < this.radius || ny < this.radius || nx > level.width - this.radius || ny > level.height - this.radius) continue;
-          if (level.rects.some(r => { const p = closestPointOnRect(nx, ny, r); return Math.hypot(nx - p.x, ny - p.y) < this.radius; })) continue;
-          this.x = nx; this.y = ny; this.vx = c * 120; this.vy = 0; this.release(); break;
-        }
+        const dest = this.findSafeWarp(ox, oy, angle, 280, level);
+        this.x = dest.x; this.y = dest.y; this.vx = c * 110; this.vy = 0; this.release();
         x2 = this.x; y2 = this.y;
-      } else {
-        for (const r of runners) { const p = posAt(r); if (dist(ox, oy, p.x, p.y) < 420) slow(r, 1.4); }
+        for (const r of runners) { const rp = posAt(r); if (dist(x2, y2, rp.x, rp.y) < 150) slow(r, 1.2); }
+      } else if (this.kind === 4) {
+        this.enrageTimer = 5.0; this.mouthOpenTimer = 0.8;
+        for (const r of runners) { const rp = posAt(r); if (dist(ox, oy, rp.x, rp.y) < 400) slow(r, 1.4); }
+      } else if (this.kind === 5) {
+        const dest = this.findSafeWarp(ox, oy, angle, 340, level);
+        this.x = dest.x; this.y = dest.y; this.vx = 0; this.vy = 0; this.release();
+        this.recoverTimer = 0.22;
+        x2 = this.x; y2 = this.y;
+      } else if (this.kind === 6) {
+        this.senseTimer = 5.0;
+      } else if (this.kind === 7) {
+        if (runners.length || GameState.netMode !== 'guest') {
+          const spot = this.findTrapSpot(ox + this.facing * 24, oy, level);
+          if (spot) { addTrap('trap', spot.x, spot.y, this); x2 = spot.x; y2 = spot.y; }
+        }
+      } else if (this.kind === 8) {
+        this.boostTimer = 3.0; this.fatigueTimer = 0;
+      } else if (this.kind === 9) {
+        const hit = [];
+        for (const r of runners) { const rp = posAt(r); if (r.invuln <= 0 && dist(ox, oy, rp.x, rp.y) < 260) hit.push(r); }
+        for (const r of hit) { this.damage(r, 30, Math.sign(r.x - ox || 1) * 460, -480, fx); slow(r, 1.2); }
+        this.recoverTimer = 0.45;
       }
       fx({ e: 'special', kind: this.kind, x: ox, y: oy, x2, y2 });
     }
+    checkTackleCollision(runners, fx) {
+      if (this.kind !== 0 || this.lungeTimer <= 0.15) return;
+      const now = GameState.time;
+      for (const r of runners) {
+        if (r.invuln > 0) continue;
+        if (now - (this.tackleHitAt.get(r) || 0) < 0.7) continue;
+        if (dist(this.x, this.y, r.x, r.y) < this.radius + r.radius + 10) {
+          this.tackleHitAt.set(r, now);
+          this.damage(r, 20, Math.sign(this.vx || this.facing) * 420, -240, fx);
+        }
+      }
+    }
     climbStep(dt, ctrl, level, fx) {
-      const g = this.rig, k = this.type.move * (this.lungeTimer > 0 ? 1.5 : 1);
+      const g = this.rig;
+      let k = this.type.move * (this.lungeTimer > 0 ? 1.45 : 1);
+      if (this.boostTimer > 0) k *= 1.48;
+      if (this.fatigueTimer > 0) k *= 0.68;
+      if (this.enrageTimer > 0) k *= 1.18;
+      if (this.senseTimer > 0) k *= 1.16;
+      if (this.spWindup > 0 || this.recoverTimer > 0 || this.slashWindup > 0) k *= 0.45;
       g.x = this.x; g.y = this.y; g.vx = this.vx; g.vy = this.vy;
-      g.step(dt, Object.assign({}, ctrl, { leanX: ctrl.leanX * k }), level, fx);
+      // Polly (kind 3) glides slightly lighter in air without bypassing walls
+      if (this.kind === 3 && !g.grounded && g.vy > 0) g.vy -= 260 * dt;
+      // Speedee during Hyper Drive or Titan have slightly heavier turn inertia
+      let leanX = ctrl.leanX * k;
+      if (this.boostTimer > 0 || this.kind === 9) leanX *= 0.85;
+      g.step(dt, Object.assign({}, ctrl, { leanX }), level, fx);
       this.x = g.x; this.y = g.y; this.vx = g.vx; this.vy = g.vy; this.grounded = g.grounded;
       if (Math.abs(ctrl.leanX) > 0.1) this.facing = Math.sign(ctrl.leanX);
       else if (Math.abs(this.vx) > 35) this.facing = Math.sign(this.vx);
@@ -1994,12 +2277,13 @@
     }
     humanStep(dt, ctrl, level, runners, fx, posAt = r => r) {
       this.tickTimers(dt);
-      this.state = this.lungeTimer > 0 ? 'CHASE' : 'PATROL';
+      this.state = (this.lungeTimer > 0 || this.boostTimer > 0 || this.enrageTimer > 0) ? 'CHASE' : (this.spWindup > 0 || this.slashWindup > 0) ? 'WINDUP' : 'PATROL';
       const atk = () => Math.atan2((ctrl.atkY ?? ctrl.aimY) - this.y, (ctrl.atkX ?? ctrl.aimX) - this.x);
       if (this.rig) {
         this.climbStep(dt, ctrl, level, fx);
         if (ctrl.lunge) this.special(atk(), level, runners, fx, 1, posAt);
         if (ctrl.slash) this.slash(atk(), runners, fx, posAt);
+        this.checkTackleCollision(runners, fx);
         this.animateArms(dt);
         if (this.slashActiveTimer <= 0) {
           if (ctrl.rightHold) { this.arms[0].hx = this.rig.arms.right.hx; this.arms[0].hy = this.rig.arms.right.hy; }
@@ -2007,18 +2291,20 @@
         }
         return;
       }
-      const top = (this.lungeTimer > 0 ? 520 : 395) * this.type.speed;
-      if (Math.abs(ctrl.leanX) > 0.1) { this.facing = Math.sign(ctrl.leanX); this.vx = lerp(this.vx, ctrl.leanX * top, Math.min(1, 10 * dt)); }
-      else this.vx *= Math.pow(0.08, dt);
+      const top = 395 * this.speedMul();
+      const turnAccel = this.kind === 9 ? 4.5 : this.boostTimer > 0 ? 5.2 : 10;
+      if (Math.abs(ctrl.leanX) > 0.1) { this.facing = Math.sign(ctrl.leanX); this.vx = lerp(this.vx, ctrl.leanX * top, Math.min(1, turnAccel * dt)); }
+      else this.vx *= Math.pow(this.boostTimer > 0 ? 0.35 : 0.08, dt);
       if (ctrl.jump || ctrl.leanY < -0.35) {
         if (this.wallAhead(level, 20)) this.vy = lerp(this.vy, -390, Math.min(1, 10 * dt));
         else if (this.grounded) { this.vy = -660; this.grounded = false; fx({ e: 'jump', x: this.x, y: this.y + 30 }); }
       }
       if (ctrl.leanY > 0.35) this.vy += 450 * dt;
-      this.vy += 880 * dt;
+      this.vy += (this.kind === 3 ? 680 : 880) * dt;
       this.collide(dt, level);
       if (ctrl.lunge) this.special(atk(), level, runners, fx, 1, posAt);
       if (ctrl.slash) this.slash(atk(), runners, fx, posAt);
+      this.checkTackleCollision(runners, fx);
       this.animateArms(dt);
     }
     aiStep(dt, level, runners, fx) {
@@ -2037,6 +2323,14 @@
         this.lastKnownX = target.x + (this.aiDiff === 'extra' ? clamp(target.vx * 0.18, -90, 90) : 0);
         this.lastKnownY = target.y;
       }
+      // Stalker AI follows recent scent crumbs during SEARCH
+      if (this.kind === 6 && !canSee && World.crumbs.length) {
+        const latest = World.crumbs[World.crumbs.length - 1];
+        if (latest && dist(this.x, this.y, latest.x, latest.y) < 520) {
+          this.lastKnownX = latest.x + clamp(latest.vx * 0.3, -120, 120);
+          this.lastKnownY = latest.y;
+        }
+      }
       const chase = () => { this.state = 'CHASE'; if (this.screechCooldown <= 0) { this.screechCooldown = 4.5; fx({ e: 'spotted', x: this.x, y: this.y }, target); } };
       const investigate = t => { this.lastKnownX = heard.x; this.lastKnownY = heard.y; this.state = 'INVESTIGATE'; this.stateTimer = t; };
       if (this.state === 'RECOVER') { if (this.stateTimer <= 0) { this.state = canSee ? 'CHASE' : 'SEARCH'; this.stateTimer = df.searchTime; } }
@@ -2046,22 +2340,42 @@
             const leadT = (this.aiDiff === 'hard' || this.aiDiff === 'extra') ? 0.08 : 0;
             this.slash(Math.atan2(target.y + target.vy * leadT - this.y, target.x + target.vx * leadT - this.x), runners, fx);
           }
-          this.state = 'RECOVER'; this.stateTimer = df.recover;
+          this.state = 'RECOVER'; this.stateTimer = this.kind === 9 ? df.recover * 1.4 : df.recover;
         }
       } else if (this.state === 'WAIT') { if (canSee || heard || d < df.wake) chase(); }
-      else if (this.state === 'PATROL') { if (canSee) chase(); else if (heard) investigate(df.searchTime); }
+      else if (this.state === 'PATROL') {
+        if (canSee) chase(); else if (heard) investigate(df.searchTime);
+        if (this.kind === 7 && this.lungeCooldown <= 0 && this.grounded && Math.random() < 0.015) this.special(0, level, runners, fx, df.spCdScale);
+      }
       else if (this.state === 'INVESTIGATE') {
         if (canSee) chase();
         else if (dist(this.x, this.y, this.lastKnownX, this.lastKnownY) < 60 || this.stateTimer <= 0) { this.state = 'SEARCH'; this.stateTimer = df.searchTime; }
-      } else if (this.state === 'SEARCH') { if (canSee) chase(); else if (heard) investigate(df.searchTime * 0.85); else if (this.stateTimer <= 0) this.state = 'PATROL'; }
+      } else if (this.state === 'SEARCH') {
+        if (canSee) chase(); else if (heard) investigate(df.searchTime * 0.85); else if (this.stateTimer <= 0) this.state = 'PATROL';
+        if (this.kind === 6 && this.lungeCooldown <= 0) this.special(0, level, runners, fx, df.spCdScale);
+      }
       else if (this.state === 'CHASE') {
         if (!canSee && dist(this.x, this.y, this.lastKnownX, this.lastKnownY) < 55) { this.state = 'SEARCH'; this.stateTimer = df.searchTime; }
-        else if (d < this.type.range - 10 && this.attackCooldown <= 0 && canSee) { this.state = 'WINDUP'; this.stateTimer = (this.kind === 1 ? 0.36 : 0.24) * df.windup; }
-        if (this.state === 'CHASE' && canSee && this.lungeCooldown <= 0) {
-          const use = [d > 200 && d < 480, d < 185, d > 190 && d < 460, d > 250 && d < 620, d < 400][this.kind];
+        else if (d < this.type.range - 10 && this.attackCooldown <= 0 && canSee && this.spWindup <= 0) {
+          this.state = 'WINDUP'; this.stateTimer = (this.kind === 1 || this.kind === 9 ? 0.38 : 0.24) * df.windup;
+        }
+        if (this.state === 'CHASE' && canSee && this.lungeCooldown <= 0 && this.spWindup <= 0) {
+          const use = [
+            d > 200 && d < 480, // 0 タックル
+            d < 200,            // 1 シュタイン
+            d > 190 && d < 460, // 2 スパイデー
+            d > 210 && d < 500, // 3 ポリー
+            d < 380,            // 4 シャウト
+            d > 220 && d < 520, // 5 ザ・リング
+            d > 180,            // 6 ストーカー
+            this.grounded && d > 150 && d < 420, // 7 トラッパー
+            d > 220 && d < 650, // 8 スピーデー
+            d < 235             // 9 タイタン
+          ][this.kind];
           if (use) this.special(Math.atan2(target.y - this.y, target.x - this.x), level, runners, fx, df.spCdScale);
         }
       }
+      this.checkTackleCollision(runners, fx);
       let tx = this.x, ty = this.y, sp = 0;
       if (this.state === 'PATROL') {
         const wp = level.waypoints[this.patrolIndex % level.waypoints.length];
@@ -2072,15 +2386,18 @@
       else if (this.state === 'CHASE') {
         if (canSee) { tx = target.x + clamp(target.vx * df.lead, -190, 190); ty = target.y + clamp(target.vy * (df.lead * 0.67), -120, 120); }
         else { const wp = this.bestWaypoint(level.waypoints, this.lastKnownX, this.lastKnownY); tx = wp.x; ty = wp.y; }
-        sp = df.chaseSp * this.type.speed * (this.lungeTimer > 0 ? 1.35 : 1) * (1 + 0.04 * Math.max(0, runners.length - 1));
-      } else if (this.state === 'WINDUP' && target) { tx = target.x; ty = target.y; sp = this.aiDiff === 'extra' ? 200 : 120; }
+        sp = df.chaseSp * (this.speedMul() / this.type.speed) * this.type.speed * (1 + 0.04 * Math.max(0, runners.length - 1));
+      } else if (this.state === 'WINDUP' && target) { tx = target.x; ty = target.y; sp = this.aiDiff === 'extra' ? 180 : 110; }
+      if (this.spWindup > 0 || this.recoverTimer > 0) sp *= 0.4;
       const dx = tx - this.x, dy = ty - this.y;
       if (Math.abs(dx) > 12) this.facing = Math.sign(dx);
-      if (sp > 0) this.vx = lerp(this.vx, Math.sign(dx) * Math.min(sp, Math.abs(dx) * 4), Math.min(1, 7.5 * dt));
+      const accel = this.kind === 9 ? 4.5 : this.boostTimer > 0 ? 5.2 : 7.5;
+      if (sp > 0) this.vx = lerp(this.vx, Math.sign(dx) * Math.min(sp, Math.abs(dx) * 4), Math.min(1, accel * dt));
       else this.vx *= Math.pow(0.15, dt);
-      if ((this.wallAhead(level, 18) || Math.abs(dy) > 75) && dy < -30 && sp > 0) this.vy = lerp(this.vy, df.climbSp, Math.min(1, 8 * dt));
+      const climbBoost = this.kind === 2 ? 1.25 : 1;
+      if ((this.wallAhead(level, 18) || Math.abs(dy) > 75) && dy < -30 && sp > 0) this.vy = lerp(this.vy, df.climbSp * climbBoost, Math.min(1, 8 * dt));
       else if (this.grounded && dy < -95 && sp > 0) { this.vy = df.leapSp; this.grounded = false; }
-      else this.vy += 880 * dt;
+      else this.vy += (this.kind === 3 ? 680 : 880) * dt;
       this.collide(dt, level);
       this.animateArms(dt, target, d);
     }
@@ -2099,8 +2416,7 @@
     collide(dt, level) {
       this.x += this.vx * dt; this.y += this.vy * dt; this.grounded = false;
       for (const r of level.rects) {
-        const cp = closestPointOnRect(this.x, this.y, r);
-        const cx = this.x - cp.x, cy = this.y - cp.y, d = Math.hypot(cx, cy);
+        const cp = closestPointOnRect(this.x, this.y, r), cx = this.x - cp.x, cy = this.y - cp.y, d = Math.hypot(cx, cy);
         if (d < this.radius && d > 0.0001) {
           const nx = cx / d, ny = cy / d;
           this.x += nx * (this.radius - d); this.y += ny * (this.radius - d);
@@ -2117,55 +2433,68 @@
       const a0 = this.arms[0], a1 = this.arms[1], k = n => Math.min(1, n * dt);
       if (this.slashActiveTimer > 0) {
         a0.hx = lerp(a0.hx, this.x + Math.cos(this.slashAngle) * this.type.range, k(28)); a0.hy = lerp(a0.hy, this.y + Math.sin(this.slashAngle) * this.type.range, k(28));
-        a1.hx = lerp(a1.hx, this.x - this.facing * 50, k(12)); a1.hy = lerp(a1.hy, this.y + 30, k(12));
-        return;
+        a1.hx = lerp(a1.hx, this.x - this.facing * 50, k(12)); a1.hy = lerp(a1.hy, this.y + 30, k(12)); return;
       }
-      if (this.state === 'WINDUP' && target) {
+      if ((this.state === 'WINDUP' || this.slashWindup > 0) && target) {
         const a = Math.atan2(target.y - this.y, target.x - this.x);
-        a0.hx = lerp(a0.hx, this.x - Math.cos(a) * 75, k(18)); a0.hy = lerp(a0.hy, this.y - Math.sin(a) * 75 - 30, k(18));
-        return;
+        a0.hx = lerp(a0.hx, this.x - Math.cos(a) * 75, k(18)); a0.hy = lerp(a0.hy, this.y - Math.sin(a) * 75 - 30, k(18)); return;
+      }
+      if (this.spWindup > 0 && (this.kind === 1 || this.kind === 9)) {
+        a0.hx = lerp(a0.hx, this.x + this.facing * 45, k(16)); a0.hy = lerp(a0.hy, this.y - 110, k(16));
+        a1.hx = lerp(a1.hx, this.x - this.facing * 45, k(16)); a1.hy = lerp(a1.hy, this.y - 110, k(16)); return;
       }
       const reach = (this.state === 'CHASE' && d < 290) ? 130 : 85;
       a0.hx = lerp(a0.hx, this.x + this.facing * reach, k(8)); a0.hy = lerp(a0.hy, this.y + 26 + Math.sin(GameState.time * 3.3) * 24, k(8));
       a1.hx = lerp(a1.hx, this.x - this.facing * 65, k(8)); a1.hy = lerp(a1.hy, this.y + 38 + Math.cos(GameState.time * 2.8) * 24, k(8));
     }
     draw(c) {
-      const k = this.kind, body = this.col('body'), arm = this.col('arm'), angry = this.state === 'WINDUP' || this.slashActiveTimer > 0;
+      const k = this.kind, body = this.col('body'), arm = this.col('arm');
+      const angry = this.state === 'WINDUP' || this.slashActiveTimer > 0 || this.enrageTimer > 0 || this.spWindup > 0 || this.slashWindup > 0;
       const dot = (x, y, r, fill) => { c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fillStyle = fill; c.fill(); };
       const limb = (pts, w, color) => {
         c.beginPath(); c.moveTo(pts[0], pts[1]); for (let i = 2; i < pts.length; i += 2) c.lineTo(pts[i], pts[i + 1]);
         c.lineWidth = w + 7; c.strokeStyle = '#000'; c.stroke(); c.lineWidth = w; c.strokeStyle = color; c.stroke();
       };
       c.save(); c.lineCap = 'round'; c.lineJoin = 'round';
-      if (k === 3) c.globalAlpha = 0.78;
-      if (k === 0 || k === 4) {
+      if (k === 3) c.globalAlpha = 0.86;
+      if (k === 0 && this.lungeTimer > 0) c.globalAlpha = 0.52;
+      // Aura / tendrils
+      if (k === 0 || k === 4 || k === 5) {
         const n = k === 4 ? 8 : 5, len = k === 4 ? 74 : 52;
-        c.strokeStyle = k === 4 ? 'rgba(120,10,30,0.8)' : 'rgba(0,0,0,0.65)'; c.lineWidth = k === 4 ? 7 : 4;
+        c.strokeStyle = k === 4 ? (this.enrageTimer > 0 ? 'rgba(255,35,60,0.9)' : 'rgba(120,10,30,0.8)') : k === 5 ? 'rgba(180,80,255,0.45)' : 'rgba(0,0,0,0.65)';
+        c.lineWidth = k === 4 ? 7 : 4;
         for (let t = 0; t < n; t++) {
-          const a = (t / n) * Math.PI * 2 + GameState.time * (k === 4 ? 1.3 : 2.4);
+          const a = (t / n) * Math.PI * 2 + GameState.time * (k === 4 ? 1.8 : 2.4);
           c.beginPath(); c.moveTo(this.x, this.y);
           c.quadraticCurveTo(this.x + Math.cos(a + 0.5) * len * 0.7, this.y + Math.sin(a + 0.5) * len * 0.7, this.x + Math.cos(a) * len, this.y + Math.sin(a) * len);
           c.stroke();
         }
       }
+      if (this.boostTimer > 0) {
+        c.strokeStyle = 'rgba(69,230,255,0.55)'; c.lineWidth = 4;
+        for (let i = -1; i <= 1; i++) { c.beginPath(); c.moveTo(this.x, this.y + i * 14); c.lineTo(this.x - this.facing * 65, this.y + i * 18); c.stroke(); }
+      }
+      // Legs
       if (k === 2) {
         for (const i of [-1, 1]) for (let n = 0; n < 4; n++) {
           const sw = Math.sin(this.stepPhase * 1.6 + n * 1.7 + i) * 9;
           limb([this.x + i * 10, this.y + n * 5 - 4, this.x + i * (34 + n * 9), this.y - 26 + n * 15 + sw, this.x + i * (44 + n * 10) + sw, this.y + 16 + n * 10], 4, body);
         }
-      } else if (k !== 3) {
+      } else if (k !== 3 && k !== 5) {
         for (const i of [-1, 1]) {
-          const sw = Math.sin(this.stepPhase + (i > 0 ? Math.PI : 0)) * 28, wide = k === 1 ? 1.35 : 1;
-          limb([this.x + i * 10, this.y + 10, this.x + i * 26 * wide + sw * 0.4, this.y + 18, this.x + i * 22 * wide + sw, this.y + 46], k === 1 ? 12 : 7, body);
+          const sw = Math.sin(this.stepPhase + (i > 0 ? Math.PI : 0)) * (k === 9 ? 20 : 28), wide = (k === 1 || k === 9) ? 1.38 : 1;
+          limb([this.x + i * 10, this.y + 10, this.x + i * 26 * wide + sw * 0.4, this.y + 18, this.x + i * 22 * wide + sw, this.y + (k === 9 ? 54 : 46)], (k === 1 || k === 9) ? 13 : 7, body);
         }
       }
-      const thick = [8.5, 17, 6, 8, 11][k];
+      // Arms
+      const thick = [8.5, 17, 6, 6, 11, 7, 8, 9.5, 7.5, 18][k];
+      const len1 = k === 9 ? 160 : 134;
       for (let idx = 0; idx < 2; idx++) {
         const a = this.arms[idx], sx = this.x + (idx === 0 ? this.facing * 12 : -this.facing * 10), sy = this.y - 6;
-        const ik = solve2BoneIK(sx, sy, a.hx, a.hy, 134, 134, idx === 0 ? -this.facing : this.facing);
+        const ik = solve2BoneIK(sx, sy, a.hx, a.hy, len1, len1, idx === 0 ? -this.facing : this.facing);
         limb([sx, sy, ik.ex, ik.ey, a.hx, a.hy], thick, arm);
         c.fillStyle = angry && idx === 0 ? '#ff2a40' : '#d6c8dc'; c.strokeStyle = '#000'; c.lineWidth = 2;
-        if (k === 1) { dot(a.hx, a.hy, 17, angry && idx === 0 ? '#ff2a40' : arm); c.lineWidth = 3; c.stroke(); continue; }
+        if (k === 1 || k === 9) { dot(a.hx, a.hy, k === 9 ? 21 : 17, angry && idx === 0 ? '#ff2a40' : arm); c.lineWidth = 3; c.stroke(); continue; }
         const claw = k === 4 ? 30 : 21;
         for (let n = -1; n <= 1; n++) {
           const g = Math.atan2(a.hy - ik.ey, a.hx - ik.ex) + n * 0.44;
@@ -2173,43 +2502,122 @@
           c.closePath(); c.fill(); c.stroke();
         }
       }
+      // Body
       c.translate(this.x, this.y);
       c.fillStyle = body; c.strokeStyle = '#000'; c.lineWidth = 4;
       c.beginPath();
-      if (k === 1) c.ellipse(0, 0, 40, 34, 0, 0, Math.PI * 2);
+      if (k === 1 || k === 9) c.ellipse(0, 0, k === 9 ? 46 : 40, k === 9 ? 42 : 34, 0, 0, Math.PI * 2);
       else if (k === 2) c.ellipse(-this.facing * 12, 8, 27, 22, -this.facing * 0.4, 0, Math.PI * 2);
       else if (k === 3) {
-        c.moveTo(-22, -16); c.quadraticCurveTo(0, -34, 22, -16); c.lineTo(32, 42);
-        for (let n = 3; n >= -3; n--) c.lineTo(n * 10, (n & 1 ? 56 : 34) + Math.sin(GameState.time * 5 + n) * 5);
+        // ポリ：顔付きポリ袋シルエット（上部に持ち手・下部はひらひら）
+        c.moveTo(-24, -22); c.lineTo(-28, -42); c.lineTo(-14, -42); c.lineTo(-12, -24);
+        c.lineTo(12, -24); c.lineTo(14, -42); c.lineTo(28, -42); c.lineTo(24, -22);
+        c.lineTo(32, 34);
+        for (let n = 3; n >= -3; n--) c.lineTo(n * 10, (n & 1 ? 46 : 28) + Math.sin(GameState.time * 6 + n) * 4);
         c.closePath();
+      } else if (k === 5) {
+        c.moveTo(-18, -14); c.lineTo(18, -14); c.lineTo(28, 44); c.lineTo(0, 36); c.lineTo(-28, 44); c.closePath();
       } else c.ellipse(0, 4, k === 4 ? 30 : 24, k === 4 ? 38 : 30, this.facing * 0.2, 0, Math.PI * 2);
       c.fill(); c.stroke();
+
+      // Unique torso details
       if (k === 0) { c.strokeStyle = 'rgba(255,90,160,0.18)'; c.lineWidth = 3; for (let r = -10; r <= 12; r += 8) { c.beginPath(); c.moveTo(-12, r); c.lineTo(12, r + 3); c.stroke(); } }
       if (k === 1) { c.strokeStyle = 'rgba(0,0,0,0.6)'; c.lineWidth = 3; c.beginPath(); c.moveTo(-26, -12); c.lineTo(20, 18); c.stroke(); for (let n = -2; n <= 2; n++) { c.beginPath(); c.moveTo(n * 9 - 4, n * 6 + 6); c.lineTo(n * 9 + 4, n * 6 - 4); c.stroke(); } }
-      if (k === 2) { c.fillStyle = this.col('eye'); c.globalAlpha = 0.6; c.beginPath(); c.moveTo(-this.facing * 12, -4); c.lineTo(-this.facing * 20, 8); c.lineTo(-this.facing * 12, 20); c.lineTo(-this.facing * 4, 8); c.fill(); c.globalAlpha = 1; }
-      const [hx, hy, hr] = this.head();
-      c.translate(hx, hy); c.rotate(this.headTwitch);
-      c.fillStyle = body; c.strokeStyle = '#000'; c.lineWidth = 4;
-      c.beginPath(); c.ellipse(0, 0, hr, hr * 0.92, 0, 0, Math.PI * 2); c.fill(); c.stroke();
-      if (k === 4) {
-        c.fillStyle = '#d8c8a8';
-        for (const i of [-1, 1]) { c.beginPath(); c.moveTo(i * 12, -20); c.quadraticCurveTo(i * 46, -30, i * 38, -58); c.quadraticCurveTo(i * 30, -36, i * 22, -10); c.closePath(); c.fill(); c.stroke(); }
+      if (k === 2) {
+        // スパイデー：背中に人間が刺さっている不気味な表現
+        c.save(); c.translate(-this.facing * 14, -12); c.rotate(-this.facing * 0.55);
+        c.fillStyle = '#c8b8c4'; c.strokeStyle = '#000'; c.lineWidth = 2.5;
+        c.beginPath(); c.ellipse(0, -14, 10, 14, 0, 0, Math.PI * 2); c.fill(); c.stroke();
+        c.beginPath(); c.arc(0, -32, 9, 0, Math.PI * 2); c.fill(); c.stroke();
+        c.strokeStyle = '#8b1224'; c.lineWidth = 4; c.beginPath(); c.moveTo(0, 2); c.lineTo(0, -18); c.stroke();
+        c.restore();
       }
-      if (k === 1) { c.fillStyle = '#9aa0a6'; for (const i of [-1, 1]) { c.fillRect(i * hr - 5, -4, 10, 8); c.strokeRect(i * hr - 5, -4, 10, 8); } }
-      c.fillStyle = '#e8dbe8';
-      if (k === 2) { for (const i of [-1, 1]) { c.beginPath(); c.moveTo(i * 4, 9); c.quadraticCurveTo(i * 14, 18, i * 4, 26); c.lineTo(i * 9, 15); c.closePath(); c.fill(); } }
-      else if (k === 3) { c.fillStyle = '#05080c'; c.beginPath(); c.ellipse(0, 11, 6, 9 + Math.sin(GameState.time * 6) * 2, 0, 0, Math.PI * 2); c.fill(); }
-      else { c.beginPath(); c.moveTo(-14, 7); c.lineTo(-8, 17); c.lineTo(-3, 9); c.lineTo(2, 17); c.lineTo(7, 9); c.lineTo(14, 16); c.lineTo(15, 7); c.lineTo(0, 12); c.closePath(); c.fill(); }
-      drawAccessory(c, this.skin.acc, this.skin.accColor, 0, 0, hr - 1, this.facing);
+      if (k === 3) {
+        // ポリ袋のしわと手描き風の口
+        c.strokeStyle = 'rgba(0,0,0,0.35)'; c.lineWidth = 2;
+        c.beginPath(); c.moveTo(-14, -6); c.lineTo(-4, 8); c.moveTo(14, -4); c.lineTo(8, 14); c.stroke();
+        c.strokeStyle = '#111'; c.lineWidth = 3; c.beginPath();
+        c.moveTo(-10, 6); c.lineTo(-4, 12); c.lineTo(2, 6); c.lineTo(8, 12); c.lineTo(13, 6); c.stroke();
+      }
+      if (k === 7) {
+        // トラッパーの肩トゲ・金属プレート
+        c.fillStyle = '#6d5e52'; c.strokeStyle = '#000'; c.lineWidth = 2.5;
+        for (const s of [-1, 1]) { c.fillRect(s * 18 - 6, -14, 12, 16); c.strokeRect(s * 18 - 6, -14, 12, 16); }
+      }
+      if (k === 8 && this.fatigueTimer > 0) {
+        c.fillStyle = 'rgba(220,230,240,0.5)'; c.beginPath(); c.arc(-this.facing * 12, -48, 8, 0, Math.PI * 2); c.fill();
+      }
+      if (k === 9) {
+        c.strokeStyle = '#8a221c'; c.lineWidth = 4; c.strokeRect(-24, -18, 48, 36);
+      }
+
+      // Head
+      const [hx, hy, hr] = this.head();
+      if (k !== 3) {
+        c.translate(hx, hy); c.rotate(this.headTwitch);
+        c.fillStyle = k === 5 ? '#dcd4e0' : body; c.strokeStyle = '#000'; c.lineWidth = 4;
+        c.beginPath(); c.ellipse(0, 0, hr, hr * 0.92, 0, 0, Math.PI * 2); c.fill(); c.stroke();
+        if (k === 4) {
+          c.fillStyle = '#d8c8a8';
+          for (const i of [-1, 1]) { c.beginPath(); c.moveTo(i * 12, -20); c.quadraticCurveTo(i * 46, -30, i * 38, -58); c.quadraticCurveTo(i * 30, -36, i * 22, -10); c.closePath(); c.fill(); c.stroke(); }
+        }
+        if (k === 5) {
+          // ザ・リング：垂れ下がった長い黒髪
+          c.fillStyle = '#0a080f';
+          c.beginPath(); c.arc(0, -2, hr + 1, Math.PI, 0); c.lineTo(hr + 3, hr + 14); c.lineTo(-hr - 3, hr + 14); c.closePath(); c.fill();
+        }
+        if (k === 8) {
+          // スピーデー：流線型のツノ
+          c.fillStyle = '#ff2a40';
+          for (const i of [-1, 1]) { c.beginPath(); c.moveTo(i * 8, -14); c.lineTo(i * 22 - this.facing * 26, -34); c.lineTo(i * 14, -4); c.closePath(); c.fill(); c.stroke(); }
+        }
+        if (k === 9) {
+          // タイタン：角付き鉄仮面
+          c.fillStyle = '#5a5a66';
+          for (const i of [-1, 1]) { c.beginPath(); c.moveTo(i * 14, -14); c.lineTo(i * 36, -36); c.lineTo(i * 20, -2); c.closePath(); c.fill(); c.stroke(); }
+        }
+        if (k === 1) { c.fillStyle = '#9aa0a6'; for (const i of [-1, 1]) { c.fillRect(i * hr - 5, -4, 10, 8); c.strokeRect(i * hr - 5, -4, 10, 8); } }
+        // Mouth
+        c.fillStyle = '#e8dbe8';
+        if (k === 2) { for (const i of [-1, 1]) { c.beginPath(); c.moveTo(i * 4, 9); c.quadraticCurveTo(i * 14, 18, i * 4, 26); c.lineTo(i * 9, 15); c.closePath(); c.fill(); } }
+        else if (k === 4) {
+          // シャウト：赤い大口（向き変えや怒り時に大きく開く）
+          const openAmt = (this.mouthOpenTimer > 0 || angry) ? 18 : 9;
+          c.fillStyle = '#c91026'; c.strokeStyle = '#000'; c.lineWidth = 3;
+          c.beginPath(); c.ellipse(this.facing * 4, 10, 17, openAmt, 0, 0, Math.PI * 2); c.fill(); c.stroke();
+          c.fillStyle = '#f2e6dc';
+          for (let t = -10; t <= 10; t += 6) {
+            c.beginPath(); c.moveTo(this.facing * 4 + t - 2, 10 - openAmt * 0.7); c.lineTo(this.facing * 4 + t, 10 - openAmt * 0.25); c.lineTo(this.facing * 4 + t + 2, 10 - openAmt * 0.7); c.fill();
+            c.beginPath(); c.moveTo(this.facing * 4 + t - 2, 10 + openAmt * 0.7); c.lineTo(this.facing * 4 + t, 10 + openAmt * 0.25); c.lineTo(this.facing * 4 + t + 2, 10 + openAmt * 0.7); c.fill();
+          }
+        } else if (k !== 5) {
+          c.beginPath(); c.moveTo(-14, 7); c.lineTo(-8, 17); c.lineTo(-3, 9); c.lineTo(2, 17); c.lineTo(7, 9); c.lineTo(14, 16); c.lineTo(15, 7); c.lineTo(0, 12); c.closePath(); c.fill();
+        }
+        drawAccessory(c, this.skin.acc, this.skin.accColor, 0, 0, hr - 1, this.facing);
+      } else {
+        c.translate(0, -14);
+        drawAccessory(c, this.skin.acc, this.skin.accColor, 0, 0, 18, this.facing);
+      }
       c.restore();
     }
-    head() { return [[12, -26, 25], [8, -32, 19], [16, -6, 19], [2, -30, 22], [10, -36, 27]][this.kind].map((v, i) => i === 0 ? v * this.facing : v); }
+    head() { return [[12, -26, 25], [8, -32, 19], [16, -6, 19], [0, -12, 20], [10, -36, 27], [6, -28, 21], [10, -28, 21], [10, -30, 21], [14, -26, 20], [8, -42, 24]][this.kind].map((v, i) => i === 0 ? v * this.facing : v); }
     drawEyes(c) {
-      const k = this.kind, color = (this.state === 'CHASE' || this.state === 'WINDUP' || this.slashActiveTimer > 0) && k !== 3 ? '#ff1f38' : this.col('eye');
+      const k = this.kind;
+      const angry = this.state === 'CHASE' || this.state === 'WINDUP' || this.slashActiveTimer > 0 || this.enrageTimer > 0;
+      const color = angry && k !== 3 && k !== 5 ? '#ff1f38' : this.col('eye');
       const [hx, hy] = this.head(), f = this.facing;
-      const eyes = [[[f * 6 - 7, -4, 5.2], [f * 6 + 7, -3, 3.4]], [[f * 6, -3, 8]],
+      const eyes = [
+        [[f * 6 - 7, -4, 5.2], [f * 6 + 7, -3, 3.4]],
+        [[f * 6, -3, 8]],
         [[f * 4 - 10, -6, 3], [f * 4 - 3, -9, 4], [f * 4 + 6, -9, 4], [f * 4 + 13, -6, 3], [f * 4 - 4, 0, 2], [f * 4 + 7, 0, 2]],
-        [[f * 4 - 8, -3, 5], [f * 4 + 8, -3, 5]], [[f * 5 - 11, -3, 5], [f * 5 + 11, -3, 5], [f * 5, -13, 4]]][k];
+        [[f * 3 - 7, -1, 4.5], [f * 3 + 8, -1, 4.5]],
+        [[f * 5 - 11, -5, 5], [f * 5 + 11, -5, 5], [f * 5, -14, 4]],
+        [[f * 5 + 2, -2, 6]],
+        [[f * 6 - 6, -4, 4.5], [f * 6 + 6, -4, 4.5]],
+        [[f * 5, -3, 7]],
+        [[f * 6 - 6, -3, 4.5], [f * 6 + 6, -3, 5.5]],
+        [[f * 5 - 8, -4, 5], [f * 5 + 8, -4, 5]]
+      ][k];
       c.save(); c.translate(this.x + hx, this.y + hy); c.rotate(this.headTwitch);
       c.globalCompositeOperation = 'lighter';
       const g = glowSprite(color);
@@ -2219,8 +2627,8 @@
       c.restore();
     }
   }
-// === PART 2/4 END ===
-const glowCache = new Map();
+
+  const glowCache = new Map();
   function glowSprite(color) {
     let s = glowCache.get(color);
     if (!s) {
@@ -2241,16 +2649,26 @@ const glowCache = new Map();
   const lampHole = holeSprite([[0, 0.92], [1, 0]]);
 
   // =========================================================================
-  // WORLD
+  // WORLD, TRAPS & SCENT CRUMBS
   // =========================================================================
   const MAX_PLAYERS = 6, MAX_HUNTERS = 1, STEP = 1 / 120;
-  const World = { level: null, actors: [], keys: 0, door: false, cp: { x: 0, y: 0 }, round: 0, over: null, hist: [], histTimer: 0 };
+  const World = { level: null, actors: [], keys: 0, door: false, cp: { x: 0, y: 0 }, round: 0, over: null, hist: [], histTimer: 0, traps: [], trapSeq: 1, crumbs: [], crumbTimer: 0 };
   let myId = 'me';
   const me = () => World.actors.find(a => a.id === myId) || null;
   const runnersOf = () => World.actors.filter(a => a.role === 'runner');
   const huntersOf = () => World.actors.filter(a => a.role === 'hunter');
   const aliveBodies = () => World.actors.filter(a => a.role === 'runner' && a.status === 'alive').map(a => a.body);
   const isOnline = () => GameState.netMode === 'host' || GameState.netMode === 'guest';
+
+  function addTrap(kind, x, y, owner) {
+    const max = kind === 'web' ? 2 : 3;
+    const owned = World.traps.filter(t => t.kind === kind);
+    while (owned.length >= max) {
+      const oldest = owned.shift();
+      World.traps = World.traps.filter(t => t !== oldest);
+    }
+    World.traps.push({ id: World.trapSeq++, kind, x: Math.round(x), y: Math.round(y), ttl: kind === 'web' ? 14 : 35, owner });
+  }
 
   function makeActor(info, index) {
     const lv = World.level, role = info.role;
@@ -2277,7 +2695,7 @@ const glowCache = new Map();
     World.actors = roster.map(p => makeActor(p, p.role === 'runner' ? ri++ : hi++));
     World.keys = 0; World.door = false; World.over = null;
     World.cp = { x: World.level.spawn.x, y: World.level.spawn.y };
-    World.hist = []; World.histTimer = 0;
+    World.hist = []; World.histTimer = 0; World.traps = []; World.trapSeq = 1; World.crumbs = []; World.crumbTimer = 0;
     particles.clear(); acc = 0;
     GameState.scareFlash = 0; GameState.glitchTimer = 0; GameState.hitstop = 0; GameState.slowmo = 0;
     const f = focusActor().body;
@@ -2292,15 +2710,15 @@ const glowCache = new Map();
   }
 
   function soloRoster() {
-    const role = GameState.soloRole, diff = GameState.aiDiff || 'normal';
-    const mine = { id: 'me', name: '', role, skins: Profile.skins };
+    const role = GameState.soloRole, diff = GameState.aiDiff || 'normal', kind = GameState.soloHunterKind;
+    const mine = { id: 'me', name: '', role, kind: role === 'hunter' ? kind : undefined, skins: Profile.skins };
     return role === 'runner'
-      ? [mine, { id: 'ai', role: 'hunter', ai: true, diff, skins: cleanSkins(null) }]
+      ? [mine, { id: 'ai', role: 'hunter', kind, ai: true, diff, skins: cleanSkins(null) }]
       : [{ id: 'ai', role: 'runner', ai: true, diff, skins: cleanSkins(null) }, mine];
   }
   const versusRoster = () => [
     { id: 'me', name: '1P', role: 'runner', skins: Profile.skins },
-    { id: 'p2', name: '2P', role: 'hunter', skins: Profile.skins }
+    { id: 'p2', name: '2P', role: 'hunter', kind: GameState.soloHunterKind, skins: Profile.skins }
   ];
 
   function focusActor() {
@@ -2318,7 +2736,7 @@ const glowCache = new Map();
     const f = focusActor(); if (!f) return;
     const mine = ev.by === myId || ev.id === myId;
     const d = dist(f.body.x, f.body.y, ev.x || f.body.x, ev.y || f.body.y);
-    const near = mine || d < 700, offline = !isOnline();
+    const near = mine || d < 750, offline = !isOnline();
     switch (ev.e) {
       case 'jump': particles.burst(ev.x, ev.y, 16, '#ede6f2', 210, 4.5, 0.38); particles.ring(ev.x, ev.y, '#ede6f2', 46, 0.25);
         if (near) audio.playJump(); if (mine) { addCameraShake(4.5); buzz(12); } break;
@@ -2329,7 +2747,7 @@ const glowCache = new Map();
         if (ev.hard) { particles.ring(ev.x, ev.y, '#a89bb8', 70, 0.3); if (mine) { addCameraShake(9); buzz(25); } } break;
       case 'combo': if (near) { particles.text(ev.x, ev.y, `SWING x${ev.n}!`, ev.n >= 5 ? '#ff2a40' : '#f5b942', 20 + Math.min(ev.n, 8) * 2); audio.playCombo(ev.n); }
         particles.ring(ev.x, ev.y + 40, '#f5b942', 40 + ev.n * 8, 0.3); break;
-      case 'slash': particles.addSlashArc(ev.x, ev.y, ev.a, 115);
+      case 'slash': particles.addSlashArc(ev.x, ev.y, ev.a, (ev.reach || 215) * 0.55);
         if (near) audio.playSlash(!!ev.hit); if (ev.by === myId) addCameraShake(ev.hit ? 14 : 5); break;
       case 'hurt': {
         particles.burst(ev.x, ev.y, 26, '#ff2a40', 340, 4.5, 0.5); particles.ring(ev.x, ev.y, '#fff', 90, 0.22);
@@ -2340,18 +2758,39 @@ const glowCache = new Map();
         break;
       }
       case 'dodge': if (ev.id === myId) { particles.text(ev.x, ev.y, 'DODGE!', '#45c8ff', 28); audio.playCombo(7); if (offline && GameState.netMode === 'solo') GameState.slowmo = 0.3; } break;
-      case 'special': {
-        const k = ev.kind;
-        if (near) { if (k === 2 || k === 3) audio.playCombo(k === 2 ? 2 : 10); else audio.playHunterScreech(); }
-        if (ev.by === myId) { addCameraShake(8); buzz(20); }
-        particles.text(ev.x, ev.y - 70, KINDS[k].sp + '!', KINDS[k].eye, 26);
-        if (k === 0) particles.ring(ev.x, ev.y, '#ff2a40', 110, 0.35);
-        else if (k === 1) { particles.ring(ev.x, ev.y, '#b6ff3b', 200, 0.4); particles.burst(ev.x, ev.y + 30, 40, '#a89bb8', 380, 5, 0.6); if (near) addCameraShake(16); }
-        else if (k === 2) { const n = 34; for (let i = 0; i <= n; i++) particles.emit(lerp(ev.x, ev.x2, i / n), lerp(ev.y, ev.y2, i / n), 0, 0, '#eef0ff', 2.6, 0.35, 0); particles.ring(ev.x2, ev.y2, '#eef0ff', 50, 0.3); }
-        else if (k === 3) { particles.burst(ev.x, ev.y, 30, '#8ff6ff', 200, 4, 0.5); particles.burst(ev.x2, ev.y2, 30, '#8ff6ff', 200, 4, 0.5); particles.ring(ev.x2, ev.y2, '#8ff6ff', 80, 0.3); }
-        else { particles.ring(ev.x, ev.y, '#ffdd33', 420, 0.55); particles.ring(ev.x, ev.y, '#ff2a40', 300, 0.45); if (near) addCameraShake(18); }
+      case 'sp_prep': {
+        if (near) audio.playTelegraph();
+        if (ev.kind === 99) { particles.prep(ev.wx, ev.wy, '#ff2a40', 80, ev.dur); break; }
+        const col = KINDS[ev.kind] ? KINDS[ev.kind].eye : '#f5b942';
+        const rad = [70, 225, 60, 120, 220, 70][ev.kind] || 180;
+        particles.prep(ev.x, ev.y, col, ev.kind === 9 ? 260 : rad, ev.dur);
+        if (ev.kind === 3 || ev.kind === 5) particles.prep(ev.wx, ev.wy, col, 48, ev.dur);
         break;
       }
+      case 'special': {
+        const k = ev.kind, col = KINDS[k] ? KINDS[k].eye : '#fff';
+        if (near) {
+          if (k === 1 || k === 9) audio.playHeavyThud();
+          else if (k === 2 || k === 3 || k === 5) audio.playCombo(k === 2 ? 2 : 10);
+          else if (k === 7) audio.playGrip(true);
+          else audio.playHunterScreech();
+        }
+        if (ev.by === myId) { addCameraShake(k === 1 || k === 9 ? 16 : 8); buzz(20); }
+        particles.text(ev.x, ev.y - 70, KINDS[k].sp + '!', col, 26);
+        if (k === 0) particles.ring(ev.x, ev.y, '#ff2a40', 120, 0.38);
+        else if (k === 1) { particles.ring(ev.x, ev.y, '#b6ff3b', 225, 0.42); particles.burst(ev.x, ev.y + 30, 44, '#a89bb8', 400, 5, 0.6); if (near) addCameraShake(18); }
+        else if (k === 2) { const n = 34; for (let i = 0; i <= n; i++) particles.emit(lerp(ev.x, ev.x2, i / n), lerp(ev.y, ev.y2, i / n), 0, 0, '#eef0ff', 2.6, 0.35, 0); particles.ring(ev.x2, ev.y2, '#eef0ff', 50, 0.3); }
+        else if (k === 3 || k === 5) { particles.burst(ev.x, ev.y, 26, col, 200, 4, 0.45); particles.burst(ev.x2, ev.y2, 32, col, 220, 4, 0.5); particles.ring(ev.x2, ev.y2, col, 90, 0.32); }
+        else if (k === 4) { particles.ring(ev.x, ev.y, '#ffdd33', 400, 0.55); particles.ring(ev.x, ev.y, '#ff2a40', 300, 0.45); if (near) addCameraShake(18); }
+        else if (k === 6) { particles.ring(ev.x, ev.y, '#4ee47a', 140, 0.4); }
+        else if (k === 7) { particles.ring(ev.x2, ev.y2, '#ffaa33', 48, 0.3); }
+        else if (k === 8) { particles.ring(ev.x, ev.y, '#45e6ff', 130, 0.35); particles.burst(ev.x, ev.y, 24, '#45e6ff', 260, 3.5, 0.4); }
+        else if (k === 9) { particles.ring(ev.x, ev.y, '#ff4838', 260, 0.5); particles.burst(ev.x, ev.y + 34, 48, '#a89bb8', 420, 5.5, 0.65); if (near) addCameraShake(20); }
+        break;
+      }
+      case 'trap_hit': particles.burst(ev.x, ev.y, 22, ev.kind === 'web' ? '#eef0ff' : '#ffaa33', 220, 4, 0.45);
+        particles.text(ev.x, ev.y - 30, ev.kind === 'web' ? 'WEB!' : 'TRAPPED!', '#ff2a40', 26);
+        if (near) audio.playGrip(ev.kind !== 'web'); break;
       case 'slow': particles.burst(ev.x, ev.y, 14, '#eef0ff', 120, 3, 0.4); if (ev.id === myId) { particles.text(ev.x, ev.y - 34, 'SLOW!', '#eef0ff', 26); buzz(40); } break;
       case 'spotted': audio.playHunterScreech(); if (ev.id === myId) { GameState.scareFlash = 0.28; GameState.glitchTimer = 0.22; addCameraShake(9); buzz(40); } break;
       case 'key': particles.burst(ev.x, ev.y, 30, '#f5b942', 280, 4, 0.6); particles.ring(ev.x, ev.y, '#f5b942', 130, 0.5);
@@ -2375,8 +2814,8 @@ const glowCache = new Map();
     }
   }
   const fxFor = actor => (ev, target) => emit(actor, ev, target);
-
-  // =========================================================================
+// === PART 3/5 END ===
+// =========================================================================
   // SIMULATION (authoritative)
   // =========================================================================
   const IDLE = { leftHold: false, rightHold: false, aimX: 0, aimY: 0, leanX: 0, leanY: 0, jump: false, slash: false, lunge: false };
@@ -2417,6 +2856,23 @@ const glowCache = new Map();
     return map;
   }
 
+  function updateCrumbs(dt) {
+    for (let i = World.crumbs.length - 1; i >= 0; i--) {
+      World.crumbs[i].ttl -= dt;
+      if (World.crumbs[i].ttl <= 0) World.crumbs.splice(i, 1);
+    }
+    World.crumbTimer += dt;
+    if (World.crumbTimer >= 0.35) {
+      World.crumbTimer = 0;
+      for (const a of runnersOf()) {
+        if (a.status === 'alive' && Math.hypot(a.body.vx, a.body.vy) > 65) {
+          World.crumbs.push({ x: a.body.x, y: a.body.y + 12, vx: a.body.vx, vy: a.body.vy, ttl: 6.5 });
+          if (World.crumbs.length > 70) World.crumbs.shift();
+        }
+      }
+    }
+  }
+
   function simStep(dt) {
     if (World.over) return;
     const lv = World.level, local = localControl(), p2 = GameState.netMode === 'local2p' ? p2Control() : null;
@@ -2425,6 +2881,7 @@ const glowCache = new Map();
       const ctrl = a.status === 'alive' ? controlFor(a, local, p2) : idleFor(a.body);
       a.body.step(dt, ctrl, lv, fxFor(a));
     }
+    updateCrumbs(dt);
     if (GameState.netMode === 'host') {
       World.histTimer += dt;
       if (World.histTimer >= 1 / 60) {
@@ -2447,6 +2904,30 @@ const glowCache = new Map();
         h.atkVt = undefined;
       }
     }
+    // Traps update & trigger
+    for (let i = World.traps.length - 1; i >= 0; i--) {
+      const tr = World.traps[i];
+      tr.ttl -= dt;
+      if (tr.ttl <= 0) { World.traps.splice(i, 1); continue; }
+      const hitRad = tr.kind === 'web' ? 30 : 25;
+      for (const a of runnersOf()) {
+        if (a.status !== 'alive' || a.body.invuln > 0) continue;
+        if (dist(a.body.x, a.body.y + 8, tr.x, tr.y) < hitRad) {
+          const r = a.body;
+          r.slow = Math.max(r.slow, tr.kind === 'web' ? 2.0 : 2.2);
+          r.release();
+          if (tr.kind === 'trap') {
+            r.health = Math.max(0, r.health - 18);
+            r.hitFlash = 0.25; r.invuln = 0.35; r.vx *= 0.2;
+          }
+          const src = huntersOf()[0] || a;
+          emit(src, { e: 'trap_hit', kind: tr.kind, x: tr.x, y: tr.y }, r);
+          World.traps.splice(i, 1);
+          break;
+        }
+      }
+    }
+
     for (const a of runnersOf()) {
       const r = a.body;
       if (a.status === 'down') {
@@ -2574,7 +3055,7 @@ const glowCache = new Map();
       GameState.netMode = 'host'; myId = 'host';
       ext('ensureIdentity');
       const pref = prefRole === 'hunter' ? 'hunter' : 'runner';
-      this.lobby = { stage: GameState.stageIndex, aiKind: -1, aiDiff: GameState.aiDiff || 'normal', players: [{ id: 'host', name: Profile.name, role: pref, kind: -1, skins: Profile.skins, ping: 0, fid: ext('fid') || null }], playing: false };
+      this.lobby = { stage: GameState.stageIndex, aiKind: GameState.soloHunterKind, aiDiff: GameState.aiDiff || 'normal', players: [{ id: 'host', name: Profile.name, role: pref, kind: GameState.soloHunterKind, skins: Profile.skins, ping: 0, fid: ext('fid') || null }], playing: false };
       this.kind = kind;
       this.every(1000, () => this.hostHeartbeat());
       setOverlayState('LOBBY');
@@ -2666,6 +3147,7 @@ const glowCache = new Map();
         k: World.level.keys.map(k => k.collected ? 1 : 0),
         d: World.door ? 1 : 0,
         c: World.level.checkpoints.map(c => c.activated ? 1 : 0),
+        tr: World.traps.map(tr => [tr.id, tr.kind === 'web' ? 1 : 2, tr.x, tr.y]),
         a: snapshotActors()
       };
       const raw = JSON.stringify(m);
@@ -2985,7 +3467,8 @@ const glowCache = new Map();
         base.push(Math.round(b.health), a.status, round1(a.revive), Math.round(L.hx), Math.round(L.hy), L.gripping ? 1 : 0, Math.round(R.hx), Math.round(R.hy), R.gripping ? 1 : 0, b.combo);
       } else {
         base.push(b.state, round1(b.slashActiveTimer), Math.round(b.slashAngle * 100) / 100, Math.round(b.arms[0].hx), Math.round(b.arms[0].hy), Math.round(b.arms[1].hx), Math.round(b.arms[1].hy), round1(b.stepPhase));
-        if (b.rig) base.push(b.rig.arms.left.gripping ? 1 : 0, b.rig.arms.right.gripping ? 1 : 0, round1(b.lungeTimer));
+        base.push(b.rig && b.rig.arms.left.gripping ? 1 : 0, b.rig && b.rig.arms.right.gripping ? 1 : 0, round1(b.lungeTimer));
+        base.push(round1(b.boostTimer), round1(b.fatigueTimer), round1(b.enrageTimer), round1(b.senseTimer), round1(b.spWindup), round1(b.mouthOpenTimer));
       }
       return base;
     });
@@ -3087,6 +3570,7 @@ const glowCache = new Map();
       World.level.keys.forEach((k, i) => { k.collected = !!m.k[i]; });
       World.level.checkpoints.forEach((c, i) => { c.activated = !!m.c[i]; });
       World.keys = m.k.filter(Boolean).length; World.door = !!m.d;
+      if (Array.isArray(m.tr)) World.traps = m.tr.map(tr => ({ id: tr[0], kind: tr[1] === 1 ? 'web' : 'trap', x: tr[2], y: tr[3], ttl: 1 }));
 
       for (const s of m.a) {
         const a = World.actors.find(q => q.id === s[0]); if (!a) continue;
@@ -3113,6 +3597,10 @@ const glowCache = new Map();
     reconcile(a, s) {
       const b = a.body, sent = this.sentAt.get(s[6]);
       if (a.role === 'runner' && a.status !== 'alive') return;
+      if (a.role === 'hunter' && s.length > 22) {
+        b.lungeTimer = s[18] || 0; b.boostTimer = s[19] || 0; b.fatigueTimer = s[20] || 0;
+        b.enrageTimer = s[21] || 0; b.senseTimer = s[22] || 0;
+      }
       if (!sent || !this.hist.length) {
         if (Math.hypot(s[1] - b.x, s[2] - b.y) > 240) { b.x = s[1]; b.y = s[2]; b.vx = s[3]; b.vy = s[4]; b.release(); this.hist = []; }
         return;
@@ -3149,8 +3637,7 @@ const glowCache = new Map();
               if (!hostLg) b.rig.arms.left.gripping = false;
               if (!hostRg) b.rig.arms.right.gripping = false;
             }
-            this.hist = []; this.gripMismatch = 0;
-            return;
+            this.hist = []; this.gripMismatch = 0; return;
           }
         } else this.gripMismatch = 0;
       }
@@ -3193,9 +3680,8 @@ const glowCache = new Map();
           const maxVel = Math.max(Math.hypot(p.s[3], p.s[4]), Math.hypot(q.s[3], q.s[4]));
           const isTeleport = jumpDist > 160 && maxVel * span < jumpDist * 0.4;
 
-          if (isTeleport) {
-            this.pose(a, q.s, i => q.s[i], 0);
-          } else {
+          if (isTeleport) this.pose(a, q.s, i => q.s[i], 0);
+          else {
             this.pose(a, q.s, L, 0);
             if (span > 0.0001 && span < 0.16 && !(a.role === 'runner' && a.status === 'escaped')) {
               b.x = clamp(hermite(p.s[1], p.s[3], q.s[1], q.s[3], t, span), b.radius, World.level.width - b.radius);
@@ -3207,7 +3693,7 @@ const glowCache = new Map();
           this.pose(a, q.s, i => q.s[i], clamp(rt - q.st, 0, 0.12));
         }
 
-        if (a.role === 'hunter') b.headTwitch = Math.sin(GameState.time * 25) * (b.state === 'CHASE' ? 0.22 : 0.06);
+        if (a.role === 'hunter') b.headTwitch = Math.sin(GameState.time * 25) * (b.state === 'CHASE' || b.enrageTimer > 0 ? 0.22 : 0.06);
 
         if (a.poseReady) {
           const snap = Math.hypot((b.x - prevX) - prevVx * dt, (b.y - prevY) - prevVy * dt);
@@ -3219,9 +3705,7 @@ const glowCache = new Map();
           a.visOffX *= decay; a.visOffY *= decay;
           if (Math.abs(a.visOffX) < 0.4) a.visOffX = 0;
           if (Math.abs(a.visOffY) < 0.4) a.visOffY = 0;
-        } else {
-          a.poseReady = true; a.visOffX = 0; a.visOffY = 0;
-        }
+        } else { a.poseReady = true; a.visOffX = 0; a.visOffY = 0; }
       }
     },
 
@@ -3246,9 +3730,11 @@ const glowCache = new Map();
       } else {
         b.state = s[8]; b.slashActiveTimer = s[9]; b.slashAngle = s[10];
         b.arms[0].hx = L(11); b.arms[0].hy = L(12); b.arms[1].hx = L(13); b.arms[1].hy = L(14); b.stepPhase = L(15);
-        if (b.rig && s.length > 17) {
-          b.rig.arms.left.gripping = !!s[16]; b.rig.arms.right.gripping = !!s[17];
-          if (s.length > 18) b.lungeTimer = s[18];
+        if (b.rig && s.length > 17) { b.rig.arms.left.gripping = !!s[16]; b.rig.arms.right.gripping = !!s[17]; }
+        if (s.length > 18) b.lungeTimer = s[18] || 0;
+        if (s.length > 24) {
+          b.boostTimer = s[19] || 0; b.fatigueTimer = s[20] || 0; b.enrageTimer = s[21] || 0;
+          b.senseTimer = s[22] || 0; b.spWindup = s[23] || 0; b.mouthOpenTimer = s[24] || 0;
         }
       }
     },
@@ -3265,8 +3751,9 @@ const glowCache = new Map();
     event(ev) {
       const own = ev.by === myId;
       if (own && ['jump', 'grip', 'release', 'land'].includes(ev.e)) return;
-      if (own && ev.e === 'special' && ev.kind !== 2) return;
-      if (ev.e === 'slow') { const t = World.actors.find(a => a.id === ev.id); if (t) { t.body.slow = ev.dur; t.body.release(); } }
+      if (own && ev.e === 'sp_prep') return;
+      if (own && ev.e === 'special' && ![2, 3, 5, 7].includes(ev.kind)) return;
+      if (ev.e === 'slow') { const t = World.actors.find(a => a.id === ev.id); if (t) { t.body.slow = Math.max(t.body.slow, ev.dur); t.body.release(); } }
       if (own && ev.e === 'slash') { if (ev.hit) { audio.playSlash(true); addCameraShake(14); } return; }
       if (!own && ev.e === 'slash') {
         const by = World.actors.find(a => a.id === ev.by);
@@ -3352,8 +3839,8 @@ const glowCache = new Map();
     Input.canvasTouchId = t.identifier;
     [Input.canvasTouchScreenX, Input.canvasTouchScreenY] = toView(t.clientX, t.clientY);
     const a = me();
-    if (a && a.role === 'hunter' && !a.body.rig) { Input.slashJustPressed = true; }
-    else { Input.touchArmSide = Input.touchArmSide === 'left' ? 'right' : 'left'; }
+    if (a && a.role === 'hunter' && !a.body.rig) Input.slashJustPressed = true;
+    else Input.touchArmSide = Input.touchArmSide === 'left' ? 'right' : 'left';
     Input.canvasTouchHold = true;
   }, { passive: false });
   canvas.addEventListener('touchmove', e => {
@@ -3474,8 +3961,7 @@ const glowCache = new Map();
     const push = Math.hypot(dx, dy);
     if (push > 0.3) { dx /= push; dy /= push; } else { dx = body.facing * 0.55; dy = -0.83; }
     if (c.jump) Easy.jumpUntil = now + 0.22;
-    Easy.target = null;
-    c.leftHold = c.rightHold = false;
+    Easy.target = null; c.leftHold = c.rightHold = false;
     if (!Easy.down) { Easy.off = null; c.aimX = sx + dx * 100; c.aimY = sy + dy * 100; return; }
     if (Easy.seen !== Easy.press) { Easy.seen = Easy.press; Easy.side = Easy.side === 'left' ? 'right' : 'left'; Easy.off = null; }
     if (now < Easy.jumpUntil) { Easy.off = null; c.aimX = sx + dx * 100; c.aimY = sy + dy * 100; return; }
@@ -3506,7 +3992,6 @@ const glowCache = new Map();
     if (Input.touchAimActive) return;
     const t = autoAim(body, c); c.aimX = t.x; c.aimY = t.y;
   }
-
   function aimPoint(body) {
     if (Input.canvasTouchHold) return screenToWorld(Input.canvasTouchScreenX, Input.canvasTouchScreenY);
     if (Input.touchAimActive) return { x: body.x + Input.touchAimOffX, y: body.y + Input.touchAimOffY };
@@ -3545,12 +4030,12 @@ const glowCache = new Map();
     Input.p2Jump = Input.p2Slash = Input.p2Lunge = false;
     return c;
   }
-// === PART 3/4 END ===
+// === PART 4/5 END ===
 // =========================================================================
-  // SCREENS / HUD / FPS BADGE
+  // SCREENS / HUD / FPS BADGE / 10-HUNTER PICKER / PUBLIC NOTICE
   // =========================================================================
   const screens = {};
-  for (const n of ['TITLE', 'ONLINE', 'LOBBY', 'CUSTOM', 'SETTINGS', 'CONTROLS', 'CREDITS', 'CAUGHT', 'CLEAR', 'FRIENDS']) screens[n] = $('screen-' + n.toLowerCase());
+  for (const n of ['TITLE', 'ONLINE', 'LOBBY', 'CUSTOM', 'SETTINGS', 'CONTROLS', 'CREDITS', 'CAUGHT', 'CLEAR', 'FRIENDS', 'HUNTERS', 'NOTICE']) screens[n] = $('screen-' + n.toLowerCase());
   screens.PAUSE = $('screen-pause');
 
   function updateFpsVisibility() {
@@ -3586,6 +4071,112 @@ const glowCache = new Map();
   function setNetStatus(html) { $('net-status-box').innerHTML = html; }
   function lobbyNote(text) { $('lobby-note').textContent = text; renderLobby(); }
 
+  // Populate 10 stage buttons dynamically for Title and Lobby
+  function buildStageButtons() {
+    const titleRow = document.querySelector('#screen-title .stage-select-row');
+    const lobbyRow = document.querySelector('#screen-lobby .stage-select-row');
+    if (titleRow) {
+      titleRow.textContent = '';
+      STAGE_LABELS.forEach((lbl, i) => {
+        const b = document.createElement('button');
+        b.className = 'btn secondary stage-btn' + (GameState.stageIndex === i ? ' active-opt' : '');
+        b.dataset.stage = String(i); b.textContent = lbl;
+        b.addEventListener('click', () => {
+          GameState.stageIndex = i;
+          titleRow.querySelectorAll('.stage-btn').forEach(x => x.classList.toggle('active-opt', x === b));
+        });
+        titleRow.appendChild(b);
+      });
+    }
+    if (lobbyRow) {
+      lobbyRow.textContent = '';
+      STAGE_LABELS.forEach((lbl, i) => {
+        const b = document.createElement('button');
+        b.className = 'btn secondary stage-btn lobby-stage';
+        b.dataset.stage = String(i); b.textContent = lbl;
+        b.addEventListener('click', () => { if (GameState.netMode === 'host') { Net.lobby.stage = i; Net.broadcastLobby(); } });
+        lobbyRow.appendChild(b);
+      });
+    }
+    const sub = document.querySelector('.title-sub');
+    if (sub) sub.textContent = '10 Hunters | 10-Stage Horror | Cross-Play & Mobile';
+    $('title-version').textContent = APP_VERSION;
+    document.querySelectorAll('.notice-ver').forEach(el => { el.textContent = APP_VERSION; });
+  }
+
+  let hunterPickerMode = 'TITLE';
+  function getPickerKind() {
+    if (hunterPickerMode === 'LOBBY' && Net.lobby) {
+      const hp = Net.lobby.players.find(p => p.role === 'hunter');
+      return hp ? hp.kind : Net.lobby.aiKind;
+    }
+    return GameState.soloHunterKind;
+  }
+  function renderHunterPicker() {
+    const cur = getPickerKind(), grid = $('hunters-grid'), detail = $('hunter-detail');
+    grid.textContent = '';
+    const mkBar = (label, val) => {
+      const wrap = document.createElement('div'); wrap.className = 'stat-item';
+      wrap.textContent = `${label} ${'★'.repeat(val)}${'☆'.repeat(5 - val)}`;
+      const tr = document.createElement('div'); tr.className = 'stat-track';
+      const fl = document.createElement('div'); fl.className = 'stat-fill'; fl.style.width = `${val * 20}%`;
+      tr.appendChild(fl); wrap.appendChild(tr); return wrap;
+    };
+    const autoCard = document.createElement('button');
+    autoCard.className = 'hunter-card' + (cur === -1 ? ' active-opt' : '');
+    autoCard.innerHTML = '<div class="hunter-card-head"><b>おまかせ（ステージ標準）</b><span>AUTO</span></div><small>選択したステージに対応する鬼が自動で登場します。</small>';
+    autoCard.onclick = () => selectHunterKind(-1);
+    grid.appendChild(autoCard);
+
+    KINDS.forEach((k, idx) => {
+      const card = document.createElement('button');
+      card.className = 'hunter-card' + (cur === idx ? ' active-opt' : '');
+      const hd = document.createElement('div'); hd.className = 'hunter-card-head';
+      const nm = document.createElement('b'); nm.textContent = `${idx + 1}. ${k.name}`;
+      const tg = document.createElement('span'); tg.textContent = k.roleTag; tg.style.color = k.eye;
+      hd.append(nm, tg);
+      const sp = document.createElement('small'); sp.textContent = `能力: ${k.sp} (CD ${k.spCd}s) / 攻撃:${k.dmg} / リーチ:${k.range}`;
+      const bars = document.createElement('div'); bars.className = 'stat-bars';
+      bars.append(mkBar('速度', k.stats[0]), mkBar('攻撃', k.stats[1]), mkBar('追跡', k.stats[2]));
+      card.append(hd, sp, bars);
+      card.onclick = () => selectHunterKind(idx);
+      grid.appendChild(card);
+    });
+
+    detail.textContent = '';
+    if (cur < 0) {
+      detail.innerHTML = '<b>選択中: おまかせ（ステージ標準）</b><div style="font-size:12px;color:var(--text-dim);">ステージ1〜10それぞれに対応した鬼が出現します。</div>';
+    } else {
+      const k = KINDS[cur];
+      const title = document.createElement('b'); title.style.color = k.eye;
+      title.textContent = `選択中: ${k.name}（${k.roleTag}） — 固有能力: ${k.sp}（CD ${k.spCd}s）`;
+      const desc = document.createElement('div'); desc.style.fontSize = '12px'; desc.style.color = 'var(--text-dim)'; desc.textContent = k.desc;
+      detail.append(title, desc);
+    }
+  }
+  function selectHunterKind(k) {
+    if (hunterPickerMode === 'LOBBY') setKind(k);
+    else {
+      GameState.soloHunterKind = k;
+      store.set('grip_hunter_kind', k);
+      updatePickHunterLabel();
+    }
+    renderHunterPicker();
+  }
+  function updatePickHunterLabel() {
+    const k = GameState.soloHunterKind;
+    $('btn-pick-hunter').textContent = k < 0 ? '👹 鬼キャラクター選択：おまかせ（ステージ標準）' : `👹 鬼キャラクター選択：${KINDS[k].name}（${KINDS[k].sp}）`;
+  }
+  function renderControlsHunters() {
+    const box = $('ctrl-hunters-list'); if (!box) return;
+    box.textContent = '';
+    KINDS.forEach((k, i) => {
+      const p = document.createElement('div');
+      p.innerHTML = `<b style="color:${k.eye}">${i + 1}. ${k.name}</b> [${k.roleTag} / 能力:${k.sp} / CD:${k.spCd}s] — ${k.desc}`;
+      box.appendChild(p);
+    });
+  }
+
   function renderLobby(cd) {
     const L = Net.lobby; if (!L) return;
     const isHost = GameState.netMode === 'host';
@@ -3604,16 +4195,14 @@ const glowCache = new Map();
           fCell = document.createElement('button'); fCell.className = 'btn green lobby-fbtn'; fCell.textContent = '＋フレンド';
           fCell.onclick = () => { ext('addAndRequest', p.fid, p.name, p.id); renderLobby(cd); };
         }
-      } else {
-        fCell = document.createElement('span');
-      }
+      } else fCell = document.createElement('span');
 
       const ping = document.createElement('small'); ping.textContent = p.id === 'host' ? 'HOST' : (p.ping ? p.ping + 'ms' : '--');
       row.append(dot, nm, role, fCell, ping); list.appendChild(row);
     }
     const hunters = L.players.filter(p => p.role === 'hunter').length;
     $('lobby-count').textContent = `PLAYERS ${L.players.length} / ${MAX_PLAYERS}　` + (hunters ? '' : '鬼はAI（みんなで協力して脱出）');
-    const code = $('lobby-code'), show = isHost && /^\d+$/.test(Net.roomCode || '') || GameState.netMode === 'guest' && /^\d+$/.test(Net.roomCode || '');
+    const code = $('lobby-code'), show = (isHost || GameState.netMode === 'guest') && /^\d+$/.test(Net.roomCode || '');
     code.classList.toggle('hidden', !show); code.textContent = Net.roomCode || '';
     $('btn-share-room').classList.toggle('hidden', !show);
     const mine = L.players.find(p => p.id === myId);
@@ -3630,7 +4219,9 @@ const glowCache = new Map();
       box.appendChild(b);
     }
     const shown = validKind(picked) ? picked : L.stage;
-    $('lobby-kind-desc').textContent = (validKind(picked) ? '' : 'ステージの鬼: ') + `${KINDS[shown].name} — ${KINDS[shown].desc}`;
+    const sk = KINDS[shown];
+    $('lobby-kind-desc').textContent = (validKind(picked) ? '' : 'ステージ標準の鬼: ') + `${sk.name} [${sk.roleTag} / CD:${sk.spCd}s] — ${sk.desc}`;
+    $('btn-lobby-hunters').disabled = !canPick;
 
     const showAiDiff = !hunterP;
     $('lobby-diff-lbl').classList.toggle('hidden', !showAiDiff);
@@ -3642,8 +4233,7 @@ const glowCache = new Map();
       for (const dk of ['easy', 'normal', 'hard', 'extra']) {
         const db = document.createElement('button');
         db.className = 'btn secondary chip' + (curDiff === dk ? ' active-opt' : '');
-        db.textContent = AI_DIFFS[dk].label;
-        db.disabled = !isHost;
+        db.textContent = AI_DIFFS[dk].label; db.disabled = !isHost;
         db.onclick = () => { if (GameState.netMode === 'host') { Net.lobby.aiDiff = dk; Net.broadcastLobby(); } };
         diffBox.appendChild(db);
       }
@@ -3655,6 +4245,7 @@ const glowCache = new Map();
     start.disabled = !isHost;
     start.textContent = isHost ? (cd ? `START NOW（あと${cd}秒）` : 'START MATCH') : (cd ? `まもなく開始... ${cd}` : 'ホストの開始を待っています');
     if (!isHost) $('lobby-note').textContent = '役割を選んで待ってください';
+    if (GameState.mode === 'HUNTERS' && hunterPickerMode === 'LOBBY') renderHunterPicker();
   }
   function setKind(k) {
     if (GameState.netMode === 'host') {
@@ -3685,19 +4276,38 @@ const glowCache = new Map();
     let danger = 'CLEAR', color = '#4ee47a';
     for (const h of huntersOf()) {
       const hb = h.body;
-      if (hb.slashActiveTimer > 0 || hb.state === 'WINDUP') { danger = 'SLASHING!'; color = '#ff2a40'; break; }
-      if (hb.state === 'CHASE') { danger = 'HUNTED'; color = '#ff2a40'; }
+      if (hb.slashActiveTimer > 0 || hb.state === 'WINDUP' || hb.spWindup > 0) { danger = 'DANGER!'; color = '#ff2a40'; break; }
+      if (hb.kind === 0 && hb.lungeTimer > 0 && dist(f.body.x, f.body.y, hb.x, hb.y) < 520) { danger = 'TACKLE!'; color = '#ff2a40'; break; }
+      if (hb.state === 'CHASE' || hb.enrageTimer > 0 || hb.boostTimer > 0) { danger = 'HUNTED'; color = '#ff2a40'; }
       else if (danger === 'CLEAR' && dist(f.body.x, f.body.y, hb.x, hb.y) < 560) { danger = 'NEAR'; color = '#f5b942'; }
     }
     setText('hud-danger-state', danger); $('hud-danger-state').style.color = color;
     let role = mine.role === 'hunter' ? `鬼: ${mine.body.type.name}` : 'RUNNER (逃げる役)';
-    if (mine.role === 'hunter') $('touch-lunge-btn').style.opacity = mine.body.lungeCooldown > 0 ? 0.4 : 1;
     if (GameState.netMode === 'local2p') role = '1P RUNNER vs 2P HUNTER';
     else role += isOnline() ? (GameState.netMode === 'guest' ? ` · ${Net.ping}ms` : ' · HOST') : ` · SOLO (${(AI_DIFFS[GameState.aiDiff] || AI_DIFFS.normal).label})`;
     if (mine.role === 'runner' && mine.status !== 'alive') role = mine.status === 'down' ? 'DOWN - 仲間の蘇生待ち' : 'ESCAPED - 観戦中';
     setText('hud-role-pill', role);
+
+    const spPill = $('hud-sp-pill');
+    if (mine.role === 'hunter') {
+      const hb = mine.body;
+      spPill.classList.remove('hidden');
+      let st = 'READY', spCol = '#4ee47a';
+      if (hb.spWindup > 0) { st = '発動準備...'; spCol = '#f5b942'; }
+      else if (hb.enrageTimer > 0) { st = `狂乱 ${hb.enrageTimer.toFixed(1)}s`; spCol = '#ff2a40'; }
+      else if (hb.boostTimer > 0) { st = `超高速 ${hb.boostTimer.toFixed(1)}s`; spCol = '#45e6ff'; }
+      else if (hb.fatigueTimer > 0) { st = `疲労 ${hb.fatigueTimer.toFixed(1)}s`; spCol = '#9b8fa8'; }
+      else if (hb.senseTimer > 0) { st = `追跡中 ${hb.senseTimer.toFixed(1)}s`; spCol = '#4ee47a'; }
+      else if (hb.lungeCooldown > 0) { st = `${hb.lungeCooldown.toFixed(1)}s`; spCol = '#f5b942'; }
+      setText('hud-sp-pill', `能力: ${hb.type.sp} [${st}]`);
+      spPill.style.color = spCol;
+      const tb = $('touch-lunge-btn');
+      tb.style.opacity = hb.lungeCooldown > 0 ? 0.48 : 1;
+      tb.innerHTML = hb.lungeCooldown > 0 ? `${hb.type.sp}<br>${hb.lungeCooldown.toFixed(1)}s` : hb.type.sp;
+    } else spPill.classList.add('hidden');
+
     setText('hud-tip-text', GameState.netMode === 'local2p' ? '1P: WASD + Mouse + Space | 2P: Arrows + Enter/Slash + R-Shift'
-      : mine.role === 'hunter' ? (mine.body.rig ? `LMB/Q・RMB/E: 腕でつかむ | SPACE: ジャンプ | F: こうげき | R: ${mine.body.type.sp}` : `A/D: Sprint | W/SPACE: Leap/Climb | LMB/F: Claw Slash | RMB/E: ${mine.body.type.sp}`) : 'LMB/Q: Left Arm | RMB/E: Right Arm | SPACE: Super Jump');
+      : mine.role === 'hunter' ? (mine.body.rig ? `LMB/Q・RMB/E: 腕つかみ | SPACE: ジャンプ | F/中クリック: 攻撃 | R/L-Shift: ${mine.body.type.sp}` : `A/D: 移動 | W/SPACE: ジャンプ | LMB/F: 攻撃 | RMB/E: ${mine.body.type.sp}`) : 'LMB/Q: Left Arm | RMB/E: Right Arm | SPACE: Super Jump');
 
     const roster = isOnline() ? World.actors.filter(a => a.role === 'runner') : [];
     const sig = roster.map(a => `${a.name}|${a.status}|${Math.round(a.body.health / 10)}`).join();
@@ -3719,18 +4329,19 @@ const glowCache = new Map();
   function showRoundEnd(result) {
     const mine = me(), hunter = !!mine && mine.role === 'hunter', vs = GameState.netMode === 'local2p', guest = GameState.netMode === 'guest';
     const escaped = runnersOf().filter(a => a.status === 'escaped').map(a => a.name).filter(Boolean);
+    const boss = huntersOf()[0], hLabel = boss ? boss.body.type.name : '鬼';
     if (result === 'CAUGHT') {
       audio.playCaught(); addCameraShake(22);
-      $('caught-title').textContent = vs ? '2P HUNTER WINS!' : hunter ? 'PREY ELIMINATED!' : 'SLAIN IN THE DARK';
+      $('caught-title').textContent = vs ? `2P (${hLabel}) WINS!` : hunter ? 'PREY ELIMINATED!' : `${hLabel} に捕まった`;
       $('caught-title').style.color = hunter && !vs ? '#4ee47a' : '#ff2a40';
-      $('caught-desc').textContent = hunter ? 'You hunted down every Runner!' : vs ? 'The Hunter eliminated the Runner!' : "The Hunter's claws tore through you.";
+      $('caught-desc').textContent = hunter ? '逃げる役をすべて追い詰めました！' : vs ? `${hLabel} が逃げる役を倒しました！` : `${hLabel} の攻撃に倒れた…。`;
       $('btn-retry-cp').textContent = guest ? 'WAIT FOR HOST' : 'RETRY / PLAY AGAIN';
       $('btn-retry-cp').disabled = guest;
     } else {
       audio.playDoorOpen();
       $('clear-title').textContent = vs ? '1P RUNNER ESCAPED!' : hunter ? 'PREY ESCAPED!' : 'STAGE CLEARED';
       $('clear-title').style.color = hunter && !vs ? '#ff2a40' : '#4ee47a';
-      $('clear-desc').textContent = isOnline() ? `脱出成功: ${escaped.join('、')}` : hunter ? 'The Runner unlocked the blast door and escaped!' : `Survived ${World.level.name}!`;
+      $('clear-desc').textContent = isOnline() ? `脱出成功: ${escaped.join('、')}` : hunter ? '逃げる役にゲートを開けられて脱出された！' : `${World.level.name} を生還！（鬼: ${hLabel}）`;
       $('btn-next-stage').textContent = guest ? 'WAIT FOR HOST' : 'NEXT STAGE';
       $('btn-next-stage').disabled = guest;
     }
@@ -3783,7 +4394,10 @@ const glowCache = new Map();
       b.solveArms(); b.draw(pctx);
     } else {
       pctx.scale(0.85, 0.85);
-      const h = previewHunter; h.skin = s; h.x = 0; h.y = 14; h.facing = 1; h.state = 'PATROL';
+      const h = previewHunter;
+      const pk = GameState.soloHunterKind >= 0 ? GameState.soloHunterKind : 0;
+      if (h.kind !== pk) h.setKind(pk);
+      h.skin = s; h.x = 0; h.y = 14; h.facing = 1; h.state = 'PATROL';
       Object.assign(h.arms[0], { hx: 150, hy: 45 + Math.sin(t * 3) * 10 }); Object.assign(h.arms[1], { hx: -140, hy: 55 + Math.cos(t * 3) * 10 });
       h.draw(pctx); h.drawEyes(pctx);
     }
@@ -3794,7 +4408,7 @@ const glowCache = new Map();
   // MENU BINDINGS
   // =========================================================================
   const on = (id, fn) => $(id).addEventListener('click', fn);
-  let prefRole = 'auto';
+  let prefRole = 'auto', noticeReturn = 'TITLE';
   const pickGroup = (ids, sel) => ids.forEach(i => $(i).classList.toggle('active-opt', i === sel));
   on('role-runner', () => { GameState.soloRole = 'runner'; pickGroup(['role-runner', 'role-hunter'], 'role-runner'); });
   on('role-hunter', () => { GameState.soloRole = 'hunter'; pickGroup(['role-runner', 'role-hunter'], 'role-hunter'); });
@@ -3803,20 +4417,28 @@ const glowCache = new Map();
   syncDiffBtns();
   document.querySelectorAll('.diff-btn').forEach(btn => btn.addEventListener('click', () => {
     if (!validDiff(btn.dataset.diff)) return;
-    GameState.aiDiff = btn.dataset.diff;
-    store.set('grip_ai_diff', GameState.aiDiff);
-    syncDiffBtns();
+    GameState.aiDiff = btn.dataset.diff; store.set('grip_ai_diff', GameState.aiDiff); syncDiffBtns();
   }));
 
   for (const [id, r] of [['host-role-auto', 'auto'], ['host-role-runner', 'runner'], ['host-role-hunter', 'hunter']])
     on(id, () => { prefRole = r; pickGroup(['host-role-auto', 'host-role-runner', 'host-role-hunter'], id); });
-  document.querySelectorAll('.stage-btn:not(.lobby-stage)').forEach(btn => btn.addEventListener('click', () => {
-    document.querySelectorAll('.stage-btn:not(.lobby-stage)').forEach(b => b.classList.toggle('active-opt', b === btn));
-    GameState.stageIndex = parseInt(btn.dataset.stage, 10) || 0;
-  }));
-  document.querySelectorAll('.lobby-stage').forEach(btn => btn.addEventListener('click', () => {
-    if (GameState.netMode === 'host') { Net.lobby.stage = +btn.dataset.stage; Net.broadcastLobby(); }
-  }));
+
+  on('btn-pick-hunter', () => { hunterPickerMode = 'TITLE'; renderHunterPicker(); setOverlayState('HUNTERS'); });
+  on('btn-lobby-hunters', () => { hunterPickerMode = 'LOBBY'; renderHunterPicker(); setOverlayState('HUNTERS'); });
+  on('btn-hunters-ok', () => setOverlayState(hunterPickerMode === 'LOBBY' ? 'LOBBY' : 'TITLE'));
+
+  function openNotice(ret) {
+    noticeReturn = ret;
+    $('notice-scroll').scrollTop = 0;
+    setOverlayState('NOTICE');
+  }
+  on('btn-title-notice', () => openNotice('TITLE'));
+  on('btn-settings-notice', () => openNotice('SETTINGS'));
+  on('btn-notice-reread', () => { $('notice-scroll').scrollTo({ top: 0, behavior: 'smooth' }); });
+  on('btn-notice-agree', () => {
+    store.set('grip_notice_ack', APP_VERSION);
+    setOverlayState(noticeReturn === 'SETTINGS' ? 'SETTINGS' : 'TITLE');
+  });
 
   function startLocal(netMode) {
     audio.init(); if (Settings.autoFullscreen) enterFullscreen();
@@ -3860,7 +4482,7 @@ const glowCache = new Map();
   on('btn-online-menu', () => { if (Settings.autoFullscreen) enterFullscreen(); ext('ensureIdentity'); setOverlayState('ONLINE'); });
   on('btn-online-back', toTitle);
   for (const id of ['btn-controls-back', 'btn-credits-back']) on(id, () => setOverlayState('TITLE'));
-  on('btn-controls', () => setOverlayState('CONTROLS'));
+  on('btn-controls', () => { renderControlsHunters(); setOverlayState('CONTROLS'); });
   on('btn-credits', () => setOverlayState('CREDITS'));
   on('btn-settings', () => { GameState.prevMenu = 'TITLE'; setOverlayState('SETTINGS'); });
   on('btn-pause-settings', () => { GameState.prevMenu = 'PAUSED'; setOverlayState('SETTINGS'); });
@@ -3894,7 +4516,7 @@ const glowCache = new Map();
   on('btn-respawn-cp', respawn);
   on('btn-retry-cp', respawn);
   on('btn-restart-stage', () => restart(GameState.stageIndex));
-  on('btn-next-stage', () => restart((GameState.stageIndex + 1) % 5));
+  on('btn-next-stage', () => restart((GameState.stageIndex + 1) % 10));
   on('btn-caught-lobby', () => Net.backToLobby());
   on('btn-clear-lobby', () => Net.backToLobby());
   for (const id of ['btn-quit-title', 'btn-caught-title', 'btn-clear-title']) on(id, toTitle);
@@ -4036,7 +4658,10 @@ const glowCache = new Map();
   }
 
   function afterStep(sdt, dt) {
-    if (GameState.netMode === 'guest') GuestSync.interpolate(dt);
+    if (GameState.netMode === 'guest') {
+      GuestSync.interpolate(dt);
+      updateCrumbs(dt);
+    }
     particles.update(sdt);
     for (const a of World.actors) {
       const b = a.body, trail = b.skin.trail, speed = Math.hypot(b.vx, b.vy);
@@ -4087,6 +4712,36 @@ const glowCache = new Map();
     ctx.scale(Camera.zoom, Camera.zoom);
     ctx.translate(-VIEW_W * 0.5 - Camera.x, -VIEW_H * 0.5 - Camera.y);
   }
+  function drawTraps() {
+    for (const tr of World.traps) {
+      ctx.save(); ctx.translate(tr.x, tr.y);
+      if (tr.kind === 'web') {
+        ctx.strokeStyle = 'rgba(235, 240, 255, 0.78)'; ctx.lineWidth = 2;
+        for (let i = 0; i < 6; i++) { const a = (i / 6) * Math.PI * 2; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.cos(a) * 26, Math.sin(a) * 16); ctx.stroke(); }
+        ctx.beginPath(); ctx.ellipse(0, 0, 22, 12, 0, 0, Math.PI * 2); ctx.stroke();
+      } else {
+        ctx.fillStyle = '#4a3c35'; ctx.strokeStyle = '#000'; ctx.lineWidth = 2.5;
+        ctx.fillRect(-18, -3, 36, 6); ctx.strokeRect(-18, -3, 36, 6);
+        ctx.fillStyle = '#c8c0b8';
+        for (let x = -14; x <= 14; x += 7) { ctx.beginPath(); ctx.moveTo(x - 3, -3); ctx.lineTo(x, -12); ctx.lineTo(x + 3, -3); ctx.fill(); ctx.stroke(); }
+      }
+      ctx.restore();
+    }
+  }
+  function drawCrumbs() {
+    const m = me();
+    if (!m || m.role !== 'hunter' || m.body.kind !== 6) return;
+    const active = m.body.senseTimer > 0;
+    for (const cr of World.crumbs) {
+      const a = clamp(cr.ttl / 6.5, 0, 1) * (active ? 0.85 : 0.25);
+      const ang = Math.atan2(cr.vy, cr.vx);
+      ctx.save(); ctx.translate(cr.x, cr.y); ctx.rotate(ang);
+      ctx.globalAlpha = a; ctx.fillStyle = active ? '#4ee47a' : '#ff5068';
+      ctx.beginPath(); ctx.moveTo(10, 0); ctx.lineTo(-6, -6); ctx.lineTo(-3, 0); ctx.lineTo(-6, 6); ctx.closePath(); ctx.fill();
+      ctx.restore();
+    }
+    ctx.globalAlpha = 1;
+  }
   function render() {
     ctx.setTransform(RS, 0, 0, RS, 0, 0);
     if (!World.level) return drawTitleBackdrop();
@@ -4102,16 +4757,14 @@ const glowCache = new Map();
     for (const k of lv.keys) if (!k.collected) drawKey(k);
     const hw = VIEW_W / 2 / Camera.zoom + 40, hh = VIEW_H / 2 / Camera.zoom + 40, cx = Camera.x + VIEW_W / 2, cy = Camera.y + VIEW_H / 2;
     for (const r of lv.rects) if (r.x < cx + hw && r.x + r.w > cx - hw && r.y < cy + hh && r.y + r.h > cy - hh) drawBlock(r);
+    drawTraps();
     for (const a of huntersOf()) {
-      ctx.save();
-      if (a.visOffX || a.visOffY) ctx.translate(a.visOffX, a.visOffY);
-      a.body.draw(ctx);
-      ctx.restore();
+      ctx.save(); if (a.visOffX || a.visOffY) ctx.translate(a.visOffX, a.visOffY);
+      a.body.draw(ctx); ctx.restore();
     }
     for (const a of runnersOf()) {
       if (a.status === 'escaped') continue;
-      ctx.save();
-      if (a.visOffX || a.visOffY) ctx.translate(a.visOffX, a.visOffY);
+      ctx.save(); if (a.visOffX || a.visOffY) ctx.translate(a.visOffX, a.visOffY);
       if (a.status === 'down') { ctx.translate(a.body.x, a.body.y); ctx.rotate(1.5); ctx.translate(-a.body.x, -a.body.y); ctx.globalAlpha = 0.7; a.body.draw(ctx); }
       else a.body.draw(ctx);
       ctx.restore();
@@ -4123,14 +4776,17 @@ const glowCache = new Map();
     drawDarkness(sx, sy);
 
     ctx.save(); applyCamera(sx, sy);
+    for (const tr of World.traps) {
+      ctx.fillStyle = tr.kind === 'web' ? 'rgba(220,235,255,0.42)' : 'rgba(255,170,51,0.55)';
+      ctx.beginPath(); ctx.arc(tr.x, tr.y - 4, 4, 0, Math.PI * 2); ctx.fill();
+    }
+    drawCrumbs();
     for (const a of huntersOf()) {
-      ctx.save();
-      if (a.visOffX || a.visOffY) ctx.translate(a.visOffX, a.visOffY);
-      a.body.drawEyes(ctx);
-      ctx.restore();
+      ctx.save(); if (a.visOffX || a.visOffY) ctx.translate(a.visOffX, a.visOffY);
+      a.body.drawEyes(ctx); ctx.restore();
     }
     const m = me();
-    if (m && m.role === 'hunter' && GameState.netMode !== 'local2p') {
+    if (m && m.role === 'hunter' && GameState.netMode !== 'local2p' && m.body.kind !== 6) {
       const pulse = (GameState.time * 1.6) % 1;
       ctx.strokeStyle = `rgba(255, 42, 64, ${(1 - pulse) * 0.7})`; ctx.lineWidth = 3;
       for (const r of aliveBodies()) { ctx.beginPath(); ctx.arc(r.x, r.y, 18 + pulse * 65, 0, Math.PI * 2); ctx.stroke(); }
@@ -4146,7 +4802,8 @@ const glowCache = new Map();
     }
     if (GameState.scareFlash > 0) { ctx.fillStyle = `rgba(200, 10, 28, ${GameState.scareFlash * 0.65})`; ctx.fillRect(0, 0, VIEW_W, VIEW_H); }
     const hp = f.role === 'runner' ? f.body.health : 100;
-    const threat = Math.max(f.role === 'runner' ? clamp((550 - (World.near || 9999)) / 550, 0, 0.25) : 0, clamp((100 - hp) / 140, 0, 0.45));
+    const tackleClose = f.role === 'runner' && huntersOf().some(h => h.body.kind === 0 && (h.body.lungeTimer > 0 || dist(f.body.x, f.body.y, h.body.x, h.body.y) < 420));
+    const threat = Math.max(f.role === 'runner' ? clamp((550 - (World.near || 9999)) / 550, 0, 0.25) : 0, clamp((100 - hp) / 140, 0, 0.45), tackleClose ? 0.2 : 0);
     if (threat > 0.02) {
       const g = ctx.createRadialGradient(VIEW_W / 2, VIEW_H / 2, VIEW_H * 0.22, VIEW_W / 2, VIEW_H / 2, Math.max(VIEW_W, VIEW_H) * 0.72);
       g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, `rgba(170, 8, 24, ${threat})`);
@@ -4202,8 +4859,7 @@ const glowCache = new Map();
     const theme = World.level.theme;
     ctx.save(); ctx.translate(-Camera.x * 0.22, -Camera.y * 0.15);
     if (theme === 'playground') {
-      ctx.strokeStyle = '#191024'; ctx.lineWidth = 8;
-      ctx.beginPath(); ctx.arc(620, 360, 230, 0, Math.PI * 2); ctx.stroke();
+      ctx.strokeStyle = '#191024'; ctx.lineWidth = 8; ctx.beginPath(); ctx.arc(620, 360, 230, 0, Math.PI * 2); ctx.stroke();
       for (let i = 0; i < 10; i++) {
         const a = (i / 10) * Math.PI * 2 + GameState.time * 0.03;
         ctx.beginPath(); ctx.moveTo(620, 360); ctx.lineTo(620 + Math.cos(a) * 230, 360 + Math.sin(a) * 230); ctx.stroke();
@@ -4217,6 +4873,18 @@ const glowCache = new Map();
     } else if (theme === 'sewer') {
       ctx.fillStyle = '#0a1711';
       for (let x = 120; x < 1800; x += 300) { ctx.fillRect(x, 0, 36, 900); ctx.fillRect(x - 40, 160, 120, 28); }
+    } else if (theme === 'shrine') {
+      ctx.fillStyle = '#170a22';
+      for (let x = 240; x < 1900; x += 460) { ctx.fillRect(x, 280, 22, 460); ctx.fillRect(x + 140, 280, 22, 460); ctx.fillRect(x - 24, 270, 210, 22); ctx.fillRect(x - 10, 320, 182, 14); }
+    } else if (theme === 'forest') {
+      ctx.fillStyle = '#091512';
+      for (let x = 120; x < 1900; x += 260) { ctx.fillRect(x, 80, 34, 880); ctx.beginPath(); ctx.moveTo(x - 60, 320); ctx.lineTo(x + 17, 120); ctx.lineTo(x + 94, 320); ctx.fill(); }
+    } else if (theme === 'foundry') {
+      ctx.strokeStyle = '#241209'; ctx.lineWidth = 10;
+      for (let x = 220; x < 1900; x += 420) { ctx.beginPath(); ctx.arc(x, 380, 110, 0, Math.PI * 2); ctx.stroke(); }
+    } else if (theme === 'tunnel') {
+      ctx.strokeStyle = '#0c192b'; ctx.lineWidth = 8;
+      for (let x = 160; x < 2100; x += 320) { ctx.beginPath(); ctx.arc(x, 540, 220, Math.PI, 0); ctx.stroke(); }
     } else {
       ctx.strokeStyle = '#210910'; ctx.lineWidth = 6;
       for (let x = 140; x < 1900; x += 240) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, 1000); ctx.stroke(); }
@@ -4329,7 +4997,7 @@ const glowCache = new Map();
     requestAnimationFrame(frame);
   }
 
-  window.__grip = { World, Net, GameState, Settings, GuestSync, AI_DIFFS };
+  window.__grip = { World, Net, GameState, Settings, GuestSync, AI_DIFFS, KINDS, APP_VERSION };
   window.GripCore = {
     Ext, Net, GameState, World, Profile, MqttLite, SIGNAL_BROKERS, MAX_PLAYERS, store, cleanName, cleanSkin,
     setOverlayState, setNetStatus, showToast, lobbyNote, renderLobby, myId: () => myId,
@@ -4343,7 +5011,11 @@ const glowCache = new Map();
     }
   };
 
-  setOverlayState('TITLE');
+  buildStageButtons();
+  updatePickHunterLabel();
+  renderControlsHunters();
+  setOverlayState(store.get('grip_notice_ack') ? 'TITLE' : 'NOTICE');
+
   if (location.hash) {
     const hash = location.hash;
     history.replaceState(null, '', location.pathname + location.search);
@@ -4501,10 +5173,7 @@ const glowCache = new Map();
       close();
     }
     const valid = i => Number.isInteger(i) && i >= 0 && i < STAMPS.length;
-    function relay(id, i) {
-      if (!valid(i)) return;
-      Net.broadcast({ t: 'stamp', id, i }); show(id, i);
-    }
+    function relay(id, i) { if (!valid(i)) return; Net.broadcast({ t: 'stamp', id, i }); show(id, i); }
     Ext.stampFrom = (id, i) => {
       if (!valid(i)) return;
       if (!byPlayer.has(id)) byPlayer.set(id, []);
@@ -4842,12 +5511,8 @@ const glowCache = new Map();
       if (me && id === me.id) { msg('自分のIDは登録できません。'); return false; }
       if (friends.length >= MAX_FRIENDS) { msg(`フレンドは${MAX_FRIENDS}人までです。`); return false; }
       const nm = cleanName(name) || 'フレンド';
-      if (!friends.some(f => f.id === id)) {
-        friends.push({ id, name: nm, added: Date.now() });
-        saveFriends();
-      }
-      requests = requests.filter(r => r.id !== id);
-      saveReqs();
+      if (!friends.some(f => f.id === id)) { friends.push({ id, name: nm, added: Date.now() }); saveFriends(); }
+      requests = requests.filter(r => r.id !== id); saveReqs();
       connectPresence();
       const n = b64(crypto.getRandomValues(new Uint8Array(9)));
       sendTo(id, { k: 'req', name: Profile.name, n }).catch(() => {});
@@ -4859,9 +5524,7 @@ const glowCache = new Map();
       return true;
     }
     Ext.addAndRequest = (fid, name, roomPlayerId) => {
-      if (addFriendCore(fid, name, roomPlayerId)) {
-        G.showToast(`${cleanName(name) || 'フレンド'} を追加＆フレンド申請を送りました！`, 2.4);
-      }
+      if (addFriendCore(fid, name, roomPlayerId)) G.showToast(`${cleanName(name) || 'フレンド'} を追加＆フレンド申請を送りました！`, 2.4);
     };
 
     function renderRequests() {
@@ -4873,15 +5536,10 @@ const glowCache = new Map();
         const row = el('div', 'fr-item req'), info = el('div');
         info.append(el('b', '', r.name), el('small', '', `申請 · ${relTime(r.at)}`));
         const ok = el('button', 'btn green', '承認');
-        ok.addEventListener('click', () => {
-          if (addFriendCore(r.id, r.name)) { msg(`${r.name} さんを承認しました！`); poll(); }
-        });
+        ok.addEventListener('click', () => { if (addFriendCore(r.id, r.name)) { msg(`${r.name} さんを承認しました！`); poll(); } });
         const no = el('button', 'btn secondary', '無視');
-        no.addEventListener('click', () => {
-          requests = requests.filter(x => x.id !== r.id); saveReqs(); renderRequests();
-        });
-        row.append(el('i'), info, ok, no);
-        list.appendChild(row);
+        no.addEventListener('click', () => { requests = requests.filter(x => x.id !== r.id); saveReqs(); renderRequests(); });
+        row.append(el('i'), info, ok, no); list.appendChild(row);
       }
     }
     function renderRecent() {
@@ -4895,13 +5553,10 @@ const glowCache = new Map();
         const row = el('div', 'fr-item'), info = el('div');
         info.append(el('b', '', r.name), el('small', '', relTime(r.at)));
         row.append(el('i'), info);
-        if (friends.some(f => f.id === r.id)) {
-          row.appendChild(el('small', '', '✓ 追加済み'));
-        } else {
+        if (friends.some(f => f.id === r.id)) row.appendChild(el('small', '', '✓ 追加済み'));
+        else {
           const add = el('button', 'btn green', '＋ 追加');
-          add.addEventListener('click', () => {
-            if (addFriendCore(r.id, r.name)) msg(`${r.name} さんを追加し、フレンド申請を送りました！`);
-          });
+          add.addEventListener('click', () => { if (addFriendCore(r.id, r.name)) msg(`${r.name} さんを追加し、フレンド申請を送りました！`); });
           row.appendChild(add);
         }
         list.appendChild(row);
@@ -4962,16 +5617,10 @@ const glowCache = new Map();
       G.setOverlayState(to);
       if (to === 'LOBBY') G.lobbyNote($('lobby-note').textContent);
     }
-    function extractFid(raw) {
-      const m = String(raw || '').match(/GF[A-Za-z0-9_-]{44}/);
-      return m ? m[0] : String(raw || '').trim();
-    }
+    function extractFid(raw) { const m = String(raw || '').match(/GF[A-Za-z0-9_-]{44}/); return m ? m[0] : String(raw || '').trim(); }
     function addFriend() {
       const id = extractFid($('fr-add-id').value), name = cleanName($('fr-add-name').value) || 'フレンド';
-      if (addFriendCore(id, name)) {
-        $('fr-add-id').value = ''; $('fr-add-name').value = '';
-        msg(`${name} を登録し、相手にも通知しました。`);
-      }
+      if (addFriendCore(id, name)) { $('fr-add-id').value = ''; $('fr-add-name').value = ''; msg(`${name} を登録し、相手にも通知しました。`); }
     }
     Ext.openInvite = async (fid, name) => {
       await openScreen();
