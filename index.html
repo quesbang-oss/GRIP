@@ -516,6 +516,49 @@
     .stamp-btn span { font-size: 7px; }
   }
   @media (max-width: 520px), (max-height: 480px) { .stamp-bubble { width: 68px; } .stamp-card canvas { width: 44px; height: 44px; } .stamp-card b { font-size: 9px; } }
+
+  /* ---------- beginner / combo / results / tutorial ---------- */
+  #combo-hud { position: absolute; right: max(10px, env(safe-area-inset-right)); top: 34%; z-index: 12; pointer-events: none; text-align: right; font-weight: 900; text-shadow: 2px 2px 0 #000; }
+  #combo-hud b { display: block; font: 900 34px Impact, 'Arial Black', sans-serif; color: #f5b942; line-height: 1; }
+  #combo-hud span { display: block; font-size: 10px; letter-spacing: 1px; color: #fff; }
+  #combo-hud small { display: block; font-size: 12px; color: #4ee47a; }
+  #combo-hud i { display: block; height: 4px; margin-left: auto; width: 100%; background: #f5b942; box-shadow: 0 0 0 1px #000; }
+  #combo-hud.pop b { animation: combo-pop 0.22s ease-out; }
+  @keyframes combo-pop { from { transform: scale(1.55); } to { transform: scale(1); } }
+  #run-callout { position: absolute; left: 50%; top: 30%; transform: translateX(-50%); z-index: 13; pointer-events: none; white-space: nowrap; font: 900 clamp(18px, 4vw, 30px) Impact, 'Arial Black', sans-serif; text-shadow: 3px 3px 0 #000; }
+  #counter-hint { position: absolute; left: 50%; bottom: 31%; transform: translateX(-50%); z-index: 13; pointer-events: none; background: rgba(14,10,20,0.9); border: 2px solid #ff2a40; border-radius: 6px; padding: 5px 12px; text-align: center; max-width: 82vw; }
+  #counter-hint b { display: block; font-size: 11px; color: var(--amber); }
+  #counter-hint span { font-size: 14px; font-weight: 900; color: #fff; }
+  #run-guide { position: absolute; left: 50%; bottom: 34px; transform: translateX(-50%); z-index: 11; pointer-events: none; background: rgba(0,0,0,0.6); border-radius: 12px; padding: 3px 12px; font-size: 12px; color: #e8ffe9; width: max-content; max-width: 70vw; text-align: center; }
+  body.touch-ui #run-guide { bottom: auto; top: 22%; }
+  body.chased #hud-danger-state { animation: chased-pulse 0.55s steps(2) infinite; }
+  @keyframes chased-pulse { 50% { opacity: 0.35; } }
+  #touch-controls #touch-look-btn { position: absolute; right: max(10px, env(safe-area-inset-right)); top: 47%; width: 46px; height: 46px; font-size: 20px; bottom: auto; }
+  .tut-glow { animation: tut-glow 0.8s ease-in-out infinite alternate; }
+  @keyframes tut-glow { from { box-shadow: 0 0 0 3px #ffe066, 0 0 6px #ffe066; } to { box-shadow: 0 0 0 7px #ffe066, 0 0 24px #ffe066; } }
+  #tut-panel { position: absolute; top: max(8px, env(safe-area-inset-top)); right: max(8px, env(safe-area-inset-right)); z-index: 24; width: min(380px, 56vw); background: rgba(14,10,20,0.94); border: 2px solid var(--amber); border-radius: 8px; padding: 8px 10px; }
+  #tut-panel .tut-head { display: flex; justify-content: space-between; font-size: 11px; font-weight: 800; color: var(--amber); }
+  #tut-panel b { display: block; font-size: 15px; margin-top: 2px; }
+  #tut-panel p { font-size: 13px; line-height: 1.45; margin: 4px 0 6px; }
+  #tut-panel .tut-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+  #tut-panel .tut-btns button { font-size: 11px; }
+  #tut-panel.done { border-color: var(--toxic); background: rgba(16,52,28,0.95); }
+  body.in-tutorial #hud-right, body.in-tutorial #fps-badge { display: none; }
+  @media (orientation: portrait) { #tut-panel { top: 96px; left: 8px; right: 8px; width: auto; } }
+  @media (max-height: 430px) { #tut-panel p { font-size: 11px; } #tut-panel b { font-size: 13px; } #tut-panel { padding: 5px 8px; width: min(340px, 48vw); } }
+  .res-box { margin: 6px 0 10px; text-align: left; font-size: 13px; }
+  .res-head { display: flex; align-items: center; justify-content: center; gap: 12px; margin-bottom: 4px; font-weight: 900; }
+  .res-head strong { font: 900 46px Impact, 'Arial Black', sans-serif; color: #9b8fa8; line-height: 1.1; }
+  .res-head .rank-S { color: #ffe066; text-shadow: 0 0 14px #f5b942; } .res-head .rank-A { color: #4ee47a; } .res-head .rank-B { color: #45c8ff; }
+  .res-row { display: flex; gap: 8px; border-bottom: 1px solid var(--border-ink); padding: 2px 0; }
+  .res-row span { flex: 1; color: var(--text-dim); }
+  .res-row em { font-style: normal; font-size: 10px; font-weight: 900; color: #ffe066; align-self: center; }
+  .res-best { margin-top: 6px; font-size: 12px; display: flex; flex-direction: column; align-items: center; color: var(--amber); }
+  .confetti { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 33; }
+  .confetti i { position: absolute; top: -14px; width: 7px; height: 12px; animation: confetti 2.3s ease-in forwards; }
+  @keyframes confetti { to { transform: translateY(105vh) rotate(720deg); } }
+  .binds { font-size: 12px; } .binds summary { cursor: pointer; padding: 4px 0; font-weight: 800; }
+  .bind-row { display: flex; justify-content: space-between; gap: 8px; border-bottom: 1px solid var(--border-ink); padding: 2px 0; }
 </style>
 </head>
 <body>
@@ -578,10 +621,11 @@
     <div class="overlay-inner">
       <div class="title-logo">
         <h1>GRIP: <span>THE HUNT</span></h1>
-        <div class="title-sub">10 Hunters | 5-Stage Horror | Cross-Play &amp; Mobile</div>
+        <div class="title-sub">10 Hunters | 10-Stage Horror | Cross-Play &amp; Mobile</div>
         <div class="title-ver-row">
           <span class="ver-pill" id="title-version">v2.0.0-beta</span>
           <span class="ver-pill" id="online-count" aria-live="polite" style="color:#4ee47a;white-space:nowrap">● オンライン 確認中…</span>
+          <button type="button" class="ver-pill lang-toggle" data-noi18n style="cursor:pointer;color:#f5b942">🌐 English</button>
           <span id="title-dev-note">開発中テスト版：通信環境や端末により不具合が発生する場合があります</span>
         </div>
       </div>
@@ -649,6 +693,7 @@
     <div class="overlay-inner">
       <div class="menu-panel wide">
         <h2 class="panel-title">オンラインプレイ・利用上の注意事項</h2>
+        <button type="button" class="btn secondary lang-toggle" data-noi18n>🌐 English</button>
         <div id="notice-scroll">
           <h3>【オンライン対戦について】</h3>
           <ul>
@@ -924,6 +969,18 @@
           <label for="set-fps">SHOW FPS (FPS表示)</label>
           <input type="checkbox" id="set-fps" checked style="width:20px;height:20px;accent-color:var(--toxic);">
         </div>
+        <div class="section-lbl">初心者向けアシスト</div>
+        <div class="setting-row"><label for="set-assistgrip">壁をつかみやすくする</label><input type="checkbox" id="set-assistgrip" style="width:20px;height:20px;accent-color:var(--toxic);"></div>
+        <div class="setting-row"><label for="set-aimguide">腕の照準ガイド</label><input type="checkbox" id="set-aimguide" style="width:20px;height:20px;accent-color:var(--toxic);"></div>
+        <div class="setting-row"><label for="set-assistjump">ジャンプの先行入力（猶予）</label><input type="checkbox" id="set-assistjump" style="width:20px;height:20px;accent-color:var(--toxic);"></div>
+        <div class="setting-row"><label for="set-guide">プレイ中の操作ガイド</label><input type="checkbox" id="set-guide" style="width:20px;height:20px;accent-color:var(--toxic);"></div>
+        <div class="section-lbl">視点・操作・演出</div>
+        <div class="setting-row"><label for="set-sens">視点・照準の感度</label><input type="range" id="set-sens" min="0.5" max="1.8" step="0.1"></div>
+        <div class="setting-row"><label for="set-camzoom">カメラの距離（左ほど広い）</label><input type="range" id="set-camzoom" min="0.82" max="1.18" step="0.03"></div>
+        <div class="setting-row"><label for="set-padalpha">ボタンの濃さ</label><input type="range" id="set-padalpha" min="0.35" max="1" step="0.05"></div>
+        <div class="setting-row"><label for="set-fxlevel">演出の強さ</label><select id="set-fxlevel" style="background:#1b1424;color:#fff;border:2px solid #000;padding:4px 8px;font-weight:700;"><option value="full">標準</option><option value="low">ひかえめ</option></select></div>
+        <details class="binds"><summary>操作ボタンの割り当てを見る（PC）</summary><div class="bind-row"><span>左腕でつかむ</span><b>左クリック / Q / Z</b></div><div class="bind-row"><span>右腕でつかむ</span><b>右クリック / E / X</b></div><div class="bind-row"><span>移動・体重移動</span><b>W A S D / 矢印</b></div><div class="bind-row"><span>ジャンプ</span><b>Space</b></div><div class="bind-row"><span>先を見渡す</span><b>V + マウス</b></div><div class="bind-row"><span>一時停止</span><b>Esc / P</b></div><div class="bind-row"><span>鬼の攻撃</span><b>F / 中クリック</b></div><div class="bind-row"><span>鬼の固有技</span><b>R / 左Shift</b></div><div class="bind-row"><span>2P 移動</span><b>矢印</b></div><div class="bind-row"><span>2P 攻撃</span><b>Enter / /</b></div><div class="bind-row"><span>2P 固有技</span><b>右Shift</b></div></details>
+        <button type="button" class="btn secondary lang-toggle" data-noi18n>🌐 English</button>
         <button class="btn secondary" id="btn-settings-notice">⚠ 注意事項をもう一度見る</button>
         <button class="btn primary" id="btn-settings-back" style="margin-top:4px;">BACK</button>
       </div>
@@ -940,6 +997,9 @@
             <h3>Runner (逃げる役) - PC</h3>
             <p><span class="kbd">LMB / Q</span> — Left Arm &nbsp;|&nbsp; <span class="kbd">RMB / E</span> — Right Arm</p>
             <p><span class="kbd">Space</span> — <b>Super Jump</b> &nbsp;|&nbsp; <span class="kbd">WASD</span> — Run/Steer</p>
+            <p><span class="kbd">V</span> ＋ マウス — 先を見渡す（視点は普段は自動追従）</p>
+            <p><span class="kbd">Esc / P</span> — 一時停止</p>
+            <p><b>マウス:</b> 腕を伸ばす向きを決める。 <b>キーボード:</b> 体重移動とジャンプ。</p>
           </div>
           <div class="ctrl-card">
             <h3>Hunter (鬼役) - Solo / 2P / Online</h3>
@@ -951,12 +1011,18 @@
             <p><b>左側:</b> どこを触ってもスティックが出る。行きたい方向へ倒す。</p>
             <p><b>つかむ（長押し）:</b> 近くの壁や棒を自動でつかむ。倒したままで登る・渡る。離すと勢いよく飛ぶ。</p>
             <p><b>JUMP:</b> つかんだまま指を滑らせてもジャンプ。</p>
+            <p><b>👁:</b> 押しながら指を動かすと先を見渡せる。</p>
           </div>
           <div class="ctrl-card">
             <h3>Smartphone (Hunter)</h3>
             <p><b>左側スティック＋つかむ:</b> 移動・壁登り（オンライン＆ソロ）</p>
             <p><b>SLASH / 固有能力ボタン:</b> 右側のボタンで攻撃＆固有能力発動！</p>
           </div>
+        </div>
+        <div class="ctrl-card">
+          <h3>逃走コンボと駆け引き</h3>
+          <p><b>ESCAPE COMBO:</b> つかむ・飛ぶ・空中でつかむ・回避を、移動しながらつなぐと増える。被弾や立ち止まりで切れる。</p>
+          <p><b>CHANCE:</b> 鬼の固有技をかわし切ると、鬼に隙ができる。</p>
         </div>
         <div class="ctrl-card">
           <h3>爽快テク &amp; 協力プレイ</h3>
@@ -1050,7 +1116,7 @@
     set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} }
   };
   const Settings = Object.assign(
-    { volume: 0.65, darkness: 0.88, shake: true, showVectors: true, autoFullscreen: true, touchMode: 'auto', quality: 'auto', vibrate: true, hitstop: true, scheme: 'easy', padScale: 1, showFps: true },
+    { volume: 0.65, darkness: 0.88, shake: true, showVectors: true, autoFullscreen: true, touchMode: 'auto', quality: 'auto', vibrate: true, hitstop: true, scheme: 'easy', padScale: 1, showFps: true, assistGrip: false, assistJump: false, aimGuide: true, guide: true, sens: 1, camZoom: 1, padAlpha: 1, fxLevel: 'full' },
     store.get('grip_settings') || {}
   );
   const AI_DIFFS = {
@@ -1840,7 +1906,7 @@
     addSlashArc(x, y, angle, radius) { this.slashes.push({ x, y, angle, radius, life: 0.22, maxLife: 0.22 }); }
     ring(x, y, color, radius = 80, life = 0.35) { this.rings.push({ x, y, color, radius, life, maxLife: life }); }
     prep(x, y, color, radius, dur) { this.preps.push({ x, y, color, radius, life: dur, maxLife: dur }); }
-    text(x, y, str, color, size = 24) { this.texts.push({ x, y, str, color, size, life: 0.9, maxLife: 0.9 }); }
+    text(x, y, str, color, size = 24) { if (window.gripTr) str = window.gripTr(str); this.texts.push({ x, y, str, color, size, life: 0.9, maxLife: 0.9 }); }
     update(dt) {
       let n = 0;
       for (const p of this.items) { p.life -= dt; if (p.life <= 0) continue; p.vy += p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt; this.items[n++] = p; }
@@ -3282,10 +3348,28 @@
       buf: [], trailT: 0, visOffX: 0, visOffY: 0, poseReady: false };
   }
 
+  // 各ステージの上空の空いた場所に足場を追加（逃走ルートの選択肢）。全端末で同じ結果になる
+  function addRoutes(lv) {
+    const bars = [], keep = [lv.spawn, lv.hunterSpawn, { x: lv.exitDoor.x + 35, y: lv.exitDoor.y + 75 }, ...lv.keys, ...lv.checkpoints, ...(lv.waypoints || [])];
+    const clear = (x, y, w) => !lv.rects.some(r => x < r.x + r.w + 70 && x + w > r.x - 70 && y < r.y + r.h + 105 && y + 24 > r.y - 105)
+      && !keep.some(p => p.x > x - 90 && p.x < x + w + 90 && p.y > y - 110 && p.y < y + 130);
+    for (let x = 420, last = -999; x < lv.width - 420 && bars.length < 6; x += 40) {
+      if (x - last < 520) continue;
+      for (let y = 240; y < lv.height - 300; y += 30) {
+        if (!clear(x, y, 160)) continue;
+        // 下の足場から腕とジャンプで届く高さにあること
+        if (!lv.rects.some(r => r.y > y + 130 && r.y < y + 330 && r.x < x + 300 && r.x + r.w > x - 140)) continue;
+        bars.push({ x, y, w: 160, h: 24, style: 'pipe', route: true }); last = x; break;
+      }
+    }
+    lv.rects.push(...bars);
+    return lv;
+  }
+
   function loadStage(index, roster) {
     const stages = buildStages();
     GameState.stageIndex = clamp(index, 0, stages.length - 1);
-    World.level = stages[GameState.stageIndex];
+    World.level = Feat.tut.takeLevel() || addRoutes(stages[GameState.stageIndex]);
     let ri = 0, hi = 0;
     World.actors = roster.map(p => makeActor(p, p.role === 'runner' ? ri++ : hi++));
     World.keys = 0; World.door = false; World.over = null;
@@ -3301,7 +3385,7 @@
     const boss = huntersOf()[0];
     const diffTag = boss && boss.ai ? ` [${(AI_DIFFS[boss.body.aiDiff] || AI_DIFFS.normal).label}]` : '';
     showToast(boss ? `${World.level.name}  ／  鬼: ${boss.body.type.name}${diffTag}` : World.level.name, 2.8);
-    updateTouchVisibility(); updateHUD(true);
+    updateTouchVisibility(); updateHUD(true); Feat.onLoad();
   }
 
   function soloRoster() {
@@ -3442,6 +3526,7 @@
   // =========================================================================
   function buzz(ms) { if (Settings.vibrate && isTouchDevice && navigator.vibrate) { try { navigator.vibrate(ms); } catch (_) {} } }
   function playFx(ev) {
+    Feat.onFx(ev);
     const who = World.actors.find(a => a.id === ev.id);
     const f = focusActor(); if (!f) return;
     const mine = ev.by === myId || ev.id === myId;
@@ -3618,7 +3703,7 @@
     }
     const targets = aliveBodies();
     for (const h of huntersOf()) {
-      if (h.ai) h.body.aiStep(dt, lv, targets, fxFor(h));
+      if (h.ai) { if (!Feat.tut.freeze()) h.body.aiStep(dt, lv, targets, fxFor(h)); }
       else {
         const ctrl = controlFor(h, local, p2);
         let posAt = r => r;
@@ -3655,6 +3740,7 @@
       }
     }
     updateHazards(dt, true);
+    Feat.authStep(dt); Feat.tut.keepAlive();
 
     for (const a of runnersOf()) {
       const r = a.body;
@@ -4493,6 +4579,7 @@
       if (ev.e === 'hurt' && ev.id === myId) {
         const a = me(); if (a) { a.body.vx += ev.kx; a.body.vy += ev.ky; a.body.hitFlash = 0.25; a.body.blast = 1.2; a.body.release(); }
       }
+      if (ev.e === 'whiff' && own) { const a = me(); if (a && ev.dur) a.body.recoverTimer = Math.max(a.body.recoverTimer || 0, ev.dur); }
       playFx(ev);
     }
   };
@@ -4663,7 +4750,7 @@
   // CAMERA / CONTROL
   // =========================================================================
   const Camera = { x: 0, y: 0, zoom: 1, shake: 0 };
-  function addCameraShake(n) { if (Settings.shake) Camera.shake = Math.min(28, Camera.shake + n); }
+  function addCameraShake(n) { if (Settings.shake) Camera.shake = Math.min(28, Camera.shake + n * (Settings.fxLevel === 'low' ? 0.4 : 1)); }
   const clampCamAxis = (v, size, view) => size <= view ? (size - view) * 0.5 : clamp(v, 0, size - view);
   const screenToWorld = (sx, sy) => ({ x: Camera.x + (sx - VIEW_W * 0.5) / Camera.zoom + VIEW_W * 0.5, y: Camera.y + (sy - VIEW_H * 0.5) / Camera.zoom + VIEW_H * 0.5 });
 
@@ -4750,7 +4837,7 @@
       if (rig && (c.slash || c.lunge)) { const t = autoAim(a.body, c); c.atkX = t.x; c.atkY = t.y; }
       else if (!rig && a.role === 'hunter') easyHunter(a.body, c);
     }
-    return c;
+    return Feat.filterControl(c, a);
   }
   function p2Control() {
     const k = Input.keys, r = runnersOf()[0].body;
@@ -4783,6 +4870,7 @@
     if (mode !== 'PLAYING') { clearInput(); $('toast-banner').classList.add('hidden'); }
     if (mode === 'ONLINE' && !Net.mqtt) { $('btn-quick-match').disabled = false; $('btn-cancel-match').classList.add('hidden'); }
     updateTouchVisibility(); updateFpsVisibility(); placeToast();
+    if (typeof Feat !== 'undefined') Feat.onMode(mode);
     ext('mode', mode);
   }
   const togglePause = () => { if (GameState.mode === 'PLAYING') setOverlayState('PAUSED'); else if (GameState.mode === 'PAUSED') setOverlayState('PLAYING'); };
@@ -5060,6 +5148,7 @@
   }
 
   function showRoundEnd(result) {
+    if (Feat.tut.end(result)) return;
     const mine = me(), hunter = !!mine && mine.role === 'hunter', vs = GameState.netMode === 'local2p', guest = GameState.netMode === 'guest';
     const escaped = runnersOf().filter(a => a.status === 'escaped').map(a => a.name).filter(Boolean);
     const boss = huntersOf()[0], hLabel = boss ? boss.body.type.name : '鬼';
@@ -5081,6 +5170,7 @@
     $('btn-caught-lobby').classList.toggle('hidden', GameState.netMode !== 'host');
     $('btn-clear-lobby').classList.toggle('hidden', GameState.netMode !== 'host');
     setOverlayState(result);
+    Feat.showResult(result);
   }
 
   // =========================================================================
@@ -5238,11 +5328,14 @@
   on('btn-hud-pause', togglePause);
   on('btn-resume', () => setOverlayState('PLAYING'));
   function restart(stage) {
+    if (Feat.tut.active) return Feat.tut.start();
     if (GameState.netMode === 'host') Net.startMatch(stage);
     else if (GameState.netMode !== 'guest') { loadStage(stage, GameState.netMode === 'local2p' ? versusRoster() : soloRoster()); setOverlayState('PLAYING'); }
   }
   function respawn() {
     const a = me();
+    if (Feat.tut.active) return Feat.tut.start();
+    Feat.onRespawn();
     if (GameState.netMode !== 'solo' || !a || a.role !== 'runner') return restart(GameState.stageIndex);
     a.body.resetAt(World.cp.x, World.cp.y); a.body.invuln = 1.5; a.status = 'alive'; World.over = null;
     const h = huntersOf()[0].body, lv = World.level;
@@ -5270,6 +5363,7 @@
   on('btn-lobby-start', () => Net.startMatch());
   on('btn-lobby-leave', () => { Net.leave(); World.level = null; setOverlayState('ONLINE'); setNetStatus('退出しました。'); });
   async function shareText(text) {
+    if (window.gripTr) text = window.gripTr(text);
     if (navigator.share) { try { await navigator.share({ title: 'GRIP: THE HUNT', text }); return true; } catch (_) {} }
     try { await navigator.clipboard.writeText(text); return true; } catch (_) { return false; }
   }
@@ -5363,7 +5457,7 @@
     if (!World.level || World.over) return false;
     const m = GameState.mode;
     if (m === 'PLAYING') return true;
-    return isOnline() && (m === 'PAUSED' || m === 'SETTINGS' || m === 'FRIENDS');
+    return isOnline() && (m === 'PAUSED' || m === 'SETTINGS' || m === 'FRIENDS' || m === 'CONTROLS');
   }
   function tick(now) {
     const dt = clamp((now - lastTime) / 1000, 0, 0.1);
@@ -5423,11 +5517,11 @@
     } else {
       const b = focusActor().body, speed = Math.hypot(b.vx, b.vy);
       const touch = document.body.classList.contains('touch-ui');
-      const zoom = 1 - clamp((speed - 500) / 5000, 0, 0.12);
+      const zoom = (1 - clamp((speed - 500) / 5000, 0, 0.12)) * Settings.camZoom;
       Camera.zoom = lerp(Camera.zoom, zoom, Math.min(1, 4 * dt));
       const lift = touch ? VIEW_H * (VIEW_H > VIEW_W ? 0.08 : 0.06) : 0;
-      Camera.x = lerp(Camera.x, clampCamAxis(b.x + clamp(b.vx * 0.18, -110, 110) - VIEW_W * 0.5, lv.width, VIEW_W), Math.min(1, 7 * dt));
-      Camera.y = lerp(Camera.y, clampCamAxis(b.y + clamp(b.vy * 0.12, -70, 70) - VIEW_H * 0.5 + lift, lv.height + lift, VIEW_H), Math.min(1, 7 * dt));
+      Camera.x = lerp(Camera.x, clampCamAxis(b.x + Feat.peek.x + clamp(b.vx * 0.18, -110, 110) - VIEW_W * 0.5, lv.width, VIEW_W), Math.min(1, 7 * dt));
+      Camera.y = lerp(Camera.y, clampCamAxis(b.y + Feat.peek.y + clamp(b.vy * 0.12, -70, 70) - VIEW_H * 0.5 + lift, lv.height + lift, VIEW_H), Math.min(1, 7 * dt));
     }
     const f = focusActor().body;
     let near = 9999;
@@ -5439,6 +5533,7 @@
       if (GameState.whisperTimer <= 0) { audio.playWhisperChitter(); GameState.whisperTimer = 2.4 + Math.random() * 3; }
     }
     updateHUD();
+    Feat.frame(sdt);
   }
 
   // =========================================================================
@@ -5519,6 +5614,7 @@
     }
     drawCrumbs();
     drawHazards(ctx);
+    Feat.drawWorld(ctx);
     for (const a of huntersOf()) {
       ctx.save(); if (a.visOffX || a.visOffY) ctx.translate(a.visOffX, a.visOffY);
       a.body.drawEyes(ctx); ctx.restore();
@@ -5534,11 +5630,11 @@
 
     if (isOnline()) drawOffscreen();
     drawSpeedLines(f);
-    if (GameState.glitchTimer > 0) for (let i = 0; i < 7; i++) {
+    if (GameState.glitchTimer > 0 && Settings.fxLevel !== 'low') for (let i = 0; i < 7; i++) {
       ctx.fillStyle = Math.random() < 0.5 ? 'rgba(255, 30, 55, 0.16)' : 'rgba(255, 255, 255, 0.08)';
       ctx.fillRect(0, Math.random() * VIEW_H, VIEW_W, 6 + Math.random() * 20);
     }
-    if (GameState.scareFlash > 0) { ctx.fillStyle = `rgba(200, 10, 28, ${GameState.scareFlash * 0.65})`; ctx.fillRect(0, 0, VIEW_W, VIEW_H); }
+    if (GameState.scareFlash > 0) { ctx.fillStyle = `rgba(200, 10, 28, ${GameState.scareFlash * (Settings.fxLevel === 'low' ? 0.25 : 0.65)})`; ctx.fillRect(0, 0, VIEW_W, VIEW_H); }
     const hp = f.role === 'runner' ? f.body.health : 100;
     const tackleClose = f.role === 'runner' && huntersOf().some(h => h.body.kind === 0 && (h.body.lungeTimer > 0 || dist(f.body.x, f.body.y, h.body.x, h.body.y) < 420));
     const threat = Math.max(f.role === 'runner' ? clamp((550 - (World.near || 9999)) / 550, 0, 0.25) : 0, clamp((100 - hp) / 140, 0, 0.45), tackleClose ? 0.2 : 0);
@@ -5736,7 +5832,480 @@
     requestAnimationFrame(frame);
   }
 
-  window.__grip = { World, Net, GameState, Settings, GuestSync, AI_DIFFS, KINDS, APP_VERSION };
+  // =========================================================================
+  // BEGINNER ASSIST / ESCAPE COMBO / RESULTS / TUTORIAL
+  // コンボ・記録は各端末のイベントから集計するので追加の通信はありません
+  // =========================================================================
+  const Feat = (() => {
+    const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+    const touchUi = () => document.body.classList.contains('touch-ui');
+    const easy = () => touchUi() && Settings.scheme === 'easy';
+    const root = canvas.parentElement;
+
+    // ---------- DOM ----------
+    const comboBox = el('div', 'hidden'); comboBox.id = 'combo-hud';
+    const comboNum = el('b'), comboLbl = el('span', '', 'ESCAPE COMBO'), comboScore = el('small'), comboBar = el('i');
+    comboBox.append(comboNum, comboLbl, comboScore, comboBar);
+    const callout = el('div', 'hidden'); callout.id = 'run-callout';
+    const hint = el('div', 'hidden'); hint.id = 'counter-hint';
+    const guide = el('div', 'hidden'); guide.id = 'run-guide';
+    const lookBtn = el('div', 'touch-pad', '👁'); lookBtn.id = 'touch-look-btn'; lookBtn.setAttribute('aria-label', '見渡す');
+    $('touch-controls').appendChild(lookBtn);
+    root.append(comboBox, callout, hint, guide);
+
+    let calloutT = 0, hintT = 0, guideT = 0;
+    function say(text, color = '#f5b942', dur = 1.1) { callout.textContent = text; callout.style.color = color; callout.classList.remove('hidden'); calloutT = dur; }
+
+    // ---------- 見渡し ----------
+    const peek = { x: 0, y: 0, tx: 0, ty: 0, touchId: null, sx: 0, sy: 0 };
+    lookBtn.addEventListener('touchstart', e => { e.preventDefault(); audio.init(); const t = e.changedTouches[0]; peek.touchId = t.identifier; peek.sx = t.clientX; peek.sy = t.clientY; peek.tx = peek.ty = 0; lookBtn.classList.add('active-touch'); }, { passive: false });
+    window.addEventListener('touchmove', e => { if (peek.touchId !== null) for (const t of e.changedTouches) if (t.identifier === peek.touchId) { peek.tx = clamp((t.clientX - peek.sx) * 4 * Settings.sens, -460, 460); peek.ty = clamp((t.clientY - peek.sy) * 3 * Settings.sens, -280, 280); } }, { passive: true });
+    const endPeek = e => { for (const t of e.changedTouches) if (t.identifier === peek.touchId) { peek.touchId = null; peek.tx = peek.ty = 0; lookBtn.classList.remove('active-touch'); } };
+    window.addEventListener('touchend', endPeek); window.addEventListener('touchcancel', endPeek);
+    padResets.push(() => { peek.touchId = null; peek.tx = peek.ty = 0; lookBtn.classList.remove('active-touch'); });
+    function updatePeek(dt) {
+      if (Input.keys.KeyV && GameState.mode === 'PLAYING') {
+        peek.tx = clamp((Input.mouseScreenX - VIEW_W / 2) * 1.1 * Settings.sens, -460, 460);
+        peek.ty = clamp((Input.mouseScreenY - VIEW_H / 2) * 1.1 * Settings.sens, -280, 280);
+      } else if (peek.touchId === null) peek.tx = peek.ty = 0;
+      const k = Math.min(1, 9 * dt); peek.x = lerp(peek.x, peek.tx, k); peek.y = lerp(peek.y, peek.ty, k);
+    }
+
+    // ---------- 操作アシスト（入力だけを補助。物理は変えない） ----------
+    let jumpWant = 0, guidePoint = null;
+    function gripNear(body, aimX, aimY, tol) {
+      const sx = body.x, sy = body.y - 4, max = body.arms.left.maxLen;
+      let dx = aimX - sx, dy = aimY - sy; const d = Math.hypot(dx, dy) || 1;
+      if (d > max) { aimX = sx + dx / d * max; aimY = sy + dy / d * max; }
+      let best = null, bd = tol;
+      for (const r of World.level.rects) {
+        const c = closestPointOnRect(aimX, aimY, r), from = dist(sx, sy, c.x, c.y);
+        if (from > max + 4 || from < body.radius + 4) continue;
+        const s = dist(aimX, aimY, c.x, c.y);
+        if (s < bd) { bd = s; best = c; }
+      }
+      return best;
+    }
+    function filterControl(c, a) {
+      const body = a.role === 'runner' ? a.body : a.body.rig;
+      guidePoint = null;
+      if (!body || GameState.netMode === 'local2p') return c;
+      if (a.role === 'hunter') { body.x = a.body.x; body.y = a.body.y; body.vx = a.body.vx; body.vy = a.body.vy; }
+      const gripping = body.arms.left.gripping || body.arms.right.gripping;
+      if (!easy() && !gripping && (!touchUi() || c.leftHold || c.rightHold)) {
+        const g = gripNear(body, c.aimX, c.aimY, Settings.assistGrip ? 70 : 30);
+        if (g) { guidePoint = g; if (Settings.assistGrip && (c.leftHold || c.rightHold)) { c.aimX = g.x; c.aimY = g.y; } }
+      }
+      if (Settings.assistJump) {
+        const can = body.jumpCooldown <= 0 && (body.grounded || body.coyoteTimer > 0 || gripping);
+        if (c.jump && !can) jumpWant = GameState.time + 0.2;
+        else if (!c.jump && can && jumpWant > GameState.time) { c.jump = true; jumpWant = 0; }
+      }
+      return c;
+    }
+
+    // ---------- 記録とコンボ ----------
+    let run = newRun();
+    function newRun() { return { time: 0, combo: 0, best: 0, score: 0, timer: 0, last: '', lastPos: null, lastGrip: null, idle: 0, dodges: 0, close: 0, hits: 0, respawns: 0, maxSpeed: 0, skills: 0, dealt: 0, closeAt: 0, chase: 0, windT: 0, beatT: 0, finished: false }; }
+    const myBody = () => { const a = me(); return a && a.role === 'runner' && a.status === 'alive' ? a.body : null; };
+    function breakCombo() { run.combo = 0; run.timer = 0; run.last = ''; run.lastPos = null; comboBox.classList.add('hidden'); }
+    const TIERS = { 3: ['NICE!', '#4ee47a'], 6: ['GREAT!', '#45c8ff'], 10: ['AWESOME!', '#f5b942'], 15: ['UNSTOPPABLE!', '#ff2a40'] };
+    function addCombo(type, pts) {
+      const b = myBody(); if (!b) return;
+      const moved = run.lastPos ? dist(b.x, b.y, run.lastPos.x, run.lastPos.y) : 999;
+      // その場の連打では増えない：移動していること、同じ動作の連続はより長く移動していることが必要
+      if (type !== 'dodge' && type !== 'close' && moved < (run.last === type ? 240 : 110)) return;
+      run.combo++; run.best = Math.max(run.best, run.combo); run.last = type; run.lastPos = { x: b.x, y: b.y }; run.timer = 3;
+      run.score += Math.round(pts * (1 + run.combo * 0.2));
+      comboNum.textContent = 'x' + run.combo; comboScore.textContent = run.score;
+      comboBox.classList.toggle('hidden', run.combo < 2);
+      comboBox.classList.remove('pop'); void comboBox.offsetWidth; comboBox.classList.add('pop');
+      const tier = TIERS[run.combo];
+      if (tier) { say(tier[0], tier[1]); audio.playCombo(run.combo); particles.ring(b.x, b.y, tier[1], 60 + run.combo * 4, 0.35); if (Settings.fxLevel !== 'low') particles.burst(b.x, b.y, 10 + run.combo, tier[1], 260, 3.5, 0.45); }
+    }
+
+    // ---------- 鬼との駆け引き ----------
+    const COUNTER = ['⤴ 跳び越えるか上へ逃げる', '↔ 円の外へ。地割れはジャンプ', '↕ 線から外れる・壁の裏へ', '↔ 出現先の円から離れる', '▮ 壁の裏か、輪の外へ', '↔ 足元の印から離れる', '↕ 矢の線の間をすり抜ける', '⤴ 罠は跳び越える', '⤴ 通り抜ける瞬間にジャンプ', '↔ 着地予告の円から出る'];
+    const WHIFF_WAIT = [0.9, 1.0, 0.8, 1.1, 1.1, 1.5, 1.0, 1.1, 3.4, 1.9];
+    const WHIFF_STUN = [1.1, 1.2, 0.8, 0.9, 0, 0.9, 0.8, 0.8, 0, 1.4];
+    const WHIFF_TEXT = ['空振り！体勢を崩した', '拳が抜けない！', '糸を巻き直している', '目を回している', '息が切れた', '影を引き戻している', '匂いを見失った', '罠を仕込み直している', '大きく息切れ！', '岩にめり込んだ！'];
+    let casts = [];
+    function authStep(dt) {
+      for (let i = casts.length - 1; i >= 0; i--) {
+        const c = casts[i]; c.t += dt;
+        if (c.t < WHIFF_WAIT[c.kind]) continue;
+        casts.splice(i, 1);
+        const h = World.actors.find(a => a.id === c.id);
+        if (c.hit || !h || Tut.active) continue;
+        const b = h.body;
+        if (!aliveBodies().some(r => dist(r.x, r.y, b.x, b.y) < 650)) continue;
+        const stun = WHIFF_STUN[c.kind];
+        if (stun) b.recoverTimer = Math.max(b.recoverTimer, stun);
+        if (c.kind === 4) b.enrageTimer = Math.max(0.1, b.enrageTimer - 2);
+        if (c.kind === 8) b.fatigueTimer = Math.max(b.fatigueTimer, 2);
+        emit(h, { e: 'whiff', x: b.x, y: b.y, kind: c.kind, dur: stun });
+      }
+    }
+
+    function onFx(ev) {
+      if (ev.e === 'hz') return;
+      const mine = ev.id === myId || (ev.by === myId && ev.e !== 'hurt' && ev.e !== 'dodge');
+      const actor = me(), runner = !!actor && actor.role === 'runner';
+      if (GameState.netMode !== 'guest') {
+        if (ev.e === 'special') casts.push({ id: ev.by, kind: ev.kind, t: 0, hit: false });
+        if (ev.e === 'hurt' || ev.e === 'trap_hit') for (const c of casts) if (c.id === ev.by) c.hit = true;
+      }
+      if (ev.e === 'sp_prep' && runner && ev.kind !== 99 && Settings.guide) {
+        const b = actor.body;
+        if (dist(b.x, b.y, ev.x, ev.y) < 750) {
+          hint.textContent = ''; hint.append(el('b', '', KINDS[ev.kind].sp), el('span', '', COUNTER[ev.kind]));
+          hint.style.borderColor = KINDS[ev.kind].eye; hint.classList.remove('hidden'); hintT = 1.8;
+        }
+      }
+      if (ev.e === 'whiff') {
+        particles.text(ev.x, ev.y - 96, 'CHANCE!', '#4ee47a', 30); particles.burst(ev.x, ev.y - 60, 14, '#ffe066', 150, 3.5, 0.6);
+        const f = focusActor().body;
+        if (dist(f.x, f.y, ev.x, ev.y) < 800) { say(WHIFF_TEXT[ev.kind], '#4ee47a', 1.2); audio.tone('triangle', 520, 130, 0.45, 0.14); }
+      }
+      if (actor && actor.role === 'hunter') { if (ev.by === myId && ev.e === 'hurt') run.dealt++; if (ev.by === myId && ev.e === 'special') run.skills++; }
+      if (!runner || !mine) return;
+      switch (ev.e) {
+        case 'jump': addCombo('jump', 10); break;
+        case 'grip': {
+          const fresh = !run.lastGrip || dist(run.lastGrip.x, run.lastGrip.y, ev.x, ev.y) > 90;
+          run.lastGrip = { x: ev.x, y: ev.y };
+          if (fresh) addCombo(actor.body.grounded ? 'grip' : 'air', actor.body.grounded ? 10 : 25);
+          break;
+        }
+        case 'release': if (ev.fast) addCombo('launch', 20); break;
+        case 'combo': addCombo('swing', 30); break;
+        case 'dodge': {
+          run.dodges++; addCombo('dodge', 80); say('ギリギリ回避！', '#45c8ff');
+          if (Settings.fxLevel !== 'low') { particles.ring(actor.body.x, actor.body.y, '#eef0ff', 120, 0.4); audio.noise('highpass', 900, 3200, 0.3, 0.1); }
+          break;
+        }
+        case 'hurt': run.hits++; run.closeAt = 0; breakCombo(); break;
+        case 'land': if (ev.hard && Settings.fxLevel !== 'low') audio.tone('sine', 110, 45, 0.18, 0.18); break;
+      }
+    }
+
+    // ---------- 毎フレーム ----------
+    function frame(dt) {
+      if (!World.level) return;
+      run.time += dt;
+      const b = myBody();
+      if (b) {
+        const speed = Math.hypot(b.vx, b.vy);
+        run.maxSpeed = Math.max(run.maxSpeed, speed);
+        if (run.timer > 0) {
+          run.timer -= dt;
+          run.idle = b.grounded && Math.abs(b.vx) < 60 ? run.idle + dt : 0;
+          if (run.timer <= 0 || run.idle > 0.8) breakCombo(); else comboBar.style.width = `${clamp(run.timer / 3, 0, 1) * 100}%`;
+        }
+        if (speed > 720) {
+          run.windT -= dt;
+          if (run.windT <= 0) { run.windT = 0.2; audio.noise('bandpass', 500 + speed * 0.7, 300, 0.24, Math.min(0.09, speed / 16000)); }
+          if (Settings.fxLevel !== 'low' && !lowFx) particles.emit(b.x - b.vx * 0.02, b.y - b.vy * 0.02 + (Math.random() - 0.5) * 30, -b.vx * 0.25, -b.vy * 0.25, '#dfe6ff', 2, 0.2, 0);
+        }
+        if (run.combo >= 6 && Settings.fxLevel !== 'low' && speed > 120) particles.emit(b.x, b.y, 0, 0, run.combo >= 10 ? '#f5b942' : '#45c8ff', run.combo >= 15 ? 9 : 6, 0.26, 0);
+        let near = 9999, chased = false;
+        for (const h of huntersOf()) { near = Math.min(near, dist(b.x, b.y, h.body.x, h.body.y)); if (h.body.state === 'CHASE' || h.body.enrageTimer > 0 || h.body.boostTimer > 0) chased = true; }
+        if (near < 95) run.closeAt = run.closeAt || GameState.time;
+        else if (run.closeAt && near > 250) {
+          if (GameState.time - run.closeAt < 2.5) { run.close++; addCombo('close', 60); say('ギリギリで振り切った！', '#f5b942'); }
+          run.closeAt = 0;
+        }
+        if (chased && near < 800) {
+          run.chase += dt;
+          if (near < 460) { run.beatT -= dt; if (run.beatT <= 0) { run.beatT = 0.35 + near / 900; audio.tone('sine', 78, 42, 0.13, 0.2); audio.tone('sine', 66, 38, 0.13, 0.14, 0.14); } }
+        } else if (run.chase > 2.5 && near > 850) { run.chase = 0; say('逃げ切った！', '#4ee47a', 1.4); audio.playCombo(9); }
+        else if (!chased) run.chase = 0;
+        document.body.classList.toggle('chased', chased && near < 620);
+      } else { document.body.classList.remove('chased'); if (run.timer > 0) breakCombo(); }
+      if (calloutT > 0 && (calloutT -= dt) <= 0) callout.classList.add('hidden');
+      if (hintT > 0 && (hintT -= dt) <= 0) hint.classList.add('hidden');
+      updatePeek(dt);
+      updateGuide(dt);
+      Tut.frame(dt);
+    }
+    function updateGuide(dt) {
+      guideT -= dt; if (guideT > 0) return; guideT = 0.4;
+      const b = myBody();
+      let text = '';
+      if (b && Settings.guide && !Tut.active) {
+        const t = touchUi();
+        if (b.health < 45) text = '体力が減っている。鬼から離れると回復する';
+        else if (b.blast > 0) text = '吹き飛び中に壁をつかむと立て直せる';
+        else if (World.door) text = '出口が開いた！EXITの扉へ';
+        else if (run.time < 25) text = t ? '「つかむ」を長押し → 離すと勢いよく飛ぶ' : '左クリック長押しで壁をつかむ → 引いて離すと飛ぶ';
+        else if (run.best < 2 && run.time < 60) text = '空中で次の壁をつかむとコンボがつながる';
+        else if (run.time < 80) text = t ? '👁 を押しながら指を動かすと先を見渡せる' : 'V を押しながらマウスで先を見渡せる';
+      }
+      guide.textContent = text; guide.classList.toggle('hidden', !text);
+    }
+
+    // ---------- 描画 ----------
+    function drawWorld(c) {
+      if (GameState.mode !== 'PLAYING') return;
+      if (Settings.aimGuide && guidePoint) {
+        const { x, y } = guidePoint; c.strokeStyle = 'rgba(78,228,122,0.9)'; c.lineWidth = 2.5;
+        for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + GameState.time * 2; c.beginPath(); c.arc(x, y, 12, a, a + 0.8); c.stroke(); }
+      }
+      Tut.draw(c);
+    }
+
+    // ---------- リザルト ----------
+    const fmtTime = s => `${Math.floor(s / 60)}:${(s % 60).toFixed(1).padStart(4, '0')}`;
+    function parTime(lv) {
+      let x = lv.spawn.x, y = lv.spawn.y, len = 0;
+      for (const p of [...lv.keys, { x: lv.exitDoor.x, y: lv.exitDoor.y + 75 }]) { len += dist(x, y, p.x, p.y); x = p.x; y = p.y; }
+      return len / 190 + 8;
+    }
+    function judge(success, r) {
+      let p = success ? 50 : 10;
+      p += Math.min(18, r.best * 1.8) + Math.min(10, r.dodges * 2.5) + Math.min(6, r.close * 2);
+      p -= r.hits * 3 + r.respawns * 8;
+      if (success) p += clamp(16 * (2.2 - r.time / parTime(World.level)), 0, 16);
+      if (!success) p = Math.min(p, 45);
+      return { points: Math.round(clamp(p, 0, 100)), rank: p >= 85 ? 'S' : p >= 70 ? 'A' : p >= 54 ? 'B' : p >= 36 ? 'C' : 'D' };
+    }
+    function row(box, label, value, isNew) {
+      const d = el('div', 'res-row'); d.append(el('span', '', label), el('b', '', value));
+      if (isNew) d.append(el('em', '', 'NEW BEST'));
+      box.appendChild(d);
+    }
+    function showResult(result) {
+      const panel = $(result === 'CAUGHT' ? 'caught-desc' : 'clear-desc');
+      document.querySelectorAll('.res-box').forEach(n => n.remove());
+      const box = el('div', 'res-box'); panel.after(box);
+      const mine = me(); if (!mine) return;
+      document.body.classList.remove('chased'); callout.classList.add('hidden'); hint.classList.add('hidden'); guide.classList.add('hidden'); comboBox.classList.add('hidden');
+      if (mine.role === 'hunter') {
+        row(box, 'ラウンド時間', fmtTime(run.time)); row(box, '攻撃を当てた回数', run.dealt); row(box, '固有技の使用回数', run.skills);
+        return;
+      }
+      const success = mine.status === 'escaped';
+      const j = judge(success, run);
+      const head = el('div', 'res-head'); head.append(el('strong', 'rank-' + j.rank, j.rank), el('span', '', success ? '逃走成功' : '逃走失敗')); box.appendChild(head);
+      let best = null, isNew = {};
+      if (GameState.netMode === 'solo') {
+        const key = `${GameState.stageIndex}:${GameState.aiDiff}`, all = store.get('grip_best') || {};
+        best = all[key] || {};
+        if (success && (!best.time || run.time < best.time)) { best.time = run.time; isNew.time = 1; }
+        if (run.best > (best.combo || 0)) { best.combo = run.best; isNew.combo = 1; }
+        if (success && j.points > (best.points || 0)) { best.points = j.points; best.rank = j.rank; isNew.points = 1; }
+        all[key] = best; store.set('grip_best', all);
+      }
+      row(box, success ? 'クリアタイム' : 'プレイ時間', fmtTime(run.time), isNew.time);
+      row(box, '逃走コンボ最高', 'x' + run.best, isNew.combo);
+      row(box, 'コンボスコア', run.score);
+      row(box, 'ギリギリ回避', run.dodges);
+      row(box, '間一髪の振り切り', run.close);
+      row(box, '被弾回数', run.hits);
+      if (GameState.netMode === 'solo') row(box, 'チェックポイント復帰', run.respawns);
+      row(box, '最高速度', Math.round(run.maxSpeed / 40) + ' m/s');
+      row(box, '評価ポイント', j.points + ' / 100', isNew.points);
+      if (best) {
+        const d = el('div', 'res-best'); d.append(el('span', '', '自己ベスト（このステージ・難易度）'),
+          el('b', '', `${best.time ? fmtTime(best.time) : '--'} ・ x${best.combo || 0} ・ ${best.rank || '--'}`));
+        box.appendChild(d);
+      }
+      if (success && Settings.fxLevel !== 'low') {
+        const confetti = el('div', 'confetti');
+        for (let i = 0; i < 36; i++) { const s = el('i'); s.style.left = Math.random() * 100 + '%'; s.style.background = ['#4ee47a', '#f5b942', '#45c8ff', '#ff2a40'][i % 4]; s.style.animationDelay = Math.random() * 0.6 + 's'; confetti.appendChild(s); }
+        root.appendChild(confetti); setTimeout(() => confetti.remove(), 3200);
+        audio.playCombo(8); setTimeout(() => audio.playCombo(11), 130); setTimeout(() => audio.playCombo(14), 260);
+      }
+    }
+
+    // ---------- チュートリアル ----------
+    const Tut = (() => {
+      const state = { active: false, step: 0, wait: 0, data: {}, level: null };
+      const level = () => ({
+        name: 'TUTORIAL: TRAINING YARD', theme: 'playground', width: 2600, height: 900, bgColor: '#09050e', tutorial: true,
+        spawn: { x: 180, y: 730 }, hunterSpawn: { x: 2490, y: 720 }, hunterStartWait: true, exitDoor: { x: -900, y: 0, w: 70, h: 160 },
+        keys: [], checkpoints: [], graffiti: [{ x: 120, y: 620, text: 'TRAINING YARD' }],
+        lights: [{ x: 260, y: 640, r: 380, color: '#f5b942', flicker: 0.05 }, { x: 900, y: 450, r: 420, color: '#4ee47a', flicker: 0.05 }, { x: 1500, y: 400, r: 440, color: '#45c8ff', flicker: 0.05 }, { x: 2100, y: 520, r: 420, color: '#f5b942', flicker: 0.05 }, { x: 2460, y: 640, r: 300, color: '#ff4433', flicker: 0.2 }],
+        rects: [{ x: 0, y: 0, w: 2600, h: 50, style: 'metal' }, { x: 0, y: 0, w: 50, h: 900, style: 'wall' }, { x: 2550, y: 0, w: 50, h: 900, style: 'wall' }, { x: 50, y: 760, w: 2500, h: 140, style: 'ground' },
+          { x: 560, y: 580, w: 180, h: 28, style: 'wood' }, { x: 860, y: 520, w: 150, h: 240, style: 'wall' }, { x: 1120, y: 340, w: 150, h: 26, style: 'pipe' }, { x: 1420, y: 310, w: 150, h: 26, style: 'pipe' }, { x: 1700, y: 340, w: 150, h: 26, style: 'pipe' }, { x: 1860, y: 640, w: 220, h: 30, style: 'metal' }],
+        waypoints: [{ x: 400, y: 720 }, { x: 900, y: 480 }, { x: 1500, y: 720 }, { x: 1960, y: 600 }, { x: 2300, y: 720 }]
+      });
+      const STEPS = [
+        { t: '移動する', pc: 'A / D キーで右の目印まで歩こう', sp: '画面左側を触ってスティックを右へ倒し、目印まで歩こう', hi: ['touch-move-pad'], mark: () => [420, 700],
+          done: b => Math.abs(b.x - 420) < 60 },
+        { t: '先を見渡す', pc: 'V キーを押しながらマウスを動かして、先の様子を見よう（視点は普段は自動で追います）', sp: '👁 を押しながら指を動かして、先の様子を見よう（視点は普段は自動で追います）', hi: ['touch-look-btn'],
+          done: (b, d, dt) => { if (Math.hypot(peek.x, peek.y) > 170) d.t = (d.t || 0) + dt; return d.t > 0.6; } },
+        { t: '腕を伸ばしてつかむ', pc: '目印の板にマウスを合わせ、左クリック（または右クリック）を長押し', sp: '目印の板の近くで「つかむ」を長押し', hi: ['touch-arm-pad'], mark: () => [650, 594],
+          done: (b, d) => !!d.grip },
+        { t: '腕で体を引き上げる', pc: '箱のふちをつかんだままマウスを下へ引く（Space ジャンプも併用）。箱の上に乗ろう', sp: '箱の近くで「つかむ」長押し＋スティックを上へ。JUMP も使って箱の上に乗ろう', hi: ['touch-arm-pad', 'touch-move-pad'], mark: () => [935, 500],
+          done: b => b.x > 850 && b.x < 1020 && b.y < 515 },
+        { t: '壁から壁へ振り子移動', pc: '空中で次の棒をつかむ → 反対の手で次へ。空中で2回つかもう', sp: '「つかむ」を押したままスティックを右へ。離してまたつかむ。空中で2回つかもう', hi: ['touch-arm-pad', 'touch-move-pad'], mark: () => [1495, 350], tol: 1,
+          done: (b, d) => (d.air || 0) >= 2 },
+        { t: 'ジャンプと着地', pc: 'Space でジャンプして、金属の台に着地しよう', sp: 'JUMP で金属の台に着地しよう', hi: ['touch-jump-btn'], mark: () => [1970, 620],
+          done: (b, d) => { if (!b.grounded) d.air2 = true; return d.air2 && b.grounded && b.x > 1850 && b.x < 2090 && b.y < 660; } },
+        { t: '鬼から逃げる', pc: '鬼が歩いてくる。左の目印まで逃げよう', sp: '鬼が歩いてくる。左の目印まで逃げよう', hi: ['touch-move-pad'], mark: () => [1450, 700],
+          enter: h => { h.x = Math.min(2490, myBody().x + 420); h.y = 720; },
+          done: b => b.x < 1510 },
+        { t: '攻撃をかわす', pc: '足元に円が出たら、光る前に円の外へ。2回かわそう', sp: '足元に円が出たら、光る前に円の外へ。2回かわそう', hi: ['touch-move-pad', 'touch-jump-btn'],
+          enter: (h, d) => { d.next = 1.2; d.ok = 0; d.side = myBody().x > 2050 ? -1 : 1; },
+          done: (b, d, dt) => {
+            const h = huntersOf()[0].body;
+            h.x = lerp(h.x, clamp(b.x + d.side * 430, 100, 2500), Math.min(1, 3 * dt)); h.y = 720; h.facing = Math.sign(b.x - h.x) || 1;
+            if (d.atk !== undefined) {
+              d.atk -= dt;
+              if (d.atk <= 0) { if (d.hits === run.hits) { d.ok++; say('回避成功！', '#45c8ff'); audio.playCombo(5 + d.ok * 2); } else say('当たった！もう一度', '#ff2a40'); d.atk = undefined; d.next = 1.4; }
+            } else if ((d.next -= dt) <= 0) {
+              d.atk = 1.7; d.hits = run.hits; h.mouthOpenTimer = 1.2;
+              particles.prep(b.x, b.y, '#ff2a40', 95, 1.2); audio.playTelegraph();
+              emit(huntersOf()[0], { e: 'hz', list: [{ h: 'burst', k: 1, x: b.x, y: b.y, r: 95, delay: 1.2, life: 0.25, dmg: 8 }] });
+            }
+            return d.ok >= 2;
+          } },
+        { t: 'チェックポイント', pc: '緑の目印に触れると記録される。倒されても、ここから再開できる', sp: '緑の目印に触れると記録される。倒されても、ここから再開できる', hi: ['touch-move-pad'], mark: () => [1500, 700],
+          enter: () => { World.level.checkpoints.push({ x: 1500, y: 720, activated: false }); },
+          done: () => World.level.checkpoints.some(c => c.activated) },
+        { t: '脱出と勝利条件（逃走練習）', pc: 'カギを取ると出口が開く。鬼から逃げながら、右奥の扉へ入れば勝ち！', sp: 'カギを取ると出口が開く。鬼から逃げながら、右奥の扉へ入れば勝ち！', hi: ['touch-move-pad', 'touch-arm-pad', 'touch-jump-btn'],
+          enter: h => {
+            const lv = World.level;
+            lv.keys.push({ id: 0, x: 1495, y: 270, collected: false }); Object.assign(lv.exitDoor, { x: 2380, y: 600 });
+            h.reset(myBody().x > 1100 ? 250 : 2250, 720, false);
+          },
+          mark: () => World.door ? [2415, 640] : [1495, 270],
+          done: () => false }
+      ];
+
+      const panel = el('div', 'hidden'); panel.id = 'tut-panel';
+      const tHead = el('div', 'tut-head'), tCount = el('span'), tTitle = el('b'), tText = el('p'), tBtns = el('div', 'tut-btns');
+      const bReset = el('button', 'hud-btn', '位置を戻す'), bSkip = el('button', 'hud-btn', 'チュートリアルをスキップ');
+      tHead.append(el('span', '', '🔰 チュートリアル'), tCount); tBtns.append(bReset, bSkip); panel.append(tHead, tTitle, tText, tBtns); root.appendChild(panel);
+
+      const overlay = (id, title, text, buttons) => {
+        const o = el('div', 'overlay hidden'); o.id = id; o.style.zIndex = 46;
+        const inner = el('div', 'overlay-inner'), p = el('div', 'menu-panel'); p.style.textAlign = 'center';
+        p.append(el('h2', 'panel-title', title), el('p', '', text));
+        for (const [label, cls, fn] of buttons) { const b = el('button', 'btn ' + cls, label); b.type = 'button'; b.addEventListener('click', () => { o.classList.add('hidden'); fn(); }); p.appendChild(b); }
+        inner.appendChild(p); o.appendChild(inner); root.appendChild(o); return o;
+      };
+      const firstRun = overlay('screen-firstrun', 'はじめての方へ', '実際に動かしながら、3〜5分で操作を覚えられます。あとからメニューでいつでも遊べます。', [
+        ['🔰 チュートリアルを始める', 'primary', () => start()], ['スキップしてメニューへ', 'secondary', () => store.set('grip_tutorial_seen', 1)]]);
+      const doneScreen = overlay('screen-tutdone', 'チュートリアル完了！', '基本はこれで全部です。最初は難易度 EASY と初心者アシストがおすすめです。', [
+        ['アシストONで本編を始める', 'primary', () => play(true)], ['そのまま本編を始める', 'green', () => play(false)], ['メニューへ戻る', 'secondary', () => toTitle()]]);
+
+      function play(assist) {
+        if (assist) {
+          Settings.assistGrip = Settings.assistJump = Settings.aimGuide = true; store.set('grip_settings', Settings);
+          $('set-assistgrip').checked = $('set-assistjump').checked = $('set-aimguide').checked = true;
+          GameState.aiDiff = 'easy'; store.set('grip_ai_diff', 'easy'); syncDiffBtns();
+        }
+        GameState.stageIndex = 0; GameState.soloRole = 'runner'; pickGroup(['role-runner', 'role-hunter'], 'role-runner');
+        document.querySelectorAll('#screen-title .stage-btn').forEach(x => x.classList.toggle('active-opt', x.dataset.stage === '0'));
+        startLocal('solo');
+      }
+      function glow(ids) { document.querySelectorAll('.tut-glow').forEach(n => n.classList.remove('tut-glow')); for (const id of ids) $(id).classList.add('tut-glow'); }
+      function show() {
+        const s = STEPS[state.step];
+        tCount.textContent = `${state.step + 1} / ${STEPS.length}`; tTitle.textContent = s.t; tText.textContent = touchUi() ? s.sp : s.pc;
+        panel.classList.remove('done'); glow(s.hi);
+      }
+      function enter() {
+        const s = STEPS[state.step]; state.data = {}; World.hz = [];
+        const b = myBody(); state.data.start = { x: b.x, y: b.y };
+        if (s.enter) s.enter(huntersOf()[0].body, state.data);
+        show();
+      }
+      function start() {
+        audio.init(); if (Settings.autoFullscreen) enterFullscreen();
+        Net.leave(); GameState.netMode = 'solo'; store.set('grip_tutorial_seen', 1);
+        firstRun.classList.add('hidden'); doneScreen.classList.add('hidden');
+        state.level = level(); state.active = true; state.step = 0; state.wait = 0;
+        loadStage(0, [{ id: 'me', name: '', role: 'runner', skins: Profile.skins }, { id: 'ai', role: 'hunter', kind: 0, ai: true, diff: 'easy', skins: cleanSkins(null) }]);
+        panel.classList.remove('hidden'); document.body.classList.add('in-tutorial');
+        setOverlayState('PLAYING'); enter();
+      }
+      function stop() { state.active = false; state.level = null; panel.classList.add('hidden'); document.body.classList.remove('in-tutorial'); glow([]); }
+      bSkip.addEventListener('click', () => { stop(); toTitle(); });
+      bReset.addEventListener('click', () => {
+        const a = me(), p = state.data.start; if (!a || !p) return;
+        a.body.resetAt(p.x, p.y); a.body.invuln = 1; World.hz = [];
+        if (state.step === 9) huntersOf()[0].body.reset(p.x > 1100 ? 250 : 2250, 720, false);
+        if (state.step === 6) { const h = huntersOf()[0].body; h.x = Math.min(2490, p.x + 420); }
+      });
+
+      return {
+        state, start, stop, firstRun,
+        get active() { return state.active; },
+        takeLevel() { return state.active && state.level; },
+        freeze() { return state.active && state.step !== 9; },
+        keepAlive() { if (state.active) for (const a of runnersOf()) a.body.health = Math.max(a.body.health, 35); },
+        onFx(ev) {
+          if (!state.active || !myBody()) return;
+          if (ev.e === 'grip' && ev.by === myId) { state.data.grip = true; if (!myBody().grounded && (!state.data.at || dist(state.data.at.x, state.data.at.y, ev.x, ev.y) > 120)) { state.data.air = (state.data.air || 0) + 1; state.data.at = { x: ev.x, y: ev.y }; } }
+        },
+        frame(dt) {
+          if (!state.active || GameState.mode !== 'PLAYING') return;
+          const b = myBody(); if (!b) return;
+          const s = STEPS[state.step];
+          if (state.wait > 0) {
+            state.wait -= dt;
+            if (state.wait <= 0) { state.step++; enter(); }
+            return;
+          }
+          if (state.step === 6) {
+            const h = huntersOf()[0].body, dir = Math.sign(b.x - h.x) || -1;
+            h.x += dir * 105 * dt; h.y = 720; h.facing = dir; h.vx = dir * 105; h.stepPhase += dt * 5;
+            if (Math.abs(h.x - b.x) < 60 && b.y > 600) { h.x = clamp(b.x + 420, 100, 2500); say('つかまった！もう一度', '#ff2a40'); }
+          }
+          if (s.done(b, state.data, dt)) {
+            state.wait = 1.3; panel.classList.add('done'); glow([]); say('CLEAR!', '#4ee47a', 1); World.hz = [];
+            audio.playCombo(6); setTimeout(() => audio.playCombo(10), 110);
+            particles.burst(b.x, b.y, 30, '#4ee47a', 300, 4, 0.7); particles.ring(b.x, b.y, '#4ee47a', 110, 0.45);
+          }
+        },
+        draw(c) {
+          if (!state.active || state.wait > 0) return;
+          const s = STEPS[state.step]; if (!s.mark) return;
+          const [x, y] = s.mark(), bounce = Math.sin(GameState.time * 6) * 8;
+          c.save(); c.strokeStyle = '#ffe066'; c.fillStyle = '#ffe066'; c.lineWidth = 3;
+          c.beginPath(); c.arc(x, y, 34 + Math.sin(GameState.time * 5) * 6, 0, Math.PI * 2); c.stroke();
+          c.beginPath(); c.moveTo(x, y - 46 + bounce); c.lineTo(x - 16, y - 76 + bounce); c.lineTo(x + 16, y - 76 + bounce); c.closePath(); c.fill(); c.restore();
+        },
+        end(result) {
+          if (!state.active) return false;
+          if (result !== 'CLEAR') { start(); return true; }
+          stop(); setOverlayState('CLEAR'); $('screen-clear').classList.add('hidden'); doneScreen.classList.remove('hidden'); audio.playDoorOpen(); audio.playCombo(12);
+          return true;
+        }
+      };
+    })();
+
+    // ---------- メニュー ----------
+    let controlsFromPause = false;
+    const titleBtn = el('button', 'btn amber-btn', '🔰 チュートリアル（はじめての方はこちら）'); titleBtn.id = 'btn-tutorial'; titleBtn.type = 'button';
+    document.querySelector('#screen-title .menu-panel').prepend(titleBtn);
+    titleBtn.addEventListener('click', () => Tut.start());
+    const pauseHelp = el('button', 'btn', '❓ 操作方法を確認'); pauseHelp.id = 'btn-pause-help'; pauseHelp.type = 'button';
+    const pauseTut = el('button', 'btn', '🔰 チュートリアルを最初から'); pauseTut.id = 'btn-pause-tutorial'; pauseTut.type = 'button';
+    $('btn-quit-title').before(pauseHelp, pauseTut);
+    pauseHelp.addEventListener('click', () => { controlsFromPause = true; renderControlsHunters(); setOverlayState('CONTROLS'); });
+    pauseTut.addEventListener('click', () => { if (!isOnline()) Tut.start(); });
+    $('btn-controls-back').addEventListener('click', () => { if (controlsFromPause) { controlsFromPause = false; setOverlayState('PAUSED'); } });
+    $('btn-notice-agree').addEventListener('click', () => { if (noticeReturn !== 'SETTINGS' && !store.get('grip_tutorial_seen') && !location.hash) Tut.firstRun.classList.remove('hidden'); });
+    const applyPadAlpha = () => { $('touch-controls').style.opacity = Settings.padAlpha; };
+    for (const [id, key, type] of [['set-assistgrip', 'assistGrip', 'check'], ['set-assistjump', 'assistJump', 'check'], ['set-aimguide', 'aimGuide', 'check'], ['set-guide', 'guide', 'check'],
+      ['set-sens', 'sens', 'range'], ['set-camzoom', 'camZoom', 'range'], ['set-padalpha', 'padAlpha', 'range'], ['set-fxlevel', 'fxLevel', 'select']]) bindSetting(id, key, type);
+    $('set-padalpha').addEventListener('input', applyPadAlpha); applyPadAlpha();
+
+    return {
+      peek, filterControl, onFx(ev) { Tut.onFx(ev); onFx(ev); }, authStep, frame, drawWorld, tut: Tut,
+      get run() { return run; },
+      onLoad() { run = newRun(); casts = []; breakCombo(); peek.x = peek.y = peek.tx = peek.ty = 0; callout.classList.add('hidden'); hint.classList.add('hidden'); guide.classList.add('hidden'); if (!World.level.tutorial) Tut.stop(); },
+      onRespawn() { run.respawns++; casts = []; breakCombo(); run.closeAt = 0; },
+      onMode(mode) { if (mode === 'PAUSED') pauseTut.classList.toggle('hidden', isOnline()); const playing = mode === 'PLAYING'; for (const n of [comboBox, callout, hint, guide]) n.style.visibility = playing ? '' : 'hidden'; const tp = $('tut-panel'); if (tp) tp.style.visibility = playing ? '' : 'hidden'; if (mode === 'TITLE') { Tut.stop(); document.body.classList.remove('chased'); } },
+      showResult
+    };
+  })();
+
+  window.__grip = { Feat, World, Net, GameState, Settings, GuestSync, AI_DIFFS, KINDS, APP_VERSION };
   window.GripCore = {
     Ext, RunnerArt, Net, GameState, World, Profile, MqttLite, SIGNAL_BROKERS, MAX_PLAYERS, store, cleanName, cleanSkin,
     setOverlayState, setNetStatus, showToast, lobbyNote, renderLobby, myId: () => myId,
@@ -5781,6 +6350,7 @@
   const { Ext, Net, GameState, World, Profile, store, cleanName } = G;
   const $ = id => document.getElementById(id);
   const on = (id, type, fn) => { const el = $(id); if (el) el.addEventListener(type, fn); };
+  const noTr = e => { e.dataset.noi18n = ''; return e; };
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
   const wrapper = $('game-wrapper');
   const isOnline = () => GameState.netMode === 'host' || GameState.netMode === 'guest';
@@ -5921,7 +6491,7 @@
       const node = el('div', 'stamp-bubble'), card = el('div', 'stamp-card' + (STAMPS[i][5] ? ' anim-' + STAMPS[i][5] : ''));
       const cv = el('canvas'); cv.width = cv.height = 96;
       drawStamp(cv, i, G.cleanSkin(role === 'hunter' ? 'hunter' : 'runner', p.skins && p.skins[role === 'hunter' ? 'hunter' : 'runner']));
-      card.append(cv, el('b', '', STAMPS[i][0]), el('small', '', cleanName(p.name)));
+      const who = el('small', '', cleanName(p.name)); who.dataset.noi18n = ''; card.append(cv, el('b', '', STAMPS[i][0]), who);
       node.appendChild(card); layer.appendChild(node);
       live.set(id, { node, timer: setTimeout(() => remove(id), 3000) });
       place(); if (!raf) raf = requestAnimationFrame(follow);
@@ -6260,7 +6830,7 @@
       list.textContent = '';
       for (const r of requests) {
         const row = el('div', 'fr-item req'), info = el('div');
-        info.append(el('b', '', r.name), el('small', '', `申請 · ${relTime(r.at)}`));
+        info.append(noTr(el('b', '', r.name)), el('small', '', `申請 · ${relTime(r.at)}`));
         const ok = el('button', 'btn green', '承認');
         ok.addEventListener('click', () => { if (addFriendCore(r.id, r.name)) { msg(`${r.name} さんを承認しました！`); poll(); } });
         const no = el('button', 'btn secondary', '無視');
@@ -6277,7 +6847,7 @@
       }
       for (const r of recent.slice(0, 10)) {
         const row = el('div', 'fr-item'), info = el('div');
-        info.append(el('b', '', r.name), el('small', '', relTime(r.at)));
+        info.append(noTr(el('b', '', r.name)), el('small', '', relTime(r.at)));
         row.append(el('i'), info);
         if (friends.some(f => f.id === r.id)) row.appendChild(el('small', '', '✓ 追加済み'));
         else {
@@ -6308,7 +6878,7 @@
         let text = 'オフライン / 未応答';
         if (s) text = s.state === 'room' ? `${s.friendOnly ? 'フレンド専用' : '公開'}ルーム ${s.n}/${G.MAX_PLAYERS}人` : s.state === 'solo' ? 'オンライン（ソロプレイ中）' : 'オンライン';
         if (s && s.name && s.name !== f.name) text += `（名前: ${s.name}）`;
-        info.append(el('b', '', f.name), el('small', '', text)); row.append(el('i'), info);
+        info.append(noTr(el('b', '', f.name)), el('small', '', text)); row.append(el('i'), info);
         const inSame = s && s.code && s.code === Net.roomCode;
         if (s && s.state === 'room' && s.code && !inSame) {
           const join = el('button', 'btn green', s.n >= G.MAX_PLAYERS ? '満員' : '参加'); join.disabled = s.n >= G.MAX_PLAYERS;
@@ -6393,7 +6963,7 @@
         ? `${location.origin}${location.pathname}#friend=${me.id}&name=${encodeURIComponent(Profile.name)}`
         : me.id;
       if (navigator.share) {
-        try { await navigator.share({ title: 'GRIP: THE HUNT フレンド招待', text: `${Profile.name}からフレンド招待`, url: location.protocol.startsWith('http') ? url : undefined }); msg('招待リンクを共有しました！'); return; } catch (_) {}
+        try { const gt = window.gripTr || (x => x); await navigator.share({ title: gt('GRIP: THE HUNT フレンド招待'), text: gt(`${Profile.name}からフレンド招待`), url: location.protocol.startsWith('http') ? url : undefined }); msg('招待リンクを共有しました！'); return; } catch (_) {}
       }
       msg(await copyText(url) ? '招待リンクをコピーしました！友達に送ってください。' : 'リンクのコピーに失敗しました。');
     });
@@ -6504,6 +7074,608 @@
   window.addEventListener('online', refresh);
   document.getElementById('btn-notice-agree').addEventListener('click', () => setTimeout(refresh, 0));
   refresh();
+})();
+</script>
+<script>
+// 多言語対応。ゲーム本体の文言は日本語のまま持ち、表示のときに辞書で置き換える。
+// 言語を増やすには LANGS に { label, dict, patterns } を追加する。
+(() => {
+  'use strict';
+  const JA = /[\u3040-\u30ff\u4e00-\u9fff\uff01-\uff5e\u3000-\u303f]/;
+  const norm = s => s.replace(/[ \t\r\n]+/g, ' ').trim();
+
+  // 「日本語 → 英語」の対訳（1行1件、区切りは |）
+  const EN_LINES = `
+見渡す|Look around
+体力が減っている。鬼から離れると回復する|Low health. Get away from the hunter to recover
+吹き飛び中に壁をつかむと立て直せる|Grab a wall while flying to recover
+出口が開いた！EXITの扉へ|Exit unlocked! Head to the EXIT door
+「つかむ」を長押し → 離すと勢いよく飛ぶ|Hold "Grab", then release to launch
+左クリック長押しで壁をつかむ → 引いて離すと飛ぶ|Hold left click to grab a wall, pull and release to launch
+空中で次の壁をつかむとコンボがつながる|Grab the next wall mid-air to keep your combo
+👁 を押しながら指を動かすと先を見渡せる|Hold 👁 and drag to look ahead
+V を押しながらマウスで先を見渡せる|Hold V and move the mouse to look ahead
+⤴ 跳び越えるか上へ逃げる|⤴ Jump over it or go up
+↔ 円の外へ。地割れはジャンプ|↔ Leave the circle. Jump the ground waves
+↕ 線から外れる・壁の裏へ|↕ Get off the line or behind a wall
+↔ 出現先の円から離れる|↔ Move away from the arrival circle
+▮ 壁の裏か、輪の外へ|▮ Hide behind a wall or get out of range
+↔ 足元の印から離れる|↔ Move away from the mark under you
+↕ 矢の線の間をすり抜ける|↕ Slip between the arrow lines
+⤴ 罠は跳び越える|⤴ Jump over the traps
+⤴ 通り抜ける瞬間にジャンプ|⤴ Jump as it passes you
+↔ 着地予告の円から出る|↔ Get out of the landing circle
+空振り！体勢を崩した|Missed! It's off balance
+拳が抜けない！|Its fists are stuck!
+糸を巻き直している|Rewinding its web
+目を回している|It's dizzy
+息が切れた|Out of breath
+影を引き戻している|Pulling its shadows back
+匂いを見失った|It lost your scent
+罠を仕込み直している|Reloading traps
+大きく息切れ！|Completely winded!
+岩にめり込んだ！|Stuck in the rubble!
+ギリギリ回避！|Close dodge!
+ギリギリで振り切った！|Narrow escape!
+逃げ切った！|You got away!
+ラウンド時間|Round time
+攻撃を当てた回数|Hits landed
+固有技の使用回数|Skills used
+逃走成功|ESCAPED
+逃走失敗|CAUGHT
+クリアタイム|Clear time
+プレイ時間|Play time
+逃走コンボ最高|Best escape combo
+コンボスコア|Combo score
+ギリギリ回避|Close dodges
+間一髪の振り切り|Narrow escapes
+被弾回数|Times hit
+チェックポイント復帰|Checkpoint respawns
+最高速度|Top speed
+評価ポイント|Rating points
+自己ベスト（このステージ・難易度）|Personal best (this stage and difficulty)
+移動する|Move
+A / D キーで右の目印まで歩こう|Walk right to the marker with A / D
+画面左側を触ってスティックを右へ倒し、目印まで歩こう|Touch the left side, push the stick right and walk to the marker
+先を見渡す|Look ahead
+V キーを押しながらマウスを動かして、先の様子を見よう（視点は普段は自動で追います）|Hold V and move the mouse to look ahead (the camera normally follows you)
+👁 を押しながら指を動かして、先の様子を見よう（視点は普段は自動で追います）|Hold 👁 and drag to look ahead (the camera normally follows you)
+腕を伸ばしてつかむ|Reach and grab
+目印の板にマウスを合わせ、左クリック（または右クリック）を長押し|Point at the marked plank and hold left (or right) click
+目印の板の近くで「つかむ」を長押し|Near the marked plank, hold "Grab"
+腕で体を引き上げる|Pull yourself up
+箱のふちをつかんだままマウスを下へ引く（Space ジャンプも併用）。箱の上に乗ろう|Hold the edge of the block and drag the mouse down (Space helps). Get on top
+箱の近くで「つかむ」長押し＋スティックを上へ。JUMP も使って箱の上に乗ろう|By the block, hold "Grab" and push the stick up. Use JUMP too and get on top
+壁から壁へ振り子移動|Swing from hold to hold
+空中で次の棒をつかむ → 反対の手で次へ。空中で2回つかもう|Grab a bar mid-air, then the next with your other hand. Grab twice in the air
+「つかむ」を押したままスティックを右へ。離してまたつかむ。空中で2回つかもう|Hold "Grab" with the stick right, release and grab again. Grab twice in the air
+ジャンプと着地|Jump and land
+Space でジャンプして、金属の台に着地しよう|Jump with Space and land on the metal platform
+JUMP で金属の台に着地しよう|Use JUMP to land on the metal platform
+鬼から逃げる|Run from the hunter
+鬼が歩いてくる。左の目印まで逃げよう|A hunter is walking over. Flee to the marker on the left
+攻撃をかわす|Dodge attacks
+足元に円が出たら、光る前に円の外へ。2回かわそう|When a circle appears under you, get out before it bursts. Dodge twice
+回避成功！|Dodged!
+当たった！もう一度|Hit! Try again
+チェックポイント|Checkpoint
+緑の目印に触れると記録される。倒されても、ここから再開できる|Touch the marker to save. If you fall, you restart here
+脱出と勝利条件（逃走練習）|Escape and win (practice run)
+カギを取ると出口が開く。鬼から逃げながら、右奥の扉へ入れば勝ち！|The key opens the exit. Outrun the hunter and enter the door on the far right to win!
+つかまった！もう一度|Caught! Try again
+位置を戻す|Reset position
+チュートリアルをスキップ|Skip tutorial
+🔰 チュートリアル|🔰 Tutorial
+はじめての方へ|New here?
+実際に動かしながら、3〜5分で操作を覚えられます。あとからメニューでいつでも遊べます。|Learn the controls hands-on in 3 to 5 minutes. You can replay it from the menu any time.
+🔰 チュートリアルを始める|🔰 Start tutorial
+スキップしてメニューへ|Skip to menu
+チュートリアル完了！|Tutorial complete!
+基本はこれで全部です。最初は難易度 EASY と初心者アシストがおすすめです。|That covers the basics. EASY difficulty with beginner assists is a good start.
+アシストONで本編を始める|Play with assists ON
+そのまま本編を始める|Play without assists
+メニューへ戻る|Back to menu
+🔰 チュートリアル（はじめての方はこちら）|🔰 Tutorial (start here)
+❓ 操作方法を確認|❓ How to play
+🔰 チュートリアルを最初から|🔰 Restart tutorial
+初心者向けアシスト|Beginner assists
+壁をつかみやすくする|Easier wall grabbing
+腕の照準ガイド|Grab aim guide
+ジャンプの先行入力（猶予）|Jump buffering (leniency)
+プレイ中の操作ガイド|In-game tips
+視点・操作・演出|View, controls and effects
+視点・照準の感度|Look / aim sensitivity
+カメラの距離（左ほど広い）|Camera distance (left = wider)
+ボタンの濃さ|Button opacity
+演出の強さ|Effect strength
+標準|Normal
+ひかえめ|Subtle
+操作ボタンの割り当てを見る（PC）|Show key bindings (PC)
+左腕でつかむ|Grab (left arm)
+右腕でつかむ|Grab (right arm)
+左クリック / Q / Z|Left click / Q / Z
+右クリック / E / X|Right click / E / X
+移動・体重移動|Move / lean
+W A S D / 矢印|W A S D / Arrows
+ジャンプ|Jump
+V + マウス|V + mouse
+一時停止|Pause
+鬼の攻撃|Hunter attack
+F / 中クリック|F / middle click
+鬼の固有技|Hunter skill
+R / 左Shift|R / Left Shift
+2P 移動|2P move
+矢印|Arrows
+2P 攻撃|2P attack
+2P 固有技|2P skill
+右Shift|Right Shift
+＋ マウス — 先を見渡す（視点は普段は自動追従）|+ mouse: look ahead (camera follows automatically)
+— 一時停止|: Pause
+マウス:|Mouse:
+腕を伸ばす向きを決める。|aims your arms.
+キーボード:|Keyboard:
+体重移動とジャンプ。|shifts your weight and jumps.
+押しながら指を動かすと先を見渡せる。|Hold and drag to look ahead.
+逃走コンボと駆け引き|Escape combo and mind games
+つかむ・飛ぶ・空中でつかむ・回避を、移動しながらつなぐと増える。被弾や立ち止まりで切れる。|Chain grabs, launches, air grabs and dodges while moving. Getting hit or standing still ends it.
+鬼の固有技をかわし切ると、鬼に隙ができる。|Fully dodge a hunter's skill and it leaves an opening.
+↻ 横向きにすると遊びやすい|↻ Rotate to landscape for the best experience
+全画面で遊ぶ方法|How to play fullscreen
+● オンライン 確認中…|● Online: checking…
+○ オンライン数を取得できません|○ Online count unavailable
+開発中テスト版：通信環境や端末により不具合が発生する場合があります|Test build in development: problems may occur depending on your connection or device
+RUNNER (逃げる役)|RUNNER
+HUNTER (鬼役)|HUNTER
+👹 鬼キャラクター選択：おまかせ（ステージ標準）|👹 Hunter: Auto (stage default)
+AI DIFFICULTY (敵AIの強さ)|AI DIFFICULTY
+📱 全画面で遊ぶ方法|📱 How to play fullscreen
+ONLINE MATCH (簡単マッチ)|ONLINE MATCH
+操作説明|HOW TO PLAY
+👥 FRIENDS (フレンド)|👥 FRIENDS
+🎨 CUSTOMIZE (見た目)|🎨 CUSTOMIZE
+⚠ 利用上の注意・オンライン通信について|⚠ Notices & online connection
+鬼キャラクター選択（全10体）|CHOOSE A HUNTER (10)
+この鬼に決定 (OK)|SELECT (OK)
+オンラインプレイ・利用上の注意事項|Online Play & Usage Notices
+【オンライン対戦について】|[Online play]
+オンライン対戦にはインターネット接続が必要です。|Online play requires an internet connection.
+オンライン人数の表示のため、ゲームを開いている間は無料の中継サーバーに接続し、ランダムなIDを送受信します（名前などは送りません）。人数はおおよその目安です。|To show the online count, the game connects to free relay servers while open and exchanges a random ID (no name or other details). The count is approximate.
+通信状況によって遅延や同期ズレが発生する場合があります。|Lag or desync may occur depending on network conditions.
+接続が切断された場合、試合が正常に進行できない場合があります。|If the connection drops, the match may not continue properly.
+このゲームはP2P通信（WebRTC）を利用するため、同じ部屋の接続相手にIPアドレスが伝わる可能性があります。|This game uses peer-to-peer (WebRTC), so others in your room may be able to see your IP address.
+知らない相手と遊ぶ場合は十分にご注意ください。|Take care when playing with strangers.
+ルームコードやフレンドIDの不特定多数への公開には注意してください。|Be careful about posting room codes or friend IDs publicly.
+【個人情報について】|[Personal information]
+本名・住所・電話番号・学校名などをゲーム内やチャット・名前に共有しないでください。|Do not share your real name, address, phone number or school in the game, chat or your display name.
+表示名（NAME）には個人を特定できる情報を使用しないことを推奨します。|We recommend a display name that does not identify you.
+フレンド登録は信頼できる相手と行ってください。|Only add people you trust as friends.
+【ゲームプレイについて】|[Gameplay]
+ホラー演出、暗闇、追跡、驚かせる演出（音・フラッシュ等）が含まれます。|Contains horror, darkness, chases and jump scares (sounds, flashes).
+苦手な方は設定画面から暗闇の濃さ・画面揺れ・音量を調整してください。|If these bother you, adjust darkness, screen shake and volume in Settings.
+長時間の連続プレイを避け、適度に休憩をとってください。|Avoid long sessions and take breaks.
+本バージョン（|This version (
+）は開発中の機能を含むため、予期せぬ不具合が発生する可能性があります。|) includes features in development, so unexpected problems may occur.
+【通信サービスについて】|[Network services]
+マッチング・フレンド状態確認には無料の公開中継サービス（EMQX / HiveMQ）を使用しており、停止した場合はオンライン機能が利用できなくなる可能性があります。|Matchmaking and friend status use free public relay services (EMQX / HiveMQ). If they stop, online features may be unavailable.
+ご利用のネットワーク環境（学校・職場・モバイル回線の制限等）によっては接続できない場合があります。|Some networks (school, work or mobile restrictions) may block the connection.
+注意事項をもう一度見る|Read again
+確認してゲームを開始|Agree and start
+ONLINE MATCH (ワンタップ＆4桁ルーム)|ONLINE MATCH (one tap & 4-digit rooms)
+オンライン対戦方法 (PC ↔ スマホ対応 / コピペ不要):|How to play online (PC ↔ phone, no copy-paste):
+だれかと即マッチ:|Instant match:
+下の緑ボタン1回で自動マッチング！|Tap the green button below once to be matched!
+友達と対戦:|With friends:
+「CREATE ROOM」で出た|Just share the
+4桁の数字|4-digit number
+を教えるだけ！|shown by CREATE ROOM!
+最大6人:|Up to 6 players:
+鬼は1体。鬼役がいなければAIが鬼になり協力脱出！|One hunter. If nobody picks hunter, the AI hunts and you escape together!
+↻ もう一度接続する|↻ Reconnect
+YOUR PREFERRED ROLE (希望の役割)|YOUR PREFERRED ROLE
+おまかせ|Auto
+⚡ QUICK MATCH (だれかと自動マッチ)|⚡ QUICK MATCH
+✖ CANCEL SEARCH (検索中止)|✖ CANCEL SEARCH
+FRIEND MATCH (4桁のあいことばで対戦)|FRIEND MATCH (4-digit code)
+CREATE ROOM (4桁コード発行・公開)|CREATE ROOM (public, 4-digit)
+👥 フレンド専用ルームを作る (6桁)|👥 Create friends-only room (6-digit)
+4〜6桁|4–6 digits
+JOIN ROOM (番号で参加)|JOIN ROOM
+SAME-BROWSER 2-TAB LINK (同一ブラウザテスト用)|SAME-BROWSER 2-TAB LINK (testing)
+MANUAL SDP CODE (サーバー通信不可時の手動接続)|MANUAL SDP CODE (if servers are unreachable)
+SHARE INVITE (招待を送る)|SHARE INVITE
+ルームコードをコピー|Copy room code
+YOUR ROLE (役割)|YOUR ROLE
+鬼の種類（鬼役が選ぶ。AIの鬼はホストが選ぶ）|Hunter type (the hunter player picks; host picks for AI)
+👹 全10体の詳細を見て選ぶ|👹 View all 10 and choose
+AI 鬼の強さ（AIの鬼の時・ホスト選択）|AI hunter difficulty (host picks)
+STAGE (ホストが選択)|STAGE (host picks)
+👥 フレンド|👥 Friends
+LEAVE (退出)|LEAVE
+CUSTOMIZE (見た目カスタム)|CUSTOMIZE
+NAME (オンラインで表示・10文字まで)|NAME (shown online, max 10)
+からだの色|Body color
+うで（手）の色|Arm (hand) color
+口の中の色|Mouth color
+口の形|Mouth shape
+歯のデザイン|Teeth
+からだの模様|Body pattern
+口のアニメーション|Mouth animation
+★レアな見た目|★ Rare looks
+頭の飾り|Head accessory
+移動の軌跡|Movement trail
+🎲 ランダム|🎲 Random
+初期に戻す|Reset
+FRIENDS (フレンド)|FRIENDS
+読み込み中...|Loading...
+📩 フレンド申請が届いています|📩 Friend requests
+🕒 最近遊んだ人（1タップで追加・申請）|🕒 Recently played (one tap to add)
+あなたのフレンド共有（リンクを送るだけで簡単追加）|Share your friend link
+IDコピー|Copy ID
+🔗 招待リンク|🔗 Invite link
+IDを手入力して追加する|Add by ID
+呼び名（空欄でもOK）|Nickname (optional)
+相手のフレンドID (GF...)|Their friend ID (GF...)
+📋 貼付|📋 Paste
+登録|Add
+名前で検索|Search by name
+オンライン順|Online first
+名前順|By name
+登録順|By date added
+👥 フレンド専用ルームを作る|👥 Create friends-only room
+登録した相手にオンライン状態を知らせる|Show my online status to friends
+プライバシーと注意|Privacy & cautions
+・フレンドの情報と鍵はこの端末のブラウザ内だけに保存します。閲覧データを消すとIDも変わります。|・Friend data and keys are stored only in this browser. Clearing browsing data changes your ID.
+・状態の確認には無料の公開中継サーバー（EMQX / HiveMQ）を使います。内容は暗号化していますが、接続元IPは中継サーバーに伝わります。停止することもあります。|・Status uses free public relay servers (EMQX / HiveMQ). Content is encrypted, but the servers see your IP. They may go down.
+・対戦は端末どうしの直接通信(WebRTC)のため、同じ部屋の相手にIPアドレスが伝わる場合があります。知らない人と遊ぶ前に知っておいてください。|・Matches connect devices directly (WebRTC), so people in your room may see your IP. Know this before playing with strangers.
+戻る|BACK
+スマホ操作|Phone control style
+かんたん|Easy
+くわしい（従来）|Advanced (classic)
+ボタンの大きさ|Button size
+画質 (重いときは LOW)|Quality (LOW if slow)
+HIT STOP (ソロ/2P)|HIT STOP (solo/2P)
+VIBRATION (対応端末)|VIBRATION (if supported)
+SHOW FPS (FPS表示)|SHOW FPS
+⚠ 注意事項をもう一度見る|⚠ Read the notices again
+操作説明 & 鬼キャラクター能力一覧|How to Play & Hunter Abilities
+Runner (逃げる役) - PC|Runner - PC
+Hunter (鬼役) - Solo / 2P / Online|Hunter - Solo / 2P / Online
+腕でつかんで移動 +|Grab with your arms to move +
+ジャンプ +|jump +
+F / 中クリック|F / middle click
+攻撃 +|attack +
+固有能力|ability
+固有能力!|ability!
+左側:|Left side:
+どこを触ってもスティックが出る。行きたい方向へ倒す。|Touch anywhere for a stick. Push toward where you want to go.
+つかむ（長押し）:|GRAB (hold):
+近くの壁や棒を自動でつかむ。倒したままで登る・渡る。離すと勢いよく飛ぶ。|Grabs nearby walls and bars automatically. Keep pushing to climb and cross. Release to fly.
+つかんだまま指を滑らせてもジャンプ。|You can also slide from GRAB to jump.
+左側スティック＋つかむ:|Left stick + GRAB:
+移動・壁登り（オンライン＆ソロ）|move and climb (online & solo)
+SLASH / 固有能力ボタン:|SLASH / ABILITY buttons:
+右側のボタンで攻撃＆固有能力発動！|Attack and use your ability with the right-side buttons!
+爽快テク & 協力プレイ|Tricks & Co-op
+空中で次々につかむと加速（地面にいるとリセット）。|Chain grabs in midair to speed up (resets on the ground).
+蘇生:|Revive:
+オンラインで倒れた仲間のそばに2秒いると復活。罠（スパイデーの糸・トラップマスターの罠）はよく見れば飛び越えられます。|Online, stay by a downed teammate for 2 seconds. Traps (Spidey's webs, Trap Master's traps) can be jumped if you watch for them.
+全10体の鬼と固有能力|All 10 hunters and their abilities
+ロビーに戻る|Back to lobby
+つかむ|GRAB
+長押し|hold
+なし|None
+キャップ|Cap
+ネコ耳|Cat ears
+ツノ|Horns
+ふたば|Sprout
+しょっかく|Antennae
+天使の輪|Halo
+リボン|Ribbon
+シルクハット|Top hat
+ヘッドホン|Headphones
+王冠|Crown
+火の粉|Embers
+残像|Afterimage
+電撃|Sparks
+あわ|Bubbles
+にんまり|Grin
+まめ型|Bean
+ねこ口|Cat mouth
+ぽかん|O-mouth
+ギザ口|Zigzag
+ふぞろい|Uneven
+四角|Square
+キバ|Fangs
+針|Needles
+すきっ歯|Gappy
+一本|Single
+ぶち|Spots
+しま|Stripes
+ぬい目|Stitches
+うず|Swirl
+星|Stars
+おだやか|Calm
+カチカチ|Chattering
+ぺろり|Tongue out
+はなうた|Humming
+ふつう|Normal
+★ゼリー|★ Jelly
+★星空|★ Galaxy
+★黄金|★ Gold
+★オーロラ|★ Aurora
+タックル|Tackle
+シュタイン|Stein
+スパイデー|Spidey
+ポリー|Polly
+シャウト|Shout
+ブリンク|Blink
+トラッカー|Tracker
+トラップマスター|Trap Master
+スピードデーモン|Speed Demon
+タイタン|Titan
+接近・奇襲型|Rush / ambush
+怪力・重撃型|Brute / heavy hitter
+壁移動・拘束型|Wall crawler / binder
+浮遊・奇襲型|Floater / ambush
+最強・狂乱型|Apex / frenzy
+視界妨害型|Vision blocker
+追跡特化型|Tracker type
+罠設置型|Trapper
+高速追跡型|High-speed chaser
+重量・高リーチ型|Heavy / long reach
+シャドウタックル|Shadow Tackle
+メガスマッシュ|Mega Smash
+スパイダーウェブ|Spider Web
+ポルターワープ|Polter Warp
+アビスシャウト|Abyss Shout
+ブラックアウト|Blackout
+ブラッドトレース|Blood Trace
+ベアトラップ|Bear Trap
+ハイパードライブ|Hyper Drive
+タイタンクエイク|Titan Quake
+低く構えて影をまとい高速突進。体当たり24ダメージで弾き飛ばす。壁に激突すると影の衝撃波（半径125px）で瓦礫を撒き、直後に隙ができる。|Crouches, wraps in shadow and charges. The body slam deals 24 and knocks you away. Hitting a wall releases a shadow shockwave (125px) with debris, then leaves it open.
+赤い直線の予告を跳び越えるか、上へ逃げる。壁際に立たない。|Jump over the red line or escape upward. Don't stand by walls.
+両腕を振り上げて地面を叩き割る。周囲225pxの衝撃波（34）＋床を左右に走る地割れ波（18）。使用後は後隙あり。|Raises both arms and cracks the ground: a 225px shockwave (34) plus fissure waves running both ways (18). Recovers slowly.
+円の外へ出る。地割れ波はジャンプか壁につかまって回避。|Leave the circle. Jump the fissure waves or hang on a wall.
+直線480pxに糸を撃ち、当たった相手を自分の方へ引き寄せて拘束（2.8秒鈍化）。射線の中間と先端に蜘蛛の巣を連鎖設置（最大3個）。|Fires silk 480px in a line, yanking the target closer and binding it (slowed 2.8s). Leaves webs along the line (max 3).
+予告線から外れる。壁の裏は糸が通らない。巣は跳び越える。|Step off the warning line. Silk can't pass walls. Jump over webs.
+壁を避けて瞬間移動し、着地周囲を鈍化。一拍おいて布を広げて回転し、半径155pxを薙ぎ払う。|Teleports (never into walls), slowing those nearby, then spins its cloth to sweep a 155px radius.
+出現先の円を見て、すぐに離れる。|Watch for the arrival circle and get away fast.
+最大420pxへ広がる咆哮の輪（当たると吹き飛び＋鈍化）を放ち、5秒間の狂乱状態（高速・連撃／終了後息切れ）。|Releases a roar ring growing to 420px (knockback + slow), then goes berserk for 5s (faster, rapid attacks, winded afterwards).
+壁の裏に隠れるか、輪が届く前に420pxの外へ。|Hide behind a wall or get beyond 420px before the ring arrives.
+半径520px以内の明かりを3.2秒奪う。さらに足元に赤紫の印が現れ、0.9秒後に影の腕が突き出して掴む（移動はしない）。|Kills the lights within 520px for 3.2s. A purple mark appears under you; 0.9s later shadow arms burst out and grab (Blink itself doesn't move).
+暗くなったら止まらない。足元の印から離れる。|Keep moving in the dark. Get off the mark under your feet.
+嗅ぎ取った方向へ血の矢を3本発射（壁で消える）。5秒間は速くなり、移動痕跡が鮮明になる。|Shoots 3 blood darts toward the scent (walls stop them). Faster for 5s, with clearer trails.
+3本の予告線の間か上下へ。壁を盾にする。|Slip between the three lines or go above or below. Use walls as cover.
+トラバサミを前方へ3個投げる（最大5個）。1つ作動すると170px以内の罠が連鎖爆発する。踏むと18ダメージ＋拘束。|Throws 3 bear traps ahead (max 5). Triggering one chain-detonates traps within 170px. Stepping on one deals 18 and binds you.
+罠は跳び越える。密集した罠のそばで踏まない。|Jump over traps. Don't trigger one inside a cluster.
+3秒間1.52倍速。そばを通り抜けるたびに斬り抜け（14）、終了時に衝撃波（半径150px）。その後1.1秒は疲労。|1.52x speed for 3s, slashing each time it passes you (14), ending with a shockwave (150px). Then tired for 1.1s.
+通過の瞬間を跳んでかわし、終了の衝撃波の前に離れる。疲労中が逃げ時。|Jump as it passes and back off before the final shockwave. Run while it's tired.
+溜めてから高く跳び、急降下で260pxの地震（30）。着地後に周囲へ岩が降ってくる。|Charges, leaps high and dives for a 260px quake (30). Rocks fall around after landing.
+着地予告の円から出る。落石は地面の印を避ける。|Get out of the landing circle. Avoid the rock marks on the ground.
+速度|Speed
+攻撃|Attack
+追跡|Tracking
+おまかせ（ステージ標準）|Auto (stage default)
+選択したステージに対応する鬼が自動で登場します。|The hunter that belongs to the selected stage appears.
+選択中: おまかせ（ステージ標準）|Selected: Auto (stage default)
+ステージ1〜10それぞれに対応した鬼が出現します。|Each of stages 1–10 has its own hunter.
+逃げる|Runner
+フレンド|Friend
+＋フレンド|+ Friend
+鬼はAI（みんなで協力して脱出）|AI hunter (escape together)
+ホストの開始を待っています|Waiting for the host to start
+役割を選んで待ってください|Pick a role and wait
+DOWN - 仲間の蘇生待ち|DOWN - waiting for a revive
+ESCAPED - 観戦中|ESCAPED - spectating
+発動準備...|charging...
+鬼|Hunter
+逃げる役をすべて追い詰めました！|You caught every runner!
+逃げる役にゲートを開けられて脱出された！|The runners opened the gate and escaped!
+光る部分の色（追跡中は赤くなる鬼もいる）|Glow color (some hunters turn red while chasing)
+アプリ内ブラウザでは全画面にできません。右上などのメニューから「Safari / Chrome（ブラウザ）で開く」を選んでください。|In-app browsers can't go fullscreen. Choose "Open in Safari / Chrome (browser)" from the menu.
+① Safariでこのページを開く ② 共有ボタン（□と↑。見えないときは「…」の中）を押す ③「ホーム画面に追加」を選ぶ（「Webアプリとして開く」はオンのまま） ④ ホーム画面のアイコンから起動すると全画面になります|① Open this page in Safari\n② Tap Share (square with ↑; look in "…" if hidden)\n③ Choose "Add to Home Screen" (keep "Open as Web App" on)\n④ Launch from the Home Screen icon for fullscreen
+ブラウザのメニュー（︙）から「ホーム画面に追加」または「アプリをインストール」を選び、追加したアイコンから起動してください。|From the browser menu (︙) choose "Add to Home screen" or "Install app", then launch from the new icon.
+CONNECTED! ロビーに入っています...|CONNECTED! Entering the lobby...
+ホストとの接続が切れました。|Lost connection to the host.
+フレンド専用ルームです。|This room is friends-only.
+ホストにあなたのフレンドIDを登録してもらってください。|Ask the host to add your friend ID.
+部屋が満員です。|The room is full.
+部屋が満員です（最大6人）。|The room is full (max 6).
+4桁ルームを作成中...|Creating a 4-digit room...
+ルーム作成失敗|Could not create the room
+4桁の番号を入力してください！|Enter the 4-digit number!
+部屋に接続中...|Connecting to the room...
+接続失敗|Connection failed
+接続できませんでした|Could not connect
+番号の間違いか、回線の制限の可能性があります|The number may be wrong, or your network may block it
+参加失敗|Could not join
+募集中の部屋を探しています...|Looking for open rooms...
+対戦相手を募集中... 2人以上集まると10秒後に開始します|Waiting for players... starts 10s after 2 or more join
+自動マッチに接続できませんでした|Could not connect to quick match
+同じブラウザの部屋を探しています...|Looking for a room in this browser...
+別タブで同じページを開き「2-TAB LINK」を押すと参加できます|Open this page in another tab and press "2-TAB LINK" to join
+中止しました。|Cancelled.
+退出しました。|You left.
+招待を送りました / コピーしました|Invite sent / copied
+手動コード生成中...|Generating manual code...
+Offer生成完了（コピー済）。相手に送り、返ってきたコードを右の欄に貼って「3」を押してください。|Offer created (copied). Send it, paste the reply into the right box and press "3".
+これはAnswerコードです。ホストなら「3」を押してください。|This is an Answer code. If you're the host, press "3".
+参加コード作成完了（コピー済）。ホストに返送してください。|Join code created (copied). Send it back to the host.
+先に「1. CREATE MANUAL OFFER」を押してください。|Press "1. CREATE MANUAL OFFER" first.
+これはOfferコードです。ゲストが「2」を押してください。|This is an Offer code. The guest should press "2".
+接続中...|Connecting...
+先に「1」または「2」を押してください。|Press "1" or "2" first.
+コードを共有 / コピーしました|Code shared / copied
+コードを選択してコピーしてください|Select the code and copy it
+😀 スタンプ|😀 Stamps
+スタンプの連続送信はできません。少し待ってね|Too many stamps. Wait a moment.
+✕ とじる|✕ Close
+よく使う（PCは 1〜4 キー）|Favorites (keys 1–4 on PC)
+保存データの一部が壊れていたため、読めた分だけ復元しました。|Some saved data was damaged; restored what could be read.
+プレイヤー|Player
+この開き方ではフレンド機能が使えません（https:// で公開したページか、ファイルを直接開いてください）|Friends don't work this way (use an https:// page or open the file directly)
+保存されたIDが壊れていたため、新しいIDを作りました。フレンドに登録し直してもらってください。|Your saved ID was damaged, so a new one was made. Ask friends to add you again.
+フレンド認証に失敗しました。|Friend verification failed.
+たった今|just now
+フレンドIDが正しくありません。|That friend ID isn't valid.
+自分のIDは登録できません。|You can't add your own ID.
+承認|Accept
+無視|Ignore
+まだオンライン対戦の履歴がありません。ロビーや試合で一緒になった人がここに並びます。|No online history yet. People you meet in lobbies and matches appear here.
+✓ 追加済み|✓ Added
+＋ 追加|+ Add
+フレンド機能を開始できません。|Could not start friends.
+状態確認サーバーに接続中。お互いに登録すると緑のオンライン状態と参加ボタンが表示されます。|Connected to the status server. Add each other to see online status and a Join button.
+状態確認サーバーに接続中...（ルーム番号・招待リンクでも追加できます）|Connecting to the status server... (you can also use room numbers or invite links)
+該当するフレンドはいません。|No matching friends.
+まだ登録がありません。上の「最近遊んだ人」や招待リンクから簡単に追加できます。|No friends yet. Add them from "Recently played" or an invite link.
+オフライン / 未応答|Offline / no response
+フレンド専用|Friends only
+公開|Public
+オンライン（ソロプレイ中）|Online (playing solo)
+オンライン|Online
+満員|Full
+参加|Join
+本当に削除|Really delete
+削除|Delete
+フレンド専用ルームを作れません: この開き方では暗号機能が使えません。|Can't create a friends-only room: encryption isn't available when opened this way.
+フレンド専用ルームを作成中...|Creating a friends-only room...
+ID欄を長押しして貼り付けてください。|Long-press the ID box to paste.
+クリップボードに正しいフレンドIDが見つかりませんでした。|No valid friend ID on the clipboard.
+貼り付けが許可されませんでした。入力欄に長押しで貼り付けてください。|Paste was blocked. Long-press the box to paste.
+GRIP: THE HUNT フレンド招待|GRIP: THE HUNT friend invite
+招待リンクを共有しました！|Invite link shared!
+招待リンクをコピーしました！友達に送ってください。|Invite link copied! Send it to a friend.
+リンクのコピーに失敗しました。|Could not copy the link.
+IDをコピーしました。|ID copied.
+IDを長押しして選択し、コピーしてください。|Long-press the ID to select and copy it.
+ルームコードをコピーしました|Room code copied
+👥 フレンド専用ルーム|👥 Friends-only room
+🌐 公開ルーム（番号を知っていれば誰でも参加可）|🌐 Public room (anyone with the number can join)`;
+
+  const dict = new Map();
+  for (const line of EN_LINES.split('\n')) {
+    const i = line.indexOf('|'); if (i < 0) continue;
+    dict.set(norm(line.slice(0, i)), line.slice(i + 1).replace(/\\n/g, '\n'));
+  }
+
+  // 数値や名前が入る文。t() は中の日本語をさらに訳す。名前はそのまま残す
+  const EN_PATTERNS = [
+    [/^RUNNER \(逃げる役\)( · .+)$/, m => `RUNNER${m[1]}`],
+    [/^● オンライン (\d+)人$/, (m, t) => `● ${m[1]} online`],
+    [/^(.+?)  ／  鬼: (\S+(?: \S+)*?)( \[.+\])?$/, (m, t) => `${m[1]}  /  Hunter: ${t(m[2])}${m[3] || ''}`],
+    [/^(.*) DOWN! 近くにいると蘇生できる$/, m => `${m[1]} DOWN! Stay close to revive`],
+    [/^(.*) が退出しました$/, m => `${m[1]} left`],
+    [/^(.*) が参加しました$/, m => `${m[1]} joined`],
+    [/^友達に番号「(\w+)」を伝えてください（最大(\d+)人）$/, m => `Give friends the number "${m[1]}" (max ${m[2]})`],
+    [/^番号「(\w+)」。あなたがフレンド登録した人だけ入れます（最大(\d+)人）$/, m => `Number "${m[1]}". Only your friends can join (max ${m[2]})`],
+    [/^番号 (\w+) を友達に伝えてください$/, m => `Give friends the number ${m[1]}`],
+    [/^GRIP: THE HUNT ルーム番号: (\w+)$/, m => `GRIP: THE HUNT room number: ${m[1]}`],
+    [/^ルームコード: (\w+)$/, m => `Room code: ${m[1]}`],
+    [/^能力: (.+) \(CD (.+)s\) \/ 攻撃:(\d+) \/ リーチ:(\d+)$/, (m, t) => `Ability: ${t(m[1])} (CD ${m[2]}s) / Attack: ${m[3]} / Reach: ${m[4]}`],
+    [/^速度 (★.*)$/, m => `Speed ${m[1]}`], [/^攻撃 (★.*)$/, m => `Attack ${m[1]}`], [/^追跡 (★.*)$/, m => `Tracking ${m[1]}`],
+    [/^回避: (.+)$/, (m, t) => `Dodge: ${t(m[1])}`],
+    [/^選択中: (.+?)（(.+?)） — 固有能力: (.+?)（CD (.+)s）$/, (m, t) => `Selected: ${t(m[1])} (${t(m[2])}) — Ability: ${t(m[3])} (CD ${m[4]}s)`],
+    [/^\[(.+?) \/ 能力:(.+?) \/ CD:(.+?)s\] — (.+?)（回避: (.+)）$/, (m, t) => `[${t(m[1])} / Ability: ${t(m[2])} / CD: ${m[3]}s] — ${t(m[4])} (Dodge: ${t(m[5])})`],
+    [/^(ステージ標準の鬼: )?(\S+(?: \S+)*?) \[(.+?) \/ CD:(.+?)s\] — (.+)$/, (m, t) => `${m[1] ? 'Stage default: ' : ''}${t(m[2])} [${t(m[3])} / CD: ${m[4]}s] — ${t(m[5])}`],
+    [/^(.+?) ／ 回避: (.+)$/, (m, t) => `${t(m[1])} / Dodge: ${t(m[2])}`],
+    [/^👹 鬼キャラクター選択：(.+)（(.+)）$/, (m, t) => `👹 Hunter: ${t(m[1])} (${t(m[2])})`],
+    [/^(\d+)\. (.+)$/, (m, t) => `${m[1]}. ${t(m[2])}`],
+    [/^(.*)（あなた）( ★)?$/, m => `${m[1]} (you)${m[2] || ''}`],
+    [/^鬼: (.+)$/, (m, t) => `Hunter: ${t(m[1])}`],
+    [/^START NOW（あと(\d+)秒）$/, m => `START NOW (${m[1]}s)`],
+    [/^まもなく開始\.\.\. (\d+)$/, m => `Starting soon... ${m[1]}`],
+    [/^狂乱 (.+)$/, m => `frenzy ${m[1]}`], [/^超高速 (.+)$/, m => `overdrive ${m[1]}`], [/^疲労 (.+)$/, m => `tired ${m[1]}`], [/^追跡中 (.+)$/, m => `tracking ${m[1]}`],
+    [/^能力: (.+) \[(.+)\]$/, (m, t) => `Ability: ${t(m[1])} [${t(m[2])}]`],
+    [/^LMB\/Q・RMB\/E: 腕つかみ \| SPACE: ジャンプ \| F\/中クリック: 攻撃 \| R\/L-Shift: (.+)$/, (m, t) => `LMB/Q・RMB/E: grab | SPACE: jump | F/middle click: attack | R/L-Shift: ${t(m[1])}`],
+    [/^A\/D: 移動 \| W\/SPACE: ジャンプ \| LMB\/F: 攻撃 \| RMB\/E: (.+)$/, (m, t) => `A/D: move | W/SPACE: jump | LMB/F: attack | RMB/E: ${t(m[1])}`],
+    [/^(.+) に捕まった$/, (m, t) => `Caught by ${t(m[1])}`],
+    [/^(.+) が逃げる役を倒しました！$/, (m, t) => `${t(m[1])} took down the runner!`],
+    [/^(.+) の攻撃に倒れた…。$/, (m, t) => `You fell to ${t(m[1])}'s attack…`],
+    [/^脱出成功: (.+)$/, m => `Escaped: ${m[1].replace(/、/g, ', ')}`],
+    [/^(.+) を生還！（鬼: (.+)）$/, (m, t) => `You survived ${m[1]}! (Hunter: ${t(m[2])})`],
+    [/^参加失敗: (.*)$/, m => `Could not join: ${m[1]}`], [/^承認失敗: (.*)$/, m => `Approval failed: ${m[1]}`],
+    [/^(.*) さんからフレンド申請！FRIENDSから承認できます$/, m => `Friend request from ${m[1]}! Accept it in FRIENDS`],
+    [/^(\d+)分前$/, m => `${m[1]} min ago`], [/^(\d+)時間前$/, m => `${m[1]} h ago`], [/^(\d+)日前$/, m => `${m[1]} d ago`],
+    [/^フレンドは(\d+)人までです。$/, m => `You can have up to ${m[1]} friends.`],
+    [/^(.*) を追加＆フレンド申請を送りました！$/, (m, t) => `Added ${t(m[1])} and sent a friend request!`],
+    [/^申請 · (.+)$/, (m, t) => `Request · ${t(m[1])}`],
+    [/^(.*) さんを承認しました！$/, m => `Accepted ${m[1]}!`],
+    [/^(.*) さんを追加し、フレンド申請を送りました！$/, m => `Added ${m[1]} and sent a friend request!`],
+    [/^フレンド (\d+) \/ (\d+)$/, m => `Friends ${m[1]} / ${m[2]}`],
+    [/^(フレンド専用|公開)ルーム (\d+)\/(\d+)人$/, (m, t) => `${t(m[1])} room ${m[2]}/${m[3]}`],
+    [/^（名前: (.*)）$/, m => `(Name: ${m[1]})`],
+    [/^(.*) を削除しました。$/, m => `Deleted ${m[1]}.`],
+    [/^(.*) を登録し、相手にも通知しました。$/, m => `Added ${m[1]} and notified them.`],
+    [/^(.*) さんを招待リンクから追加しました！$/, (m, t) => `Added ${t(m[1])} from the invite link!`],
+    [/^(.*)からフレンド招待$/, m => `Friend invite from ${m[1]}`]
+  ];
+
+  const LANGS = { ja: { label: '日本語' }, en: { label: 'English', dict, patterns: EN_PATTERNS } };
+  const read = () => { try { return localStorage.getItem('grip_lang'); } catch (_) { return null; } };
+  let lang = LANGS[read()] ? read() : (/^ja/i.test(navigator.language || 'ja') ? 'ja' : 'en');
+
+  function tr(s) {
+    const L = LANGS[lang];
+    if (!L.dict || typeof s !== 'string') return s;
+    const m = s.match(/^([ \t\r\n]*)([\s\S]*?)([ \t\r\n]*)$/), core = m[2];
+    if (!JA.test(core)) return s;
+    const key = norm(core);
+    let out = L.dict.get(key);
+    // 「スキル名!」のような技名の演出
+    if (out === undefined && key.endsWith('!') && L.dict.has(key.slice(0, -1))) out = L.dict.get(key.slice(0, -1)) + '!';
+    if (out === undefined) for (const [re, fn] of L.patterns) { const g = core.match(re); if (g) { out = fn(g, tr); break; } }
+    return out === undefined ? s : m[1] + out + m[3];
+  }
+  window.gripTr = tr;
+
+  const ATTRS = ['placeholder', 'title', 'aria-label'];
+  const texts = new WeakMap(), attrs = new WeakMap();
+  const skipped = el => !el || el.closest('script,style,textarea,[data-noi18n]');
+  // 元の日本語を覚えておき、言語を切り替えたら戻せるようにする
+  function swap(rec, current, write) {
+    const ja = rec && current === rec.out ? rec.ja : current;
+    if (!rec && !JA.test(ja)) return null;
+    const out = tr(ja);
+    if (out !== current) write(out);
+    return { ja, out };
+  }
+  function doText(n) {
+    if (skipped(n.parentElement)) return;
+    const r = swap(texts.get(n), n.nodeValue, v => { n.nodeValue = v; });
+    if (r) texts.set(n, r);
+  }
+  function doAttr(el, name) {
+    if (!el.hasAttribute(name) || el.closest('[data-noi18n]')) return;
+    let map = attrs.get(el); if (!map) attrs.set(el, map = {});
+    const r = swap(map[name], el.getAttribute(name), v => el.setAttribute(name, v));
+    if (r) map[name] = r;
+  }
+  function walk(node) {
+    if (node.nodeType === 3) return doText(node);
+    if (node.nodeType !== 1) return;
+    for (const a of ATTRS) doAttr(node, a);
+    for (const c of node.childNodes) walk(c);
+  }
+  function apply() {
+    document.documentElement.lang = lang;
+    walk(document.body);
+    for (const b of document.querySelectorAll('.lang-toggle')) b.textContent = lang === 'ja' ? '🌐 English' : '🌐 日本語';
+  }
+  new MutationObserver(list => {
+    for (const m of list) {
+      if (m.type === 'characterData') doText(m.target);
+      else if (m.type === 'attributes') doAttr(m.target, m.attributeName);
+      else for (const n of m.addedNodes) walk(n);
+    }
+  }).observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ATTRS });
+  for (const b of document.querySelectorAll('.lang-toggle')) b.addEventListener('click', () => {
+    lang = lang === 'ja' ? 'en' : 'ja';
+    try { localStorage.setItem('grip_lang', lang); } catch (_) {}
+    apply();
+  });
+  apply();
 })();
 </script>
 </body>
