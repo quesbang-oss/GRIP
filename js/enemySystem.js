@@ -64,61 +64,83 @@
   };
 
   // ---------------------------------------------------------------------------
-  // シンキング（煙の怪物）
+  // シンキング（人型の煙の怪物）
   // ---------------------------------------------------------------------------
   designs.thinking = (c, a) => {
     const { s, t, R, h } = a;
     const moving = Math.min(1, s.speed / 160), inhale = h.spWindup > 0 ? 1 : 0;
+    const bob = Math.sin(s.walk * 2) * 2 * moving, by = -10 + bob;
     // 後ろに流れる煙の尾
-    for (let i = 7; i >= 1; i--) {
-      const x = -i * (5 + moving * 6) + Math.sin(t * 3 + i) * 5, y = 8 - i * 1.5 + Math.cos(t * 2.4 + i * 1.7) * 6;
-      blob(c, '74,70,92', x, y, 25 - i * 2.2, 0.85);
+    for (let i = 6; i >= 1; i--) {
+      const x = -i * (5 + moving * 6) + Math.sin(t * 3 + i) * 4;
+      const y = by + 4 - i * 1.2 + Math.cos(t * 2.4 + i * 1.7) * 5;
+      blob(c, '74,70,92', x, y, 20 - i * 2, 0.7);
     }
-    // 不定形の胴体（黒い輪郭の上に煙を重ねる）
-    const lumps = [[0, -4, 27], [-17, 6, 18], [17, 5, 17], [-11, -22, 17], [13, -23, 18], [1, -36, 17], [-6, 17, 16], [10, 18, 15]];
-    for (const [pass, grow, fill] of [[0, 3.5, '#06050a'], [1, 0, a.body]]) {
-      c.fillStyle = fill; c.beginPath();
-      lumps.forEach(([x, y, r], i) => {
-        const wob = Math.sin(t * (2.2 + i * 0.23) + i * 2.1) * 2.6 * (1 + inhale);
-        const rr = r + grow + wob * 0.6 - inhale * 2 + (pass ? 0 : 0.4);
-        const cx = x + Math.cos(t * 1.7 + i) * 2.4, cy = y + wob;
-        c.moveTo(cx + rr, cy); c.arc(cx, cy, rr, 0, TAU);
-      });
-      c.fill();
-    }
-    for (let i = 0; i < 6; i++) {
-      const g = t * 0.9 + i * TAU / 6;
-      blob(c, '150,142,176', Math.cos(g) * 16, -10 + Math.sin(g * 1.3) * 18, 15, 0.35);
-    }
-    // 立ちのぼる煙の房
-    for (let i = 0; i < 5; i++) {
-      const k = (t * 0.55 + i * 0.21) % 1;
-      blob(c, '110,104,134', -20 + i * 10 + Math.sin(t * 2 + i) * 4, -36 - k * 28, 6 + k * 9, (1 - k) * 0.8);
-    }
-    // 煙の腕
+    // 人型の脚（歩く動きに合わせて前後に振れる。足元は煙に溶ける）
     for (const i of [1, 0]) {
-      const side = i ? -1 : 1;
-      const [hx, hy] = a.hand(i, side * 40 + Math.sin(t * 1.8 + i * 3) * 6, 4 + Math.cos(t * 2.1 + i * 2) * 9);
-      for (let n = 0; n <= 7; n++) {
-        const k = n / 7;
-        blob(c, '92,86,116', lerp(side * 14, hx, k) + Math.sin(t * 5 + n + i) * 3, lerp(-8, hy, k) + Math.sin(k * Math.PI) * 11, 12 - k * 5, 0.95);
-      }
-      for (let n = -1; n <= 1; n++) blob(c, '150,142,176', hx + side * 9, hy + n * 6, 4.5, 0.9);
+      const sw = Math.sin(s.walk + i * Math.PI) * (5 + 11 * moving);
+      const lift = Math.max(0, Math.cos(s.walk + i * Math.PI)) * 6 * moving;
+      const hipX = i ? -6 : 6, fx = hipX + sw, fy = R - 2 - lift;
+      a.limb(c, [hipX, by + 13, (hipX + fx) / 2 + 3, by + 23, fx, fy], [9, 6], i ? '#2f2b40' : a.body);
+      blob(c, '82,76,104', fx, fy, 9, 0.85);
     }
-    // 顔: 大小そろわない眼窩と、吸い込む口
-    for (const [x, y, rx, ry] of [[-2, -24, 6.5, 8], [14, -21, 4.2, 5]]) a.oval(c, x, y, rx, ry, '#050309', 0.2, 2);
-    a.lamp(-1, -23, 2.6); a.lamp(14.5, -21, 1.7);
-    const open = 3 + s.mouth * 9;
-    a.oval(c, 8, -6, 7 + s.mouth * 3, open, '#050309', -0.1, 2.5);
+    // 人型の腕（肩・肘・手・指）
+    const drawArm = i => {
+      const side = i ? -1 : 1;
+      const sx = side * 12, sy = by - 12;
+      const [hx, hy] = a.hand(i, side * 34 + Math.sin(t * 1.9 + i * 3) * 4, by + 10 + Math.cos(t * 2.1 + i * 2) * 6);
+      const ex = (sx + hx) * 0.5 - 5 + Math.sin(t * 3 + i) * 2, ey = (sy + hy) * 0.5 + 5;
+      a.limb(c, [sx, sy, ex, ey, hx, hy], [8, 5.5], i ? '#302c42' : a.arm);
+      for (let n = 0; n <= 4; n++) {
+        const k = n / 4;
+        blob(c, '96,90,122', lerp(sx, hx, k), lerp(sy, hy, k), 9 - k * 3.5, 0.55);
+      }
+      for (let n = -1; n <= 1; n++) {
+        a.line(c, [hx, hy, hx + side * 8, hy + n * 4.5 + 2], 2.4, '#8a82ab');
+      }
+    };
+    drawArm(1);
+    // 人型の胴体（肩幅のある胸と引き締まった腰）
+    a.shape(c, [
+      -15, by - 16,
+      15, by - 16,
+      18, by - 4,
+      10, by + 14,
+      -11, by + 14,
+      -17, by - 4
+    ], a.body, 3.5);
+    // 胴体にまとわる煙の質感
+    for (let i = 0; i < 6; i++) {
+      const g = t * 1.1 + i * TAU / 6;
+      blob(c, '138,130,166', Math.cos(g) * 11, by - 2 + Math.sin(g * 1.3) * 12, 12, 0.35);
+    }
+    // 首と人型の頭
+    a.limb(c, [0, by - 15, 2, by - 21, 3, by - 25], [8, 7], a.body);
+    const hx = 3, hy = by - 35;
+    a.oval(c, hx, hy, 12.5, 14.5, a.body, 0.08, 3.2);
+    // 頭から立ちのぼる薄い煙
+    for (let i = 0; i < 4; i++) {
+      const k = (t * 0.6 + i * 0.25) % 1;
+      blob(c, '115,108,142', hx - 8 + i * 5 + Math.sin(t * 2 + i) * 3, hy - 14 - k * 24, 5 + k * 7, (1 - k) * 0.65);
+    }
+    // 顔（左右の眼窩・光る瞳・吸い込む口）
+    for (const [ex, ey, rx, ry] of [[hx - 1, hy - 3, 4.2, 4.8], [hx + 8, hy - 3, 3.6, 4.4]]) {
+      a.oval(c, ex, ey, rx, ry, '#07050c', 0, 1.8);
+    }
+    a.lamp(hx - 0.5, hy - 3, 1.8); a.lamp(hx + 8, hy - 3, 1.6);
+    const open = 2.5 + s.mouth * 6 + inhale * 4;
+    a.oval(c, hx + 4, hy + 7, 5 + s.mouth * 2, open, '#07050c', 0, 2);
     if (inhale) for (let n = 0; n < 6; n++) {
       const k = (t * 1.8 + n / 6) % 1, g = n * 1.1 - 0.4;
-      blob(c, '180,170,210', 8 + Math.cos(g) * (1 - k) * 46, -6 + Math.sin(g) * (1 - k) * 40, 3 + (1 - k) * 4, k);
+      blob(c, '180,170,210', hx + 4 + Math.cos(g) * (1 - k) * 44, hy + 7 + Math.sin(g) * (1 - k) * 38, 3 + (1 - k) * 4, k);
     }
+    drawArm(0);
+    // 足元の薄い霧
     for (let i = 0; i < 4; i++) {
       const k = (t * 0.8 + i * 0.25) % 1;
-      blob(c, '100,94,124', -18 + i * 12, R - 4 - k * 8, 8 + k * 8, (1 - k) * 0.7);
+      blob(c, '100,94,124', -14 + i * 9, R - 3 - k * 7, 7 + k * 7, (1 - k) * 0.55);
     }
-    a.head(2, -26, 16);
+    a.head(hx, hy, 14);
   };
 
   const inCloud = (z, r) => Math.hypot(r.x - z.cx, r.y - z.cy) < z.r + r.radius * 0.4;
@@ -215,55 +237,55 @@
     const { s, t, R, h } = a;
     const air = !h.grounded && Math.abs(h.vy) > 40;
     const scream = h.spWindup > 0 ? 1 : (a.cast < 0.6 ? 1 - a.cast / 0.6 : 0);
-    const squash = air ? 0 : h.hopWait > 0 ? 6 : Math.abs(Math.sin(s.walk * 0.9)) * 3;
-    const by = -14 + squash, jig = scream ? Math.sin(t * 70) * 2.5 : 0;
+    const squash = air ? 0 : h.hopWait > 0 ? 7 : Math.abs(Math.sin(s.walk * 0.9)) * 3.5;
+    const by = -20 + squash, jig = scream ? Math.sin(t * 70) * 2.8 : 0;
     // 一本足と高下駄
-    const knee = air ? [12, 10] : [8 + squash * 0.8, 10 + squash * 0.3], foot = air ? [-4, R - 10] : [0, R - 8];
-    a.limb(c, [0, by + 14, knee[0], knee[1], foot[0], foot[1]], [9, 7], '#b9b4c2');
-    a.shape(c, [foot[0] - 14, foot[1], foot[0] + 17, foot[1], foot[0] + 17, foot[1] + 4, foot[0] - 14, foot[1] + 4], '#7a4a2a', 2.5);
-    for (const x of [-8, 9]) a.shape(c, [foot[0] + x - 3, foot[1] + 4, foot[0] + x + 3, foot[1] + 4, foot[0] + x + 2, R, foot[0] + x - 2, R], '#5a351d', 2.5);
+    const knee = air ? [13, 8] : [9 + squash * 0.8, 8 + squash * 0.3], foot = air ? [-4, R - 12] : [0, R - 10];
+    a.limb(c, [0, by + 16, knee[0], knee[1], foot[0], foot[1]], [10.5, 8], '#b9b4c2');
+    a.shape(c, [foot[0] - 16, foot[1], foot[0] + 19, foot[1], foot[0] + 19, foot[1] + 4.5, foot[0] - 16, foot[1] + 4.5], '#7a4a2a', 2.5);
+    for (const x of [-9, 10]) a.shape(c, [foot[0] + x - 3.5, foot[1] + 4.5, foot[0] + x + 3.5, foot[1] + 4.5, foot[0] + x + 2.5, R, foot[0] + x - 2.5, R], '#5a351d', 2.5);
     // 後ろ髪（跳ねると逆立つ）
-    const lift = air ? clamp(h.vy / 500, -1, 1) * 14 : 0;
+    const lift = air ? clamp(h.vy / 500, -1, 1) * 16 : 0;
     for (let i = 0; i < 7; i++) {
-      const x = -14 + i * 2.5, wave = Math.sin(t * 3.2 + i) * 4;
-      c.strokeStyle = '#08060c'; c.lineWidth = 6; c.beginPath(); c.moveTo(-2 + i, by - 30);
-      c.quadraticCurveTo(-26 - i * 1.5 - scream * 10, by - 18 - lift * 0.5 + wave, x - 14 - scream * (16 - i * 2), by + 16 - i * 2 - lift - scream * 24 + wave); c.stroke();
+      const x = -16 + i * 2.7, wave = Math.sin(t * 3.2 + i) * 4.5;
+      c.strokeStyle = '#08060c'; c.lineWidth = 6.5; c.beginPath(); c.moveTo(-2 + i, by - 34);
+      c.quadraticCurveTo(-29 - i * 1.6 - scream * 11, by - 20 - lift * 0.5 + wave, x - 16 - scream * (18 - i * 2), by + 18 - i * 2 - lift - scream * 26 + wave); c.stroke();
     }
     // 袖の長い白装束
     const sleeve = i => {
       const side = i ? -1 : 1;
-      const [hx, hy] = a.hand(i, side * (26 + scream * 14) + Math.sin(t * 4 + i * 2) * 3, by + 2 - scream * 22 + Math.cos(t * 3 + i) * 3);
-      a.shape(c, [side * 6, by - 12, hx + jig, hy - 4, hx + jig - side * 2, hy + 18 + Math.sin(t * 5 + i) * 3, hx - side * 8, hy + 11, side * 6, by + 4], i ? '#b7b2c4' : a.arm, 3);
-      for (let n = -1; n <= 1; n++) a.line(c, [hx + jig, hy + 1, hx + jig + side * 4, hy + 11 + n * 3], 2.2, '#8fa0ac');
+      const [hx, hy] = a.hand(i, side * (29 + scream * 15) + Math.sin(t * 4 + i * 2) * 3, by + 2 - scream * 24 + Math.cos(t * 3 + i) * 3);
+      a.shape(c, [side * 7, by - 14, hx + jig, hy - 5, hx + jig - side * 2, hy + 20 + Math.sin(t * 5 + i) * 3, hx - side * 9, hy + 13, side * 7, by + 5], i ? '#b7b2c4' : a.arm, 3);
+      for (let n = -1; n <= 1; n++) a.line(c, [hx + jig, hy + 1, hx + jig + side * 4.5, hy + 12 + n * 3.2], 2.4, '#8fa0ac');
     };
     sleeve(1);
-    a.shape(c, [-13, by - 12, 13, by - 12, 19, by + 16, 12, by + 12, 7, by + 22, 1, by + 14, -6, by + 21, -11, by + 13, -18, by + 18], a.body, 3.5);
-    a.line(c, [-8, by - 11, 3, by + 2, 10, by - 11], 2.5, '#7d7890');
-    a.line(c, [-14, by + 4, 14, by + 4], 5, '#8d1f2f');
+    a.shape(c, [-15, by - 14, 15, by - 14, 21, by + 19, 13, by + 15, 8, by + 26, 1, by + 17, -7, by + 25, -13, by + 16, -20, by + 21], a.body, 3.5);
+    a.line(c, [-9, by - 13, 3, by + 3, 11, by - 13], 2.5, '#7d7890');
+    a.line(c, [-16, by + 5, 16, by + 5], 5.5, '#8d1f2f');
     sleeve(0);
     // 頭
-    const hy = by - 27 - scream * 3;
-    a.oval(c, 3 + jig, hy, 15, 17 + scream * 2, '#e9e4dc');
+    const hy = by - 31 - scream * 3;
+    a.oval(c, 3 + jig, hy, 16.5, 19 + scream * 2, '#e9e4dc');
     // 天冠（額の三角布）
-    a.line(c, [-11 + jig, hy - 10, 17 + jig, hy - 9], 2.5, '#cfcad8');
-    a.shape(c, [-1 + jig, hy - 11, 13 + jig, hy - 10, 8 + jig, hy - 23], '#f4f1ea', 2.5);
+    a.line(c, [-12 + jig, hy - 11, 18 + jig, hy - 10], 2.5, '#cfcad8');
+    a.shape(c, [-1 + jig, hy - 12, 14 + jig, hy - 11, 9 + jig, hy - 26], '#f4f1ea', 2.5);
     // 前髪
     for (let i = 0; i < 5; i++) {
-      c.strokeStyle = '#08060c'; c.lineWidth = i === 2 ? 2.5 : 4.5; c.beginPath(); c.moveTo(-6 + i * 2 + jig, hy - 15);
-      c.quadraticCurveTo(-14 + i * 4 + jig, hy - 4, -13 + i * 3 + Math.sin(t * 2 + i) * 2 + jig, hy + 8 + (i % 2) * 7); c.stroke();
+      c.strokeStyle = '#08060c'; c.lineWidth = i === 2 ? 2.5 : 5; c.beginPath(); c.moveTo(-7 + i * 2.2 + jig, hy - 17);
+      c.quadraticCurveTo(-15 + i * 4.2 + jig, hy - 4, -14 + i * 3.2 + Math.sin(t * 2 + i) * 2 + jig, hy + 10 + (i % 2) * 8); c.stroke();
     }
-    a.oval(c, 7 + jig, hy - 3, 3.6, 4.6, '#14060c', 0.1, 0); a.oval(c, 15 + jig, hy - 2, 2.2, 3, '#14060c', 0.1, 0);
-    a.lamp(7.5 + jig, hy - 3, 1.7); a.lamp(15 + jig, hy - 2, 1.1);
+    a.oval(c, 8 + jig, hy - 3, 3.8, 5, '#14060c', 0.1, 0); a.oval(c, 16.5 + jig, hy - 2, 2.4, 3.3, '#14060c', 0.1, 0);
+    a.lamp(8.5 + jig, hy - 3, 1.8); a.lamp(16.5 + jig, hy - 2, 1.2);
     // 縦に裂ける口
-    const open = 2 + s.mouth * 5 + scream * 9;
-    a.oval(c, 10 + jig, hy + 8 + open * 0.3, 3.5 + scream * 3, open, '#35040e', 0, 2);
+    const open = 2.5 + s.mouth * 5.5 + scream * 10;
+    a.oval(c, 11 + jig, hy + 9 + open * 0.3, 3.8 + scream * 3.2, open, '#35040e', 0, 2);
     if (scream) for (let n = 0; n < 3; n++) {
       const k = (t * 2.6 + n / 3) % 1;
       c.strokeStyle = `rgba(255,90,200,${(1 - k) * 0.85})`; c.lineWidth = 2.5;
-      c.beginPath(); c.arc(10, hy + 9, 16 + k * 34, -0.8, 0.8); c.stroke();
-      c.beginPath(); c.arc(10, hy + 9, 16 + k * 34, Math.PI - 0.8, Math.PI + 0.8); c.stroke();
+      c.beginPath(); c.arc(11, hy + 10, 18 + k * 36, -0.8, 0.8); c.stroke();
+      c.beginPath(); c.arc(11, hy + 10, 18 + k * 36, Math.PI - 0.8, Math.PI + 0.8); c.stroke();
     }
-    a.head(3, hy - 2, 15);
+    a.head(3, hy - 2, 16.5);
   };
 
   behaviors.numimesunoru = {
@@ -344,58 +366,87 @@
   };
 
   // ---------------------------------------------------------------------------
-  // トリ（腐った鶏の怪物）
+  // トリ（腐ったゾンビ鶏の怪物）
   // ---------------------------------------------------------------------------
   designs.tori = (c, a) => {
     const { s, t, R, h } = a;
     const biting = h.slashWindup > 0 || h.slashActiveTimer > 0 || h.state === 'WINDUP';
-    const run = Math.min(1, s.speed / 140), bob = Math.sin(s.walk * 2) * 3 * run;
-    const lean = h.lungeTimer > 0 ? 10 : 0, by = -8 + bob;
-    // 骨ばった脚と鉤爪
+    const run = Math.min(1, s.speed / 140), bob = Math.sin(s.walk * 2) * 3.5 * run;
+    const lean = h.lungeTimer > 0 ? 11 : 0, by = -13 + bob;
+    // 骨ばった脚と鉤爪（一部骨が露出）
     for (const i of [1, 0]) {
-      const sw = Math.sin(s.walk + i * Math.PI) * 14 * run, lift = Math.max(0, Math.cos(s.walk + i * Math.PI)) * 8 * run;
-      const x = (i ? -10 : 8) + sw, y = R - lift;
-      a.limb(c, [i ? -8 : 6, by + 16, (i ? -16 : -2) + sw * 0.5, by + 26, x, y - 2], [6, 4], '#c9922f');
-      for (const d of [-7, 4, 12]) a.line(c, [x, y - 2, x + d, y], 2.5, '#3a2a12');
+      const sw = Math.sin(s.walk + i * Math.PI) * 15 * run, lift = Math.max(0, Math.cos(s.walk + i * Math.PI)) * 9 * run;
+      const x = (i ? -11 : 9) + sw, y = R - lift;
+      const hipX = i ? -9 : 7, kneeX = (i ? -18 : -2) + sw * 0.5, kneeY = by + 27;
+      a.limb(c, [hipX, by + 17, kneeX, kneeY, x, y - 2], [7, 4.5], '#b8862e');
+      a.line(c, [kneeX, kneeY, x, y - 4], 2.5, '#e2dac0');
+      for (const d of [-8, 4, 13]) a.line(c, [x, y - 2, x + d, y], 2.6, '#3a2a12');
     }
     // ぼろぼろの尾羽
     for (let i = 0; i < 5; i++) {
       const w = Math.sin(t * 4 + i) * 3;
-      a.shape(c, [-18, by - 2 + i * 3, -44 - (i % 2) * 8, by - 30 + i * 9 + w, -30, by - 6 + i * 5], i % 2 ? '#6f7560' : a.body, 2.5);
+      a.shape(c, [-20, by - 2 + i * 3.5, -48 - (i % 2) * 9, by - 32 + i * 10 + w, -32, by - 6 + i * 5.5], i % 2 ? '#59614c' : a.body, 2.5);
     }
-    // 胴体
-    a.oval(c, -3, by, 27, 22, a.body, -0.18);
-    a.oval(c, -10, by - 6, 9, 6, '#7a8a55', 0.4, 0);
-    a.oval(c, 8, by + 5, 11, 9, '#4a1520', 0, 2);
-    for (let i = 0; i < 3; i++) a.line(c, [1 + i * 6, by - 1, 4 + i * 6, by + 5, 2 + i * 6, by + 12], 2.4, '#e6dfc4');
-    // ちぎれた翼
+    // 大きめの腐敗した胴体
+    a.oval(c, -3, by, 30, 24, a.body, -0.18);
+    a.oval(c, -12, by - 7, 10, 7, '#5c6b3f', 0.4, 0);
+    a.oval(c, -4, by + 11, 8, 5, '#464d36', -0.2, 0);
+    // 背中から突き出た背骨の節
+    for (let i = 0; i < 4; i++) {
+      a.shape(c, [-16 + i * 6, by - 20 + i * 1.5, -14 + i * 6, by - 27 + i * 1.5, -11 + i * 6, by - 20 + i * 1.5], '#ddd4b6', 1.8);
+    }
+    // 大きく抉れた胸の傷口と突き出た肋骨
+    a.oval(c, 8, by + 4, 14, 11, '#3b0c16', 0.1, 2.2);
+    for (let i = 0; i < 4; i++) {
+      a.line(c, [0 + i * 5.5, by - 3, 3 + i * 5.5, by + 5, 1 + i * 5.5, by + 13], 2.6, '#e6dfc4');
+    }
+    // 傷口から滴る血の雫
+    const drip = (t * 2.2) % 1;
+    a.oval(c, 8, by + 15 + drip * 9, 2.4, 3.8 * (1 - drip * 0.4), '#7a1020', 0, 0);
+    // ちぎれた翼（折れた骨が飛び出る）
     for (const i of [1, 0]) {
-      const flap = Math.sin(t * (h.lungeTimer > 0 ? 34 : 5) + i * 2) * (h.lungeTimer > 0 ? 14 : 4);
-      const x = i ? -20 : -6, y = by - 4;
-      a.shape(c, [x, y - 6, x - 22, y - 10 + flap, x - 14, y - 1 + flap * 0.6, x - 24, y + 7 + flap * 0.5, x - 10, y + 6, x - 14, y + 15 + flap * 0.3, x + 8, y + 8], i ? '#767c66' : a.arm, 3);
+      const flap = Math.sin(t * (h.lungeTimer > 0 ? 34 : 5) + i * 2) * (h.lungeTimer > 0 ? 15 : 4);
+      const x = i ? -22 : -7, y = by - 5;
+      a.shape(c, [x, y - 7, x - 25, y - 12 + flap, x - 16, y - 1 + flap * 0.6, x - 27, y + 8 + flap * 0.5, x - 11, y + 7, x - 15, y + 17 + flap * 0.3, x + 9, y + 9], i ? '#646b56' : a.arm, 3);
+      if (!i) a.line(c, [x - 8, y - 2, x - 26, y - 11 + flap], 2.8, '#dfd7bc');
     }
     // 首と頭（かじる時は狙った先まで首が伸びる）
-    let hx = 22 + lean, hy = by - 26 + bob * 0.5 + lean * 0.6;
+    let hx = 24 + lean, hy = by - 28 + bob * 0.5 + lean * 0.6;
     if (biting) {
-      const [tx, ty] = a.hand(0, 46, by - 14);
-      const k = h.slashActiveTimer > 0 ? 1 : 0.15, dx = tx - 12, dy = ty - (by - 8), d = Math.hypot(dx, dy) || 1, len = Math.min(d, 62);
-      hx = lerp(14, 12 + dx / d * len, k); hy = lerp(by - 36, by - 8 + dy / d * len, k);
+      const [tx, ty] = a.hand(0, 50, by - 14);
+      const k = h.slashActiveTimer > 0 ? 1 : 0.15, dx = tx - 14, dy = ty - (by - 10), d = Math.hypot(dx, dy) || 1, len = Math.min(d, 68);
+      hx = lerp(15, 14 + dx / d * len, k); hy = lerp(by - 40, by - 10 + dy / d * len, k);
     }
-    a.limb(c, [10, by - 9, (10 + hx) / 2 - 5, (by - 9 + hy) / 2 - 4, hx, hy], [13, 11], a.body);
-    for (let i = 0; i < 3; i++) a.shape(c, [hx - 9 + i * 6, hy - 9, hx - 8 + i * 6 + Math.sin(t * 6 + i), hy - 23 + i * 3, hx - 2 + i * 6, hy - 10], '#a3182c', 2.5);
-    a.oval(c, hx, hy, 13, 12, a.body, 0.1);
-    // くちばし
-    const open = h.slashActiveTimer > 0 ? Math.abs(Math.sin(t * 45)) * 9 : 1 + s.mouth * 10;
-    a.shape(c, [hx + 8, hy - 6, hx + 30, hy - 1 - open * 0.6, hx + 25, hy + 1 - open * 0.3, hx + 21, hy - open * 0.2, hx + 9, hy + 1], '#d9a22b', 2.5);
-    a.shape(c, [hx + 8, hy + 2, hx + 24, hy + 3 + open * 0.7, hx + 7, hy + 8], '#a8761c', 2.5);
-    a.line(c, [hx + 17, hy - 4, hx + 19, hy - 1], 1.6, '#2a1a05');
-    a.oval(c, hx + 6, hy + 11 + Math.sin(t * 5) * 1.5, 3.5, 6, '#8e1426', 0.2, 2);
-    // 左右でそろわない目（片方は垂れ下がる）
-    a.oval(c, hx + 3, hy - 4, 5, 5, '#f4f1d8', 0, 2); a.lamp(hx + 4, hy - 4, 1.6);
-    const sw = Math.sin(t * 3 + s.walk) * 3;
-    a.line(c, [hx - 4, hy - 2, hx - 6 + sw * 0.5, hy + 5, hx - 4 + sw, hy + 10], 2, '#b02a3a');
-    a.oval(c, hx - 4 + sw, hy + 12, 3.6, 3.6, '#e9e6c8', 0, 1.6);
-    a.head(hx, hy - 3, 12);
+    const mx = (11 + hx) / 2 - 5, my = (by - 10 + hy) / 2 - 4;
+    a.limb(c, [11, by - 10, mx, my, hx, hy], [14, 11.5], a.body);
+    // 首の裂傷と露出した骨
+    a.oval(c, mx + 2, my + 2, 5.5, 4.5, '#420d18', -0.4, 1.5);
+    a.line(c, [mx - 1, my - 1, mx + 4, my + 4], 2.5, '#e2dac0');
+    // 欠けて腐ったトサカ
+    for (let i = 0; i < 3; i++) {
+      a.shape(c, [hx - 10 + i * 6.5, hy - 10, hx - 9 + i * 6.5 + Math.sin(t * 6 + i), hy - 25 + i * 4, hx - 2 + i * 6.5, hy - 11], i === 1 ? '#5e0e1a' : '#851324', 2.5);
+    }
+    // 頭と腐敗斑
+    a.oval(c, hx, hy, 14.5, 13.5, a.body, 0.1);
+    a.oval(c, hx - 5, hy - 5, 5, 4, '#5e6b40', 0.3, 0);
+    // くちばし（裂けた口・ヒビ・ゾンビのよだれ）
+    const open = h.slashActiveTimer > 0 ? Math.abs(Math.sin(t * 45)) * 10 : 2 + s.mouth * 10;
+    a.oval(c, hx + 11, hy + 1, 7, 3 + open * 0.5, '#2b050d', 0, 0);
+    a.shape(c, [hx + 9, hy - 7, hx + 34, hy - 1 - open * 0.6, hx + 28, hy + 1 - open * 0.3, hx + 23, hy - open * 0.2, hx + 10, hy + 1], '#c79328', 2.5);
+    a.shape(c, [hx + 9, hy + 2, hx + 27, hy + 4 + open * 0.7, hx + 8, hy + 9], '#916618', 2.5);
+    a.line(c, [hx + 18, hy - 5, hx + 21, hy - 1], 1.8, '#2a1a05');
+    a.line(c, [hx + 16, hy + 5 + open * 0.3, hx + 17 + Math.sin(t * 5) * 1.5, hy + 15 + open * 0.4], 2, '#7d9e44');
+    // 肉垂
+    a.oval(c, hx + 6, hy + 12 + Math.sin(t * 5) * 1.5, 3.8, 6.5, '#6e101f', 0.2, 2);
+    // 濁って血走った目＋ちぎれて大きく垂れ下がる目
+    a.oval(c, hx + 3.5, hy - 4, 5.5, 5.5, '#d6d4aa', 0, 2);
+    a.line(c, [hx - 1, hy - 5, hx + 2, hy - 4], 1.2, '#8a1424');
+    a.lamp(hx + 4.5, hy - 4, 1.5);
+    const sw = Math.sin(t * 3.5 + s.walk) * 4;
+    a.line(c, [hx - 4, hy - 2, hx - 7 + sw * 0.5, hy + 7, hx - 4 + sw, hy + 14], 2.4, '#8f1a2a');
+    a.oval(c, hx - 4 + sw, hy + 16, 4.4, 4.4, '#dcd8b2', 0, 1.8);
+    a.lamp(hx - 4 + sw, hy + 16, 1.1);
+    a.head(hx, hy - 3, 14);
   };
 
   // 突進の段階は残り時間(lungeTimer)から決める（通信で共有される値だけで再現できる）
