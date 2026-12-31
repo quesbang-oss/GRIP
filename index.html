@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="GRIP">
+<meta name="theme-color" content="#060408">
+<title>GRIP: THE HUNT</title>
+<link rel="stylesheet" href="css/style.css?v=2.2.0">
+</head>
+<body>
+<div id="game-wrapper">
+  <canvas id="gameCanvas" width="1280" height="720"></canvas>
+
+  <!-- IN-GAME HUD -->
+  <div id="hud" class="hidden">
+    <div class="hud-top">
+      <div class="hud-left" id="hud-left">
+        <div class="hud-box">
+          <div class="hud-stage" id="hud-stage-name"></div>
+          <div class="hud-keys" id="hud-keys-text"></div>
+        </div>
+        <div class="hud-actions">
+          <button class="hud-btn" id="btn-hud-pause" aria-label="pause">⏸ MENU</button>
+          <button class="hud-btn" id="btn-hud-fs" aria-label="fullscreen">⛶</button>
+        </div>
+      </div>
+      <div class="hud-right" id="hud-right">
+        <div class="hud-box meter-wrap">
+          <div class="meter-label"><span id="hud-meter-name">VITALITY</span><span id="hud-danger-state" style="color:var(--toxic)">CLEAR</span></div>
+          <div class="meter-bar"><div class="meter-fill" id="hud-health-fill" style="width:100%"></div></div>
+        </div>
+        <div class="role-pill" id="hud-role-pill"></div>
+        <div class="role-pill hidden" id="hud-sp-pill" style="color:var(--toxic);"></div>
+        <div class="hud-box hidden" id="hud-roster"></div>
+      </div>
+    </div>
+    <div id="fps-badge" class="hidden">-- FPS</div>
+    <div class="hud-bottom"><div id="hud-tip-text"></div></div>
+  </div>
+
+  <!-- MOBILE TOUCH CONTROLS -->
+  <div id="touch-controls" class="hidden">
+    <div id="touch-move-zone"></div>
+    <div id="touch-move-pad" class="touch-pad"><span>MOVE</span><div class="touch-knob" id="knob-move"></div></div>
+    <div id="touch-arm-pad" class="touch-pad runner-only"><span id="arm-label">GRAB<br>AIM</span><div class="touch-knob" id="knob-arm"></div></div>
+    <div id="touch-jump-btn" class="touch-pad">JUMP</div>
+    <div id="touch-slash-pad" class="touch-pad hunter-only hidden"><span>SLASH</span><div class="touch-knob" id="knob-slash"></div></div>
+    <div id="touch-lunge-btn" class="touch-pad hunter-only hidden">ABILITY</div>
+  </div>
+
+  <div id="eye-editor" class="hidden">
+    <div id="eye-editor-bar">
+      <p>👁をドラッグして置きたい場所へ</p>
+      <button class="btn secondary" id="btn-eye-auto">自動配置に戻す</button>
+      <button class="btn secondary" id="btn-eye-cancel">取り消し</button>
+      <button class="btn primary" id="btn-eye-done">完了</button>
+    </div>
+  </div>
+
+  <div id="rotate-hint"><span>↻ 横向きにすると遊びやすい</span><button class="hud-btn" id="btn-rotate-close">OK</button></div>
+
+  <div id="fs-help" class="overlay hidden">
+    <div class="overlay-inner">
+      <div class="menu-panel">
+        <h2 class="panel-title">全画面で遊ぶ方法</h2>
+        <p id="fs-help-steps"></p>
+        <button class="btn primary" id="btn-fs-help-close">OK</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast-banner" class="banner-toast hidden">CHECKPOINT REACHED</div>
+
+  <!-- TITLE SCREEN -->
+  <div id="screen-title" class="overlay">
+    <div class="overlay-inner">
+      <div class="title-logo">
+        <h1>GRIP: <span>THE HUNT</span></h1>
+        <div class="title-sub">13 Hunters | 13-Stage Horror | Cross-Play &amp; Mobile</div>
+      </div>
+      <div class="menu-panel title-panel">
+        <button class="btn amber-btn hidden" id="btn-fs-guide">📱 全画面で遊ぶ方法</button>
+        <button class="btn primary title-play" id="btn-open-stages">▶ PLAY<small>ステージを選ぶ（ソロ / 2P）</small></button>
+        <button class="btn green" id="btn-online-menu">ONLINE MATCH (簡単マッチ)</button>
+        <div class="grid-2 title-grid">
+          <button class="btn amber-btn" id="btn-shop">🪙 SHOP &amp; EQUIP (ショップ・装備)</button>
+          <button class="btn amber-btn" id="btn-custom">🎨 CUSTOMIZE (見た目)</button>
+          <button class="btn secondary" id="btn-friends">👥 FRIENDS (フレンド)</button>
+          <button class="btn secondary" id="btn-controls">操作説明</button>
+          <button class="btn secondary" id="btn-settings">SETTINGS</button>
+          <button class="btn secondary" id="btn-title-fs">FULLSCREEN</button>
+        </div>
+        <div class="title-links">
+          <button type="button" id="btn-credits">CREDITS</button>
+          <button type="button" id="btn-title-notice">⚠ 利用上の注意・オンライン通信について</button>
+        </div>
+      </div>
+      <div class="title-ver-row">
+        <span class="ver-pill" id="online-count" aria-live="polite" style="color:#4ee47a;white-space:nowrap">● オンライン 確認中…</span>
+        <span class="ver-pill" id="title-coins-pill" style="color:#ffe066;white-space:nowrap">🪙 0 コイン</span>
+        <button type="button" class="ver-pill lang-toggle" data-noi18n style="cursor:pointer;color:#f5b942">🌐 English</button>
+        <span class="ver-pill" id="title-version">v2.2.0-beta</span>
+        <span id="title-dev-note">開発中テスト版：通信環境や端末により不具合が発生する場合があります</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- STAGE SELECT SCREEN -->
+  <div id="screen-stages" class="overlay hidden">
+    <div class="stage-screen">
+      <div class="stage-head">
+        <button class="btn secondary" id="btn-stages-back">← タイトルへ</button>
+        <h2 class="panel-title">STAGE SELECT</h2>
+      </div>
+      <div class="stage-body">
+        <div id="stage-grid"></div>
+        <aside class="stage-side menu-panel">
+          <div class="stage-info">
+            <canvas id="stage-hero" width="480" height="200"></canvas>
+            <h3 id="stage-detail-name"></h3>
+            <div id="stage-detail-tags"></div>
+            <p id="stage-detail-desc"></p>
+            <div class="stage-hunter">
+              <canvas id="stage-hunter-pic" width="120" height="84"></canvas>
+              <div><b id="stage-hunter-name"></b><small id="stage-hunter-skill"></small></div>
+            </div>
+          </div>
+          <div class="section-lbl">CHOOSE YOUR ROLE (SOLO VS AI)</div>
+          <div class="grid-2 keep-2">
+            <button class="btn secondary active-opt" id="role-runner">RUNNER (逃げる役)</button>
+            <button class="btn secondary" id="role-hunter">HUNTER (鬼役)</button>
+          </div>
+          <button class="btn secondary" id="btn-pick-hunter" style="border-color:var(--blood);">👹 鬼キャラクター選択：おまかせ（ステージ標準）</button>
+          <div class="section-lbl">AI DIFFICULTY (敵AIの強さ)</div>
+          <div class="grid-4">
+            <button class="btn secondary diff-btn" data-diff="easy">EASY</button>
+            <button class="btn secondary diff-btn active-opt" data-diff="normal">NORMAL</button>
+            <button class="btn secondary diff-btn" data-diff="hard">HARD</button>
+            <button class="btn secondary diff-btn" data-diff="extra">EXTRA</button>
+          </div>
+          <div class="stage-go">
+            <button class="btn primary" id="btn-play">▶ PLAY</button>
+            <button class="btn" id="btn-local-2p">1 PC / 2P VERSUS</button>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </div>
+
+  <!-- SHOP & INVENTORY SCREEN -->
+  <div id="screen-shop" class="overlay hidden">
+    <div class="overlay-inner">
+      <div class="menu-panel xwide">
+        <h2 class="panel-title">SUPPLY SHOP &amp; LOADOUT (ショップ・装備)</h2>
+
+        <div class="shop-topbar">
+          <div class="shop-wallet">
+            <span class="coin-pill" id="shop-coins">🪙 0 コイン</span>
+            <span class="shop-stat-pill" id="shop-medal-count">🎖 メダル 0 / 60</span>
+            <span class="shop-stat-pill" id="shop-equip-count">装備中 0 / 3</span>
+            <span class="shop-stat-pill" id="shop-acc-status">🎭 装飾: なし</span>
+          </div>
+          <button class="btn secondary" id="btn-shop-reload" style="padding:5px 9px;font-size:11px;">↻ データ再読込</button>
+        </div>
+
+        <div id="shop-error-box" class="hidden"></div>
+        <div id="shop-feedback" class="shop-msg hidden"></div>
+
+        <div id="shop-main-ui" style="display:flex;flex-direction:column;gap:8px;">
+          <div class="shop-tabs">
+            <button class="btn secondary active-opt" id="shop-tab-medals">🎖 メダルショップ (5)</button>
+            <button class="btn secondary" id="shop-tab-accs">🎭 アクセサリー (3)</button>
+            <button class="btn secondary" id="shop-tab-inv">🎒 所持品・装備</button>
+            <button class="btn secondary" id="shop-tab-hist">🧾 購入履歴</button>
+          </div>
+
+          <div class="shop-timer-bar" id="shop-timer-bar">
+            <span id="shop-timer-label">更新まで: --:--</span>
+            <span id="shop-timer-note" style="color:var(--text-dim);font-size:11px;"></span>
+          </div>
+
+          <div class="shop-body" id="shop-body"></div>
+        </div>
+
+        <button class="btn primary" id="btn-shop-back">戻る</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SHOP PURCHASE CONFIRMATION MODAL -->
+  <div id="shop-confirm-modal" class="hidden">
+    <div class="menu-panel" style="width:min(400px,92vw);text-align:center;">
+      <h2 class="panel-title">購入確認</h2>
+      <div id="shop-confirm-body" style="font-size:13px;line-height:1.6;color:var(--text-main);"></div>
+      <div class="grid-2" style="margin-top:6px;">
+        <button class="btn secondary" id="btn-confirm-cancel">キャンセル</button>
+        <button class="btn green" id="btn-confirm-buy">購入する</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- HUNTER SELECT SCREEN (10 HUNTERS) -->
+  <div id="screen-hunters" class="overlay hidden">
+    <div class="overlay-inner">
+      <div class="menu-panel wide">
+        <h2 class="panel-title">鬼キャラクター選択</h2>
+        <div id="hunters-grid"></div>
+        <div class="step-card" id="hunter-detail"></div>
+        <button class="btn primary" id="btn-hunters-ok">この鬼に決定 (OK)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PUBLIC RELEASE NOTICE MODAL -->
+  <div id="screen-notice" class="overlay hidden" style="z-index:45;">
+    <div class="overlay-inner">
+      <div class="menu-panel wide">
+        <h2 class="panel-title">オンラインプレイ・利用上の注意事項</h2>
+        <button type="button" class="btn secondary lang-toggle" data-noi18n>🌐 English</button>
+        <div id="notice-scroll">
+          <h3>【オンライン対戦について】</h3>
+          <ul>
+            <li>オンライン対戦にはインターネット接続が必要です。</li>
+            <li>オンライン人数の表示のため、ゲームを開いている間は無料の中継サーバーに接続し、ランダムなIDを送受信します（名前などは送りません）。人数はおおよその目安です。</li>
+            <li>通信状況によって遅延や同期ズレが発生する場合があります。</li>
+            <li>接続が切断された場合、試合が正常に進行できない場合があります。</li>
+            <li>このゲームはP2P通信（WebRTC）を利用するため、同じ部屋の接続相手にIPアドレスが伝わる可能性があります。</li>
+            <li>知らない相手と遊ぶ場合は十分にご注意ください。</li>
+            <li>ルームコードやフレンドIDの不特定多数への公開には注意してください。</li>
+          </ul>
+          <h3>【個人情報について】</h3>
+          <ul>
+            <li>本名・住所・電話番号・学校名などをゲーム内やチャット・名前に共有しないでください。</li>
+            <li>表示名（NAME）には個人を特定できる情報を使用しないことを推奨します。</li>
+            <li>フレンド登録は信頼できる相手と行ってください。</li>
+          </ul>
+          <h3>【ゲームプレイについて】</h3>
+          <ul>
+            <li>ホラー演出、暗闇、追跡、驚かせる演出（音・フラッシュ等）が含まれます。</li>
+            <li>苦手な方は設定画面から暗闇の濃さ・画面揺れ・音量を調整してください。</li>
+            <li>長時間の連続プレイを避け、適度に休憩をとってください。</li>
+            <li>本バージョン（<span class="notice-ver"></span>）は開発中の機能を含むため、予期せぬ不具合が発生する可能性があります。</li>
+          </ul>
+          <h3>【通信サービスについて】</h3>
+          <ul>
+            <li>マッチング・フレンド状態確認には無料の公開中継サービス（EMQX / HiveMQ）を使用しており、停止した場合はオンライン機能が利用できなくなる可能性があります。</li>
+            <li>ご利用のネットワーク環境（学校・職場・モバイル回線の制限等）によっては接続できない場合があります。</li>
+          </ul>
+        </div>
+        <div class="grid-2">
+          <button class="btn secondary" id="btn-notice-reread">注意事項をもう一度見る</button>
+          <button class="btn primary" id="btn-notice-agree">確認してゲームを開始</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- EASY ONLINE LOBBY -->
+  <div id="screen-online" class="overlay hidden">
+    <div class="overlay-inner">
+      <div class="menu-panel wide">
+        <h2 class="panel-title">ONLINE MATCH (ワンタップ＆4桁ルーム)</h2>
+        <div class="net-status" id="net-status-box">
+          <b>オンライン対戦方法 (PC ↔ スマホ対応 / コピペ不要):</b><br>
+          • <b>だれかと即マッチ:</b> 下の緑ボタン1回で自動マッチング！<br>
+          • <b>友達と対戦:</b> 「CREATE ROOM」で出た<b>4桁の数字</b>を教えるだけ！<br>
+          • <b>最大6人:</b> 鬼は1体。鬼役がいなければAIが鬼になり協力脱出！
+        </div>
+        <button class="btn amber-btn hidden" id="btn-net-retry">↻ もう一度接続する</button>
+
+        <div class="section-lbl">YOUR PREFERRED ROLE (希望の役割)</div>
+        <div class="grid-3">
+          <button class="btn secondary active-opt" id="host-role-auto">おまかせ</button>
+          <button class="btn secondary" id="host-role-runner">RUNNER (逃げる役)</button>
+          <button class="btn secondary" id="host-role-hunter">HUNTER (鬼役)</button>
+        </div>
+
+        <div class="grid-2">
+          <button class="btn green" id="btn-quick-match" style="font-size:15px;">⚡ QUICK MATCH (だれかと自動マッチ)</button>
+          <button class="btn secondary hidden" id="btn-cancel-match">✖ CANCEL SEARCH (検索中止)</button>
+        </div>
+
+        <div class="step-card">
+          <div class="section-lbl">FRIEND MATCH (4桁のあいことばで対戦)</div>
+          <div>
+            <button class="btn primary" style="width:100%" id="btn-auto-host">CREATE ROOM (4桁コード発行・公開)</button>
+            <button class="btn green" style="width:100%;margin-top:8px" id="btn-friend-host">👥 フレンド専用ルームを作る (6桁)</button>
+          </div>
+
+          <div class="room-join-row">
+            <input type="text" inputmode="numeric" maxlength="6" class="room-input" id="input-room-code" placeholder="4〜6桁">
+            <button class="btn" id="btn-auto-join" style="flex:1;">JOIN ROOM (番号で参加)</button>
+          </div>
+        </div>
+
+        <button class="btn secondary" id="btn-tab-sync">SAME-BROWSER 2-TAB LINK (同一ブラウザテスト用)</button>
+
+        <details class="manual-fold">
+          <summary>MANUAL SDP CODE (サーバー通信不可時の手動接続)</summary>
+          <div style="display:flex; flex-direction:column; gap:7px;">
+            <div class="grid-2">
+              <button class="btn secondary" id="btn-host-rtc">1. CREATE MANUAL OFFER</button>
+              <button class="btn green" id="btn-share-code">COPY / SHARE CODE</button>
+            </div>
+            <div class="grid-2">
+              <button class="btn secondary" id="btn-paste-join">2. PASTE &amp; JOIN (GUEST)</button>
+              <button class="btn secondary" id="btn-paste-accept">3. PASTE &amp; START (HOST)</button>
+            </div>
+            <div class="sdp-row">
+              <textarea class="sdp-box" id="sdp-local" readonly placeholder="Your code..."></textarea>
+              <textarea class="sdp-box" id="sdp-remote" placeholder="Paste friend's code..."></textarea>
+            </div>
+          </div>
+        </details>
+
+        <button class="btn secondary" id="btn-online-back">BACK TO TITLE</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- LOBBY -->
+  <div id="screen-lobby" class="overlay hidden">
+    <div class="overlay-inner">
+      <div class="menu-panel wide">
+        <h2 class="panel-title">LOBBY</h2>
+        <div id="lobby-code" class="room-code-display hidden"></div>
+        <button class="btn amber-btn hidden" id="btn-share-room">SHARE INVITE (招待を送る)</button>
+        <div class="section-lbl" id="lobby-room-type"></div>
+        <button class="btn secondary hidden" id="btn-copy-code">ルームコードをコピー</button>
+        <div class="net-status" id="lobby-note"></div>
+        <div class="section-lbl" id="lobby-count"></div>
+        <div id="lobby-list"></div>
+        <div class="section-lbl">YOUR ROLE (役割)</div>
+        <div class="grid-2">
+          <button class="btn secondary" id="lobby-runner">RUNNER (逃げる役)</button>
+          <button class="btn secondary" id="lobby-hunter">HUNTER (鬼役)</button>
+        </div>
+        <div class="section-lbl">鬼の種類（鬼役が選ぶ。AIの鬼はホストが選ぶ）</div>
+        <div class="chips" id="lobby-kinds"></div>
+        <div id="lobby-kind-desc"></div>
+        <button class="btn secondary" id="btn-lobby-hunters">👹 全キャラの詳細を見て選ぶ</button>
+        <div class="section-lbl" id="lobby-diff-lbl">AI 鬼の強さ（AIの鬼の時・ホスト選択）</div>
+        <div class="chips" id="lobby-diffs"></div>
+        <div class="section-lbl">STAGE (ホストが選択)</div>
+        <div class="stage-select-row"><button class="btn secondary stage-btn lobby-stage" data-stage="0">1. PARK</button><button class="btn secondary stage-btn lobby-stage" data-stage="1">2. FACILITY</button><button class="btn secondary stage-btn lobby-stage" data-stage="2">3. SEWERS</button><button class="btn secondary stage-btn lobby-stage" data-stage="3">4. LABS</button><button class="btn secondary stage-btn lobby-stage" data-stage="4">5. THE HUNT</button></div>
+        <button class="btn primary" id="btn-lobby-start">START MATCH</button>
+        <div class="grid-2">
+          <button class="btn amber-btn" id="btn-lobby-shop">🪙 ショップ・装備</button>
+          <button class="btn secondary" id="btn-lobby-friends">👥 フレンド</button>
+        </div>
+        <button class="btn secondary" id="btn-lobby-leave">LEAVE (退出)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CUSTOMIZE -->
+  <div id="screen-custom" class="overlay hidden">
+    <div class="overlay-inner">
+      <div class="menu-panel wide">
+        <h2 class="panel-title">CUSTOMIZE (見た目カスタム)</h2>
+        <div class="grid-2">
+          <button class="btn secondary" id="tab-runner">RUNNER (逃げる役)</button>
+          <button class="btn secondary" id="tab-hunter">HUNTER (鬼役)</button>
+        </div>
+        <canvas id="custom-preview" width="320" height="180" style="cursor:default"></canvas>
+        <div class="section-lbl">NAME (オンラインで表示・10文字まで)</div>
+        <input type="text" id="custom-name" class="room-input" maxlength="10">
+        <div class="section-lbl">からだの色</div><div class="swatches" id="sw-body"></div>
+        <div class="section-lbl">うで（手）の色</div><div class="swatches" id="sw-arm"></div>
+        <div class="section-lbl" id="lbl-eye">口の中の色</div><div class="swatches" id="sw-eye"></div>
+        <div id="runner-only">
+          <div class="section-lbl">口の形</div><div class="chips" id="opt-mouth"></div>
+          <div class="section-lbl">歯のデザイン</div><div class="chips" id="opt-teeth"></div>
+          <div class="section-lbl">からだの模様</div><div class="chips" id="opt-pattern"></div>
+          <div class="section-lbl">口のアニメーション</div><div class="chips" id="opt-expr"></div>
+          <div class="section-lbl">★レアな見た目</div><div class="chips" id="opt-variant"></div>
+        </div>
+        <div class="section-lbl">頭の飾り</div><div class="chips" id="opt-acc"></div>
+        <div class="swatches" id="sw-accColor"></div>
+        <div class="section-lbl">移動の軌跡</div><div class="chips" id="opt-trail"></div>
+        <div class="grid-2">
+          <button class="btn secondary" id="btn-custom-random">🎲 ランダム</button>
+          <button class="btn secondary" id="btn-custom-reset">初期に戻す</button>
+        </div>
+        <button class="btn primary" id="btn-custom-back">OK</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FRIENDS -->
+  <div id="screen-friends" class="overlay hidden">
+    <div class="overlay-inner">
+      <div class="menu-panel wide">
+        <h2 class="panel-title">FRIENDS (フレンド)</h2>
+        <div class="net-status" id="fr-status">読み込み中...</div>
+        <div id="fr-req-wrap" class="step-card hidden">
+          <div class="section-lbl" style="color:var(--amber);">📩 フレンド申請が届いています</div>
+          <div id="fr-req-list"></div>
+        </div>
+        <div id="fr-recent-wrap" class="step-card">
+          <div class="section-lbl" style="color:var(--toxic);">🕒 最近遊んだ人（1タップで追加・申請）</div>
+          <div id="fr-recent-list"></div>
+        </div>
+        <div class="section-lbl">あなたのフレンド共有（リンクを送るだけで簡単追加）</div>
+        <div class="fr-row">
+          <input type="text" id="fr-my-id" class="fr-input" readonly aria-label="my friend id">
+          <button class="btn secondary" id="fr-copy">IDコピー</button>
+          <button class="btn amber-btn" id="fr-invite">🔗 招待リンク</button>
+        </div>
+        <details class="manual-fold">
+          <summary>IDを手入力して追加する</summary>
+          <div style="display:flex; flex-direction:column; gap:7px;">
+            <input type="text" id="fr-add-name" class="fr-input" maxlength="10" placeholder="呼び名（空欄でもOK）">
+            <div class="fr-row">
+              <input type="text" id="fr-add-id" class="fr-input" maxlength="80" placeholder="相手のフレンドID (GF...)" autocomplete="off" autocapitalize="off" spellcheck="false">
+              <button class="btn secondary" id="fr-paste">📋 貼付</button>
+              <button class="btn green" id="fr-add">登録</button>
+            </div>
+          </div>
+        </details>
+        <div id="fr-msg" class="fr-msg" role="status"></div>
+        <div class="section-lbl" id="fr-count"></div>
+        <div class="fr-row"><input type="text" id="fr-search" class="fr-input" placeholder="名前で検索"><select id="fr-sort" class="fr-input fr-select"><option value="online">オンライン順</option><option value="name">名前順</option><option value="new">登録順</option></select></div>
+        <div id="fr-list"></div>
+        <button class="btn primary" id="fr-host">👥 フレンド専用ルームを作る</button>
+        <label class="setting-row"><span>登録した相手にオンライン状態を知らせる</span><input type="checkbox" id="fr-share" style="width:20px;height:20px"></label>
+        <details class="manual-fold"><summary>プライバシーと注意</summary>
+          <div class="fr-note">・フレンドの情報と鍵はこの端末のブラウザ内だけに保存します。閲覧データを消すとIDも変わります。<br>
+          ・状態の確認には無料の公開中継サーバー（EMQX / HiveMQ）を使います。内容は暗号化していますが、接続元IPは中継サーバーに伝わります。停止することもあります。<br>
+          ・対戦は端末どうしの直接通信(WebRTC)のため、同じ部屋の相手にIPアドレスが伝わる場合があります。知らない人と遊ぶ前に知っておいてください。</div>
+        </details>
+        <button class="btn secondary" id="fr-back">戻る</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SETTINGS -->
+  <div id="screen-settings" class="overlay hidden">
+    <div class="overlay-inner">
+      <div class="menu-panel">
+        <h2 class="panel-title">SETTINGS</h2>
+        <div class="setting-row">
+          <label for="set-volume">MASTER VOLUME</label>
+          <input type="range" id="set-volume" min="0" max="1" step="0.05" value="0.65">
+        </div>
+        <div class="setting-row">
+          <label for="set-darkness">HORROR DARKNESS</label>
+          <input type="range" id="set-darkness" min="0.55" max="0.96" step="0.03" value="0.88">
+        </div>
+        <div class="setting-row">
+          <label for="set-shake">CAMERA SHAKE</label>
+          <input type="checkbox" id="set-shake" checked style="width:20px;height:20px;accent-color:var(--blood);">
+        </div>
+        <div class="setting-row">
+          <label for="set-vectors">SHOW PUSH VECTORS</label>
+          <input type="checkbox" id="set-vectors" checked style="width:20px;height:20px;accent-color:var(--toxic);">
+        </div>
+        <div class="setting-row">
+          <label for="set-autofs">AUTO FULLSCREEN ON PLAY</label>
+          <input type="checkbox" id="set-autofs" checked style="width:20px;height:20px;accent-color:var(--amber);">
+        </div>
+        <div class="setting-row">
+          <label for="set-scheme">スマホ操作</label>
+          <select id="set-scheme" style="background:#1b1424;color:#fff;border:2px solid #000;padding:4px 8px;font-weight:700;">
+            <option value="easy">かんたん</option><option value="classic">くわしい（従来）</option>
+          </select>
+        </div>
+        <div class="setting-row">
+          <label for="set-padscale">ボタンの大きさ</label>
+          <input type="range" id="set-padscale" min="0.8" max="1.35" step="0.05" value="1">
+        </div>
+        <div class="setting-row">
+          <label for="set-eyescale">👁ボタンの大きさ</label>
+          <input type="range" id="set-eyescale" min="0.8" max="1.4" step="0.05" value="1">
+        </div>
+        <div class="setting-row">
+          <label>👁ボタンの位置</label>
+          <button type="button" class="btn secondary" id="btn-eye-edit">位置を調整</button>
+        </div>
+        <div class="setting-row">
+          <label for="set-touch">TOUCH CONTROLS</label>
+          <select id="set-touch" style="background:#1b1424;color:#fff;border:2px solid #000;padding:4px 8px;font-weight:700;">
+            <option value="auto">AUTO</option>
+            <option value="on">ALWAYS ON</option>
+            <option value="off">OFF</option>
+          </select>
+        </div>
+        <div class="setting-row">
+          <label for="set-quality">画質 (重いときは LOW)</label>
+          <select id="set-quality" style="background:#1b1424;color:#fff;border:2px solid #000;padding:4px 8px;font-weight:700;">
+            <option value="auto">AUTO</option><option value="high">HIGH</option><option value="low">LOW</option>
+          </select>
+        </div>
+        <div class="setting-row">
+          <label for="set-hitstop">HIT STOP (ソロ/2P)</label>
+          <input type="checkbox" id="set-hitstop" style="width:20px;height:20px;accent-color:var(--amber);">
+        </div>
+        <div class="setting-row">
+          <label for="set-vibrate">VIBRATION (対応端末)</label>
+          <input type="checkbox" id="set-vibrate" style="width:20px;height:20px;accent-color:var(--amber);">
+        </div>
+        <div class="setting-row">
+          <label for="set-fps">SHOW FPS (FPS表示)</label>
+          <input type="checkbox" id="set-fps" checked style="width:20px;height:20px;accent-color:var(--toxic);">
+        </div>
+        <div class="section-lbl">初心者向けアシスト</div>
+        <div class="setting-row"><label for="set-assistgrip">壁をつかみやすくする</label><input type="checkbox" id="set-assistgrip" style="width:20px;height:20px;accent-color:var(--toxic);"></div>
+        <div class="setting-row"><label for="set-aimguide">腕の照準ガイド</label><input type="checkbox" id="set-aimguide" style="width:20px;height:20px;accent-color:var(--toxic);"></div>
+        <div class="setting-row"><label for="set-assistjump">ジャンプの先行入力（猶予）</label><input type="checkbox" id="set-assistjump" style="width:20px;height:20px;accent-color:var(--toxic);"></div>
+        <div class="setting-row"><label for="set-guide">プレイ中の操作ガイド</label><input type="checkbox" id="set-guide" style="width:20px;height:20px;accent-color:var(--toxic);"></div>
+        <div class="section-lbl">視点・操作・演出</div>
+        <div class="setting-row"><label for="set-sens">視点・照準の感度</label><input type="range" id="set-sens" min="0.5" max="1.8" step="0.1"></div>
+        <div class="setting-row"><label for="set-camzoom">カメラの距離（左ほど広い）</label><input type="range" id="set-camzoom" min="0.82" max="1.18" step="0.03"></div>
+        <div class="setting-row"><label for="set-padalpha">ボタンの濃さ</label><input type="range" id="set-padalpha" min="0.35" max="1" step="0.05"></div>
+        <div class="setting-row"><label for="set-fxlevel">演出の強さ</label><select id="set-fxlevel" style="background:#1b1424;color:#fff;border:2px solid #000;padding:4px 8px;font-weight:700;"><option value="full">標準</option><option value="low">ひかえめ</option></select></div>
+        <details class="binds"><summary>操作ボタンの割り当てを見る（PC）</summary><div class="bind-row"><span>左腕でつかむ</span><b>左クリック / Q / Z</b></div><div class="bind-row"><span>右腕でつかむ</span><b>右クリック / E / X</b></div><div class="bind-row"><span>移動・体重移動</span><b>W A S D / 矢印</b></div><div class="bind-row"><span>ジャンプ</span><b>Space</b></div><div class="bind-row"><span>先を見渡す</span><b>V + マウス</b></div><div class="bind-row"><span>一時停止</span><b>Esc / P</b></div><div class="bind-row"><span>鬼の攻撃</span><b>F / 中クリック</b></div><div class="bind-row"><span>鬼の固有技</span><b>R / 左Shift</b></div><div class="bind-row"><span>2P 移動</span><b>矢印</b></div><div class="bind-row"><span>2P 攻撃</span><b>Enter / /</b></div><div class="bind-row"><span>2P 固有技</span><b>右Shift</b></div></details>
+        <button type="button" class="btn secondary lang-toggle" data-noi18n>🌐 English</button>
+        <button class="btn secondary" id="btn-settings-notice">⚠ 注意事項をもう一度見る</button>
+        <button class="btn primary" id="btn-settings-back" style="margin-top:4px;">BACK</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONTROLS -->
+  <div id="screen-controls" class="overlay hidden">
+    <div class="overlay-inner">
+      <div class="menu-panel wide">
+        <h2 class="panel-title">操作説明 &amp; 鬼キャラクター能力一覧</h2>
+        <div class="controls-grid">
+          <div class="ctrl-card">
+            <h3>Runner (逃げる役) - PC</h3>
+            <p><span class="kbd">LMB / Q</span> — Left Arm &nbsp;|&nbsp; <span class="kbd">RMB / E</span> — Right Arm</p>
+            <p><span class="kbd">Space</span> — <b>Super Jump</b> &nbsp;|&nbsp; <span class="kbd">WASD</span> — Run/Steer</p>
+            <p><span class="kbd">V</span> ＋ マウス — 先を見渡す（視点は普段は自動追従）</p>
+            <p><span class="kbd">Esc / P</span> — 一時停止</p>
+            <p><b>マウス:</b> 腕を伸ばす向きを決める。 <b>キーボード:</b> 体重移動とジャンプ。</p>
+          </div>
+          <div class="ctrl-card">
+            <h3>Hunter (鬼役) - Solo / 2P / Online</h3>
+            <p><b>Solo / Online:</b> 腕でつかんで移動 + <span class="kbd">Space</span> ジャンプ + <span class="kbd">F / 中クリック</span> 攻撃 + <span class="kbd">R / L-Shift</span> 固有能力</p>
+            <p><b>1 PC / 2P Versus:</b> 2P uses <span class="kbd">← →</span> Sprint, <span class="kbd">↑</span> Climb/Leap, <span class="kbd">Enter / /</span> Slash, <span class="kbd">R-Shift</span> 固有能力!</p>
+          </div>
+          <div class="ctrl-card">
+            <h3>Smartphone (Runner)</h3>
+            <p><b>左側:</b> どこを触ってもスティックが出る。行きたい方向へ倒す。</p>
+            <p><b>つかむ（長押し）:</b> 近くの壁や棒を自動でつかむ。倒したままで登る・渡る。離すと勢いよく飛ぶ。</p>
+            <p><b>JUMP:</b> つかんだまま指を滑らせてもジャンプ。</p>
+            <p><b>👁:</b> 押しながら指を動かすと先を見渡せる。大きさと位置はSETTINGSで変えられる。</p>
+          </div>
+          <div class="ctrl-card">
+            <h3>Smartphone (Hunter)</h3>
+            <p><b>左側スティック＋つかむ:</b> 移動・壁登り（オンライン＆ソロ）</p>
+            <p><b>SLASH / 固有能力ボタン:</b> 右側のボタンで攻撃＆固有能力発動！</p>
+          </div>
+        </div>
+        <div class="ctrl-card">
+          <h3>逃走コンボと駆け引き</h3>
+          <p><b>ESCAPE COMBO:</b> つかむ・飛ぶ・空中でつかむ・回避を、移動しながらつなぐと増える。被弾や立ち止まりで切れる。</p>
+          <p><b>CHANCE:</b> 鬼の固有技をかわし切ると、鬼に隙ができる。</p>
+        </div>
+        <div class="ctrl-card">
+          <h3>爽快テク &amp; 協力プレイ</h3>
+          <p><b>SWING COMBO:</b> 空中で次々につかむと加速（地面にいるとリセット）。</p>
+          <p><b>蘇生:</b> オンラインで倒れた仲間のそばに2秒いると復活。罠（スパイデーの糸・トラップマスターの罠）はよく見れば飛び越えられます。</p>
+        </div>
+        <div class="ctrl-card">
+          <h3>鬼と固有能力一覧</h3>
+          <div id="ctrl-hunters-list" style="font-size:11.5px; color:var(--text-dim); line-height:1.55;"></div>
+        </div>
+        <button class="btn primary" id="btn-controls-back">GOT IT</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CREDITS -->
+  <div id="screen-credits" class="overlay hidden">
+    <div class="overlay-inner">
+      <div class="menu-panel">
+        <h2 class="panel-title">CREDITS</h2>
+        <p style="font-size:14px; color:var(--text-dim); line-height:1.6;">
+          <b>GRIP: THE HUNT</b> (<span class="notice-ver"></span>)<br>
+          2D Physical Arm-Locomotion Survival Horror.<br><br>
+          • <span class="n-hunters">12</span> unique Hunters &amp; <span class="n-stages">12</span> horror sectors<br>
+          • 50 Shop Medals, 13 Stage Reward Medals &amp; 30 Accessories<br>
+          • Solo, 1 PC 2P Versus, &amp; up to 6-player P2P Cross-Play
+        </p>
+        <button class="btn primary" id="btn-credits-back">BACK</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAUSE -->
+  <div id="screen-pause" class="overlay hidden">
+    <div class="overlay-inner">
+      <div class="menu-panel">
+        <h2 class="panel-title">PAUSED</h2>
+        <button class="btn primary" id="btn-resume">RESUME</button>
+        <button class="btn" id="btn-pause-fs">TOGGLE FULLSCREEN</button>
+        <button class="btn" id="btn-respawn-cp">LAST CHECKPOINT</button>
+        <button class="btn" id="btn-restart-stage">RESTART STAGE</button>
+        <button class="btn amber-btn" id="btn-pause-shop">🪙 ショップ・装備</button>
+        <button class="btn" id="btn-pause-settings">SETTINGS</button>
+        <button class="btn" id="btn-pause-friends">FRIENDS (フレンド)</button>
+        <button class="btn secondary" id="btn-quit-title">QUIT TO TITLE</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CAUGHT -->
+  <div id="screen-caught" class="overlay hidden">
+    <div class="overlay-inner">
+      <div class="menu-panel" style="border-color:var(--blood); text-align:center;">
+        <h2 class="panel-title" id="caught-title" style="color:var(--blood-glow); text-align:center;">SLAIN IN THE DARK</h2>
+        <p id="caught-desc" style="color:var(--text-dim); font-size:14px;">The Hunter's claws tore through you.</p>
+        <div id="caught-reward-box"></div>
+        <button class="btn primary" id="btn-retry-cp">RETRY / PLAY AGAIN</button>
+        <button class="btn hidden" id="btn-caught-lobby">ロビーに戻る</button>
+        <button class="btn secondary" id="btn-caught-title">QUIT TO TITLE</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CLEAR -->
+  <div id="screen-clear" class="overlay hidden">
+    <div class="overlay-inner">
+      <div class="menu-panel" style="text-align:center;">
+        <h2 class="panel-title" id="clear-title" style="color:var(--toxic); text-align:center;">STAGE CLEARED</h2>
+        <p id="clear-desc" style="color:var(--text-dim); font-size:15px; line-height:1.5;">You escaped into the next sector.</p>
+        <div id="clear-reward-box"></div>
+        <button class="btn primary" id="btn-next-stage">NEXT STAGE</button>
+        <button class="btn hidden" id="btn-clear-lobby">ロビーに戻る</button>
+        <button class="btn secondary" id="btn-clear-title">RETURN TO TITLE</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="boot-screen">読み込み中…</div>
+<script src="js/enemySystem.js?v=2.2.0"></script>
+<script src="js/stageSystem.js?v=2.2.0"></script>
+<script src="js/boot.js?v=2.2.0"></script>
+</body>
+</html>
