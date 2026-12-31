@@ -104,6 +104,7 @@
     touch-action: pan-y;
   }
   .menu-panel.wide { width: min(740px, 95vw); }
+  .menu-panel.xwide { width: min(860px, 96vw); }
   .menu-panel > * { flex-shrink: 0; }
 
   .btn {
@@ -560,6 +561,122 @@
   @keyframes confetti { to { transform: translateY(105vh) rotate(720deg); } }
   .binds { font-size: 12px; } .binds summary { cursor: pointer; padding: 4px 0; font-weight: 800; }
   .bind-row { display: flex; justify-content: space-between; gap: 8px; border-bottom: 1px solid var(--border-ink); padding: 2px 0; }
+
+  /* ---------- SHOP / MEDALS / ACCESSORIES / REWARDS ---------- */
+  .shop-topbar {
+    display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; align-items: center;
+    background: rgba(0,0,0,0.45); border: 2px solid var(--border-ink); border-radius: 5px; padding: 8px 10px;
+  }
+  .shop-wallet { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .coin-pill {
+    display: inline-flex; align-items: center; gap: 5px;
+    background: #2b1f08; border: 2px solid #000; box-shadow: 2px 2px 0 #000;
+    border-radius: 4px; padding: 4px 10px; font-weight: 900; font-size: 14px; color: #ffe066;
+  }
+  .shop-stat-pill {
+    background: #171222; border: 1px solid var(--border-ink); border-radius: 4px;
+    padding: 4px 8px; font-size: 11px; font-weight: 800; color: var(--text-dim);
+  }
+  .shop-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  @media (max-width: 540px) { .shop-tabs { grid-template-columns: repeat(2, 1fr); } }
+  .shop-timer-bar {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+    background: rgba(24, 16, 34, 0.85); border: 1px solid var(--border-ink); border-radius: 4px;
+    padding: 6px 10px; font-size: 12px; color: var(--amber); font-weight: 800;
+  }
+  .shop-body {
+    max-height: 48dvh; overflow-y: auto; -webkit-overflow-scrolling: touch; touch-action: pan-y;
+    display: flex; flex-direction: column; gap: 10px; padding-right: 2px;
+  }
+  .shop-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px;
+  }
+  @media (max-width: 520px) { .shop-grid { grid-template-columns: 1fr; } .shop-body { max-height: 43dvh; } }
+  .shop-card {
+    background: rgba(18, 12, 26, 0.94); border: 2px solid #000; box-shadow: 3px 3px 0 #000;
+    border-radius: 6px; padding: 10px; display: flex; flex-direction: column; gap: 6px;
+    position: relative; transition: transform 0.08s ease, border-color 0.12s ease;
+  }
+  .shop-card.equipped { border-color: var(--toxic); box-shadow: 0 0 0 1px var(--toxic), 3px 3px 0 #000; }
+  .shop-card.owned { background: rgba(16, 20, 28, 0.94); }
+  .shop-card-head { display: flex; align-items: center; gap: 8px; }
+  .medal-icon-badge {
+    width: 42px; height: 42px; flex-shrink: 0; border: 2px solid #000; box-shadow: 2px 2px 0 #000;
+    display: flex; align-items: center; justify-content: center; font-size: 20px; border-radius: 8px;
+  }
+  .medal-icon-badge.shape-circle { border-radius: 50%; }
+  .medal-icon-badge.shape-diamond { border-radius: 6px; transform: rotate(45deg) scale(0.84); }
+  .medal-icon-badge.shape-diamond span { transform: rotate(-45deg); display: block; }
+  .medal-icon-badge.shape-shield { border-radius: 6px 6px 18px 18px; }
+  .medal-icon-badge.shape-star { border-radius: 10px; box-shadow: 0 0 10px rgba(245,185,66,0.35), 2px 2px 0 #000; }
+  .shop-card-title { flex: 1; min-width: 0; }
+  .shop-card-title b { display: block; font-size: 13.5px; color: #fff; line-height: 1.25; }
+  .rarity-tag {
+    display: inline-block; font-size: 9px; font-weight: 900; letter-spacing: 0.8px;
+    padding: 1px 6px; border-radius: 3px; border: 1px solid #000; background: #0b0812; margin-top: 2px;
+  }
+  .owned-tag {
+    display: inline-block; font-size: 9px; font-weight: 900; padding: 1px 6px; border-radius: 3px;
+    background: #184226; color: #8dffb0; border: 1px solid #000; margin-left: 4px;
+  }
+  .shop-desc { font-size: 11.5px; color: var(--text-dim); line-height: 1.4; flex: 1; }
+  .shop-effect-pill {
+    background: rgba(78, 228, 122, 0.12); border: 1px solid rgba(78, 228, 122, 0.4);
+    color: var(--toxic); font-size: 11px; font-weight: 800; padding: 3px 7px; border-radius: 4px;
+  }
+  .shop-card-foot { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-top: 2px; }
+  .shop-price { font-weight: 900; font-size: 13px; color: #ffe066; }
+  .shop-card-foot .btn { padding: 6px 10px; font-size: 11px; box-shadow: 2px 2px 0 #000; }
+
+  .acc-preview-wrap {
+    display: flex; gap: 10px; align-items: center; background: rgba(0,0,0,0.4);
+    border: 2px solid var(--border-ink); border-radius: 6px; padding: 8px 10px;
+  }
+  #shop-acc-preview {
+    width: 140px; height: 96px; flex-shrink: 0; border: 2px solid #000; border-radius: 5px;
+    background: radial-gradient(circle at 50% 55%, #372d47, #140f1c);
+    cursor: default;
+  }
+  .equip-slots-row {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+  }
+  @media (max-width: 520px) { .equip-slots-row { grid-template-columns: 1fr; } }
+  .equip-slot {
+    background: rgba(0,0,0,0.42); border: 2px dashed var(--border-ink); border-radius: 5px;
+    padding: 7px 8px; font-size: 11px; display: flex; align-items: center; justify-content: space-between; gap: 6px;
+  }
+  .equip-slot.filled { border-style: solid; border-color: var(--toxic); background: rgba(20, 46, 30, 0.35); }
+  .shop-summary-box {
+    background: rgba(0,0,0,0.36); border: 1px solid var(--border-ink); border-radius: 5px; padding: 8px 10px;
+    font-size: 11.5px; color: var(--text-dim); line-height: 1.5;
+  }
+  .shop-msg {
+    background: rgba(36, 22, 12, 0.9); border: 2px solid var(--amber); border-radius: 4px;
+    padding: 7px 10px; font-size: 12px; font-weight: 800; color: #ffe066; text-align: center;
+  }
+  .shop-msg.err { background: rgba(58, 12, 20, 0.92); border-color: var(--blood-glow); color: #ffb3bc; }
+  .shop-msg.ok { background: rgba(16, 48, 28, 0.92); border-color: var(--toxic); color: #b8ffd0; }
+
+  #shop-error-box {
+    background: rgba(58, 10, 18, 0.92); border: 2px solid var(--blood-glow); border-radius: 6px;
+    padding: 12px; font-size: 12.5px; line-height: 1.6; color: #ffd4da;
+  }
+  #shop-confirm-modal {
+    position: fixed; inset: 0; z-index: 60; background: rgba(0,0,0,0.78);
+    display: flex; align-items: center; justify-content: center; padding: 14px;
+  }
+  .clear-reward-card {
+    background: linear-gradient(135deg, rgba(46, 31, 10, 0.9), rgba(24, 15, 34, 0.95));
+    border: 2px solid var(--amber); box-shadow: 0 0 18px rgba(245,185,66,0.28), 3px 3px 0 #000;
+    border-radius: 6px; padding: 10px 12px; margin: 6px 0; text-align: left;
+  }
+  .clear-reward-card.pop { animation: combo-pop 0.35s ease-out; }
+  .history-row {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    background: rgba(0,0,0,0.34); border: 1px solid var(--border-ink); border-radius: 4px;
+    padding: 6px 8px; font-size: 11.5px;
+  }
+  .filter-row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
 </style>
 </head>
 <body>
@@ -624,8 +741,9 @@
         <h1>GRIP: <span>THE HUNT</span></h1>
         <div class="title-sub">10 Hunters | 10-Stage Horror | Cross-Play &amp; Mobile</div>
         <div class="title-ver-row">
-          <span class="ver-pill" id="title-version">v2.0.0-beta</span>
+          <span class="ver-pill" id="title-version">v2.1.0-beta</span>
           <span class="ver-pill" id="online-count" aria-live="polite" style="color:#4ee47a;white-space:nowrap">● オンライン 確認中…</span>
+          <span class="ver-pill" id="title-coins-pill" style="color:#ffe066;white-space:nowrap">🪙 0 コイン</span>
           <button type="button" class="ver-pill lang-toggle" data-noi18n style="cursor:pointer;color:#f5b942">🌐 English</button>
           <span id="title-dev-note">開発中テスト版：通信環境や端末により不具合が発生する場合があります</span>
         </div>
@@ -662,6 +780,7 @@
           <button class="btn green" id="btn-online-menu">ONLINE MATCH (簡単マッチ)</button>
           <button class="btn" id="btn-local-2p">1 PC / 2P VERSUS</button>
         </div>
+        <button class="btn amber-btn" id="btn-shop">🪙 SHOP &amp; EQUIP (ショップ・装備)</button>
         <div class="grid-3">
           <button class="btn secondary" id="btn-controls">操作説明</button>
           <button class="btn secondary" id="btn-settings">SETTINGS</button>
@@ -673,6 +792,58 @@
           <button class="btn secondary" id="btn-credits">CREDITS</button>
         </div>
         <button class="btn secondary" id="btn-title-notice">⚠ 利用上の注意・オンライン通信について</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SHOP & INVENTORY SCREEN -->
+  <div id="screen-shop" class="overlay hidden">
+    <div class="overlay-inner">
+      <div class="menu-panel xwide">
+        <h2 class="panel-title">SUPPLY SHOP &amp; LOADOUT (ショップ・装備)</h2>
+
+        <div class="shop-topbar">
+          <div class="shop-wallet">
+            <span class="coin-pill" id="shop-coins">🪙 0 コイン</span>
+            <span class="shop-stat-pill" id="shop-medal-count">🎖 メダル 0 / 60</span>
+            <span class="shop-stat-pill" id="shop-equip-count">装備中 0 / 3</span>
+            <span class="shop-stat-pill" id="shop-acc-status">🎭 装飾: なし</span>
+          </div>
+          <button class="btn secondary" id="btn-shop-reload" style="padding:5px 9px;font-size:11px;">↻ データ再読込</button>
+        </div>
+
+        <div id="shop-error-box" class="hidden"></div>
+        <div id="shop-feedback" class="shop-msg hidden"></div>
+
+        <div id="shop-main-ui" style="display:flex;flex-direction:column;gap:8px;">
+          <div class="shop-tabs">
+            <button class="btn secondary active-opt" id="shop-tab-medals">🎖 メダルショップ (5)</button>
+            <button class="btn secondary" id="shop-tab-accs">🎭 アクセサリー (3)</button>
+            <button class="btn secondary" id="shop-tab-inv">🎒 所持品・装備</button>
+            <button class="btn secondary" id="shop-tab-hist">🧾 購入履歴</button>
+          </div>
+
+          <div class="shop-timer-bar" id="shop-timer-bar">
+            <span id="shop-timer-label">更新まで: --:--</span>
+            <span id="shop-timer-note" style="color:var(--text-dim);font-size:11px;"></span>
+          </div>
+
+          <div class="shop-body" id="shop-body"></div>
+        </div>
+
+        <button class="btn primary" id="btn-shop-back">戻る</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SHOP PURCHASE CONFIRMATION MODAL -->
+  <div id="shop-confirm-modal" class="hidden">
+    <div class="menu-panel" style="width:min(400px,92vw);text-align:center;">
+      <h2 class="panel-title">購入確認</h2>
+      <div id="shop-confirm-body" style="font-size:13px;line-height:1.6;color:var(--text-main);"></div>
+      <div class="grid-2" style="margin-top:6px;">
+        <button class="btn secondary" id="btn-confirm-cancel">キャンセル</button>
+        <button class="btn green" id="btn-confirm-buy">購入する</button>
       </div>
     </div>
   </div>
@@ -822,7 +993,10 @@
         <div class="section-lbl">STAGE (ホストが選択)</div>
         <div class="stage-select-row"><button class="btn secondary stage-btn lobby-stage" data-stage="0">1. PARK</button><button class="btn secondary stage-btn lobby-stage" data-stage="1">2. FACILITY</button><button class="btn secondary stage-btn lobby-stage" data-stage="2">3. SEWERS</button><button class="btn secondary stage-btn lobby-stage" data-stage="3">4. LABS</button><button class="btn secondary stage-btn lobby-stage" data-stage="4">5. THE HUNT</button></div>
         <button class="btn primary" id="btn-lobby-start">START MATCH</button>
-        <button class="btn secondary" id="btn-lobby-friends">👥 フレンド</button>
+        <div class="grid-2">
+          <button class="btn amber-btn" id="btn-lobby-shop">🪙 ショップ・装備</button>
+          <button class="btn secondary" id="btn-lobby-friends">👥 フレンド</button>
+        </div>
         <button class="btn secondary" id="btn-lobby-leave">LEAVE (退出)</button>
       </div>
     </div>
@@ -1047,7 +1221,8 @@
         <p style="font-size:14px; color:var(--text-dim); line-height:1.6;">
           <b>GRIP: THE HUNT</b> (<span class="notice-ver"></span>)<br>
           2D Physical Arm-Locomotion Survival Horror.<br><br>
-          • 10 unique Hunters &amp; 5 horror sectors<br>
+          • 10 unique Hunters &amp; 10 horror sectors<br>
+          • 50 Shop Medals, 10 Stage Reward Medals &amp; 30 Accessories<br>
           • Solo, 1 PC 2P Versus, &amp; up to 6-player P2P Cross-Play
         </p>
         <button class="btn primary" id="btn-credits-back">BACK</button>
@@ -1064,6 +1239,7 @@
         <button class="btn" id="btn-pause-fs">TOGGLE FULLSCREEN</button>
         <button class="btn" id="btn-respawn-cp">LAST CHECKPOINT</button>
         <button class="btn" id="btn-restart-stage">RESTART STAGE</button>
+        <button class="btn amber-btn" id="btn-pause-shop">🪙 ショップ・装備</button>
         <button class="btn" id="btn-pause-settings">SETTINGS</button>
         <button class="btn" id="btn-pause-friends">FRIENDS (フレンド)</button>
         <button class="btn secondary" id="btn-quit-title">QUIT TO TITLE</button>
@@ -1077,6 +1253,7 @@
       <div class="menu-panel" style="border-color:var(--blood); text-align:center;">
         <h2 class="panel-title" id="caught-title" style="color:var(--blood-glow); text-align:center;">SLAIN IN THE DARK</h2>
         <p id="caught-desc" style="color:var(--text-dim); font-size:14px;">The Hunter's claws tore through you.</p>
+        <div id="caught-reward-box"></div>
         <button class="btn primary" id="btn-retry-cp">RETRY / PLAY AGAIN</button>
         <button class="btn hidden" id="btn-caught-lobby">ロビーに戻る</button>
         <button class="btn secondary" id="btn-caught-title">QUIT TO TITLE</button>
@@ -1090,6 +1267,7 @@
       <div class="menu-panel" style="text-align:center;">
         <h2 class="panel-title" id="clear-title" style="color:var(--toxic); text-align:center;">STAGE CLEARED</h2>
         <p id="clear-desc" style="color:var(--text-dim); font-size:15px; line-height:1.5;">You escaped into the next sector.</p>
+        <div id="clear-reward-box"></div>
         <button class="btn primary" id="btn-next-stage">NEXT STAGE</button>
         <button class="btn hidden" id="btn-clear-lobby">ロビーに戻る</button>
         <button class="btn secondary" id="btn-clear-title">RETURN TO TITLE</button>
@@ -1319,7 +1497,6 @@
     g.gain.setValueAtTime(0.13, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.16);
     o.connect(g); g.connect(this.master); o.start(t); o.stop(t + 0.18);
   };
-  // 固有技の効果音（10体それぞれ別レシピ。音量はマスター音量に従う）
   AudioEngine.prototype.tone = function (type, f0, f1, dur, vol, at = 0) {
     if (!this.initialized) return;
     const t = this.ctx.currentTime + at, o = this.ctx.createOscillator(), g = this.ctx.createGain();
@@ -1342,28 +1519,31 @@
   AudioEngine.prototype.skill = function (k, phase) {
     const T = (...a) => this.tone(...a), N = (...a) => this.noise(...a);
     const R = [
-      // 0 影の突進
       { prep: () => T('sawtooth', 70, 190, 0.28, 0.14), cast: () => { N('bandpass', 300, 2400, 0.35, 0.3); T('sawtooth', 190, 60, 0.3, 0.18); }, impact: () => { N('lowpass', 900, 80, 0.3, 0.4); T('square', 90, 30, 0.22, 0.2); } },
-      // 1 地割れ
       { prep: () => { T('square', 55, 95, 0.42, 0.14); N('lowpass', 200, 500, 0.4, 0.12); }, cast: () => { T('sine', 130, 22, 0.55, 0.55); N('lowpass', 1400, 70, 0.6, 0.45); N('highpass', 2500, 900, 0.14, 0.18); }, impact: () => T('sine', 80, 30, 0.2, 0.3) },
-      // 2 糸
       { prep: () => { for (let i = 0; i < 4; i++) T('square', 1700 - i * 90, 900, 0.035, 0.09, i * 0.06); }, cast: () => { N('highpass', 1800, 6500, 0.18, 0.25); T('triangle', 900, 1900, 0.14, 0.14); }, impact: () => T('triangle', 420, 90, 0.2, 0.22) },
-      // 3 ワープ
       { prep: () => T('sine', 300, 1200, 0.3, 0.12), cast: () => { T('sine', 1400, 180, 0.35, 0.2); T('sine', 1480, 200, 0.35, 0.14, 0.04); }, impact: () => { N('bandpass', 700, 2600, 0.28, 0.25, 0, 3); } },
-      // 4 咆哮
       { prep: () => N('bandpass', 250, 900, 0.38, 0.22, 0, 4), cast: () => { T('sawtooth', 190, 72, 0.9, 0.28); T('sawtooth', 197, 66, 0.9, 0.24); N('bandpass', 900, 350, 0.9, 0.3, 0, 2); }, impact: () => T('square', 160, 50, 0.2, 0.2) },
-      // 5 暗転
       { prep: () => { T('sine', 900, 60, 0.34, 0.16); }, cast: () => { T('sine', 48, 36, 1.1, 0.4); N('lowpass', 3000, 60, 0.8, 0.2); }, impact: () => { T('triangle', 140, 40, 0.3, 0.3); N('bandpass', 500, 150, 0.25, 0.25); } },
-      // 6 血の矢
       { prep: () => { N('bandpass', 1600, 700, 0.12, 0.18, 0, 5); N('bandpass', 1900, 800, 0.12, 0.18, 0.15, 5); }, cast: () => { for (let i = 0; i < 3; i++) { N('highpass', 3500, 900, 0.12, 0.22, i * 0.05); T('triangle', 780 - i * 80, 240, 0.12, 0.1, i * 0.05); } }, impact: () => T('sawtooth', 300, 70, 0.14, 0.2) },
-      // 7 鉄の罠
       { prep: () => { for (let i = 0; i < 3; i++) T('square', 240, 200, 0.04, 0.12, i * 0.09); }, cast: () => { for (let i = 0; i < 3; i++) T('triangle', 500 + i * 160, 200, 0.12, 0.18, i * 0.07); }, impact: () => { N('highpass', 3000, 1200, 0.1, 0.35); T('square', 620, 110, 0.18, 0.2); N('lowpass', 1200, 90, 0.3, 0.3); } },
-      // 8 暴走
       { prep: () => T('sawtooth', 90, 700, 0.26, 0.15), cast: () => { T('sawtooth', 220, 1300, 0.45, 0.16); N('highpass', 600, 5000, 0.5, 0.2); }, impact: () => { N('bandpass', 2600, 500, 0.14, 0.3); T('square', 260, 60, 0.12, 0.16); } },
-      // 9 地震
       { prep: () => { T('sawtooth', 40, 75, 0.45, 0.2); N('lowpass', 150, 350, 0.45, 0.2); }, cast: () => T('triangle', 80, 260, 0.35, 0.22), impact: () => { T('sine', 90, 18, 0.8, 0.6); T('square', 55, 24, 0.4, 0.2); N('lowpass', 900, 40, 1.0, 0.5); } }
     ];
     if (R[k] && R[k][phase]) R[k][phase]();
+  };
+  AudioEngine.prototype.playShopBuy = function () {
+    if (!this.initialized) return;
+    this.tone('triangle', 523, 784, 0.11, 0.18, 0);
+    this.tone('triangle', 784, 1046, 0.18, 0.2, 0.08);
+  };
+  AudioEngine.prototype.playShopEquip = function () {
+    if (!this.initialized) return;
+    this.tone('sine', 440, 660, 0.09, 0.15, 0);
+  };
+  AudioEngine.prototype.playShopError = function () {
+    if (!this.initialized) return;
+    this.tone('sawtooth', 180, 110, 0.16, 0.16, 0);
   };
   const audio = new AudioEngine();
 
@@ -1541,7 +1721,7 @@
     }
     subscribe(topic) {
       if (!this.ws || this.ws.readyState !== 1) return;
-      const pid = this.packetId++, varHdr = [(pid >> 8) & 0xff, pid & 0xff], payload = [...this.encodeStr(topic), 0x00];
+      const pid = this.packetId++, varHdr= [(pid >> 8) & 0xff, pid & 0xff], payload = [...this.encodeStr(topic), 0x00];
       this.ws.send(new Uint8Array([0x82, ...this.encodeVarInt(varHdr.length + payload.length), ...varHdr, ...payload]));
     }
     publish(topic, obj) {
@@ -1554,7 +1734,7 @@
   }
 
   // =========================================================================
-  // 10 STAGES (5 EXISTING + 5 NEW FOR THE 5 NEW HUNTERS)
+  // 10 STAGES
   // =========================================================================
   const STAGE_LABELS = ['1. PARK', '2. FACILITY', '3. SEWERS', '4. LABS', '5. THE HUNT', '6. SHRINE', '7. FOREST', '8. FOUNDRY', '9. TUNNEL', '10. CITADEL'];
   function buildStages() {
@@ -1823,7 +2003,7 @@
   }
 
   // =========================================================================
-  // PROFILE / SKINS
+  // PROFILE / SKINS / SHOP ACCESSORY RENDERER
   // =========================================================================
   const ACCESSORIES = [['none', 'なし'], ['cap', 'キャップ'], ['cat', 'ネコ耳'], ['horns', 'ツノ'], ['sprout', 'ふたば'], ['antenna', 'しょっかく'], ['halo', '天使の輪'], ['ribbon', 'リボン'], ['tophat', 'シルクハット'], ['phones', 'ヘッドホン'], ['crown', '王冠']];
   const TRAILS = [['none', 'なし'], ['ember', '火の粉'], ['ghost', '残像'], ['spark', '電撃'], ['bubble', 'あわ']];
@@ -1840,15 +2020,17 @@
   const VARIANTS = [['none', 'ふつう'], ['jelly', '★ゼリー'], ['galaxy', '★星空'], ['gold', '★黄金'], ['aurora', '★オーロラ']];
   const EXTRA_OPTS = { mouth: MOUTHS, teeth: TEETH, pattern: PATTERNS, expr: EXPRS, variant: VARIANTS };
   const DEFAULT_SKIN = {
-    runner: { body: '#c9b3e6', arm: '#a893c9', eye: '#ff7ac0', accColor: '#c9182b', acc: 'none', trail: 'none', mouth: 'grin', teeth: 'uneven', pattern: 'none', expr: 'calm', variant: 'none' },
-    hunter: { body: '#140a1a', arm: '#241225', eye: '#ff9922', accColor: '#c9182b', acc: 'none', trail: 'none' }
+    runner: { body: '#c9b3e6', arm: '#a893c9', eye: '#ff7ac0', accColor: '#c9182b', acc: 'none', shopAcc: null, trail: 'none', mouth: 'grin', teeth: 'uneven', pattern: 'none', expr: 'calm', variant: 'none' },
+    hunter: { body: '#140a1a', arm: '#241225', eye: '#ff9922', accColor: '#c9182b', acc: 'none', shopAcc: null, trail: 'none' }
   };
   const isColor = c => typeof c === 'string' && /^#[0-9a-f]{6}$/i.test(c);
+  const validShopAccId = id => typeof id === 'string' && /^acc_[a-z0-9_]{1,24}$/.test(id);
   function cleanSkin(kind, s) {
     const d = DEFAULT_SKIN[kind], o = Object.assign({}, d);
     if (s && typeof s === 'object') {
       for (const k of ['body', 'arm', 'eye', 'accColor']) if (isColor(s[k])) o[k] = s[k];
       if (ACCESSORIES.some(a => a[0] === s.acc)) o.acc = s.acc;
+      if (validShopAccId(s.shopAcc)) o.shopAcc = s.shopAcc;
       if (TRAILS.some(a => a[0] === s.trail)) o.trail = s.trail;
       if (kind === 'runner') for (const k in EXTRA_OPTS) if (EXTRA_OPTS[k].some(a => a[0] === s[k])) o[k] = s[k];
     }
@@ -1878,6 +2060,310 @@
     c.restore();
   }
 
+  // ショップアクセサリー（全30種）専用レンダラー（見た目専用・能力影響なし）
+  function drawShopAccessory(c, accId, x, y, r, facing, t = 0) {
+    if (!accId || !window.ShopSystem) return;
+    const acc = window.ShopSystem.getAccessory(accId);
+    if (!acc || !acc.visual) return;
+    const v = acc.visual, type = v.type, p = v.primary || '#fff', s = v.secondary || '#f5b942';
+    const TAU = Math.PI * 2;
+    c.save();
+    c.translate(x, y);
+    c.scale(r / 14, r / 14);
+    c.lineJoin = 'round'; c.lineCap = 'round';
+    const poly = (pts, fill = p, lw = 2, stroke = '#000') => {
+      c.beginPath(); c.moveTo(pts[0], pts[1]);
+      for (let i = 2; i < pts.length; i += 2) c.lineTo(pts[i], pts[i + 1]);
+      c.closePath();
+      if (fill) { c.fillStyle = fill; c.fill(); }
+      if (lw) { c.strokeStyle = stroke; c.lineWidth = lw; c.stroke(); }
+    };
+    const f = facing < 0 ? -1 : 1;
+
+    switch (type) {
+      case 'fedora': {
+        poly([-20, -4, 20, -4, 18, -8, -18, -8], p);
+        poly([-12, -8, -10, -24, 0, -21, 10, -24, 12, -8], p);
+        poly([-11, -8, 11, -8, 10.5, -12, -10.5, -12], s, 1.5);
+        break;
+      }
+      case 'hardhat': {
+        c.fillStyle = p; c.strokeStyle = '#000'; c.lineWidth = 2.2;
+        c.beginPath(); c.arc(0, -6, 15, Math.PI, 0); c.closePath(); c.fill(); c.stroke();
+        poly([-17, -6, 17, -6, 18, -2, -18, -2], p);
+        c.fillStyle = s; c.beginPath(); c.arc(f * 10, -13, 4.5, 0, TAU); c.fill(); c.stroke();
+        break;
+      }
+      case 'viking': {
+        c.fillStyle = p; c.strokeStyle = '#000'; c.lineWidth = 2.2;
+        c.beginPath(); c.arc(0, -6, 15, Math.PI, 0); c.closePath(); c.fill(); c.stroke();
+        for (const i of [-1, 1]) {
+          c.beginPath(); c.moveTo(i * 11, -13); c.quadraticCurveTo(i * 25, -16, i * 21, -30);
+          c.quadraticCurveTo(i * 16, -21, i * 9, -18); c.closePath();
+          c.fillStyle = s; c.fill(); c.stroke();
+        }
+        break;
+      }
+      case 'witch_hat': {
+        poly([-23, -5, 23, -5, 16, -9, -16, -9], p);
+        poly([-13, -8, 3 * f, -35, 13, -8], p);
+        poly([-12, -8, 12, -8, 10, -13, -10, -13], s, 1.5);
+        break;
+      }
+      case 'cyber_helm': {
+        c.fillStyle = p; c.strokeStyle = '#000'; c.lineWidth = 2.2;
+        c.beginPath(); c.arc(0, -5, 16, Math.PI * 0.95, Math.PI * 0.05); c.closePath(); c.fill(); c.stroke();
+        c.strokeStyle = s; c.lineWidth = 3.2; c.shadowColor = s; c.shadowBlur = 8;
+        c.beginPath(); c.moveTo(-12, -10); c.lineTo(14 * f, -10); c.stroke();
+        c.shadowBlur = 0;
+        break;
+      }
+      case 'king_crown': {
+        poly([-14, -5, -16, -24, -7, -14, 0, -28, 7, -14, 16, -24, 14, -5], p);
+        c.fillStyle = s; c.strokeStyle = '#000'; c.lineWidth = 1.5;
+        c.beginPath(); c.arc(0, -11, 3.2, 0, TAU); c.fill(); c.stroke();
+        c.fillStyle = '#4ee47a';
+        for (const gx of [-8, 8]) { c.beginPath(); c.arc(gx, -10, 2.2, 0, TAU); c.fill(); c.stroke(); }
+        break;
+      }
+      case 'shades': {
+        c.fillStyle = p; c.strokeStyle = '#000'; c.lineWidth = 2;
+        for (const sx of [-11, 2]) { c.fillRect(sx, -4, 10, 7); c.strokeRect(sx, -4, 10, 7); }
+        c.fillRect(-2, -3, 5, 2.5);
+        c.strokeStyle = s; c.lineWidth = 1.5;
+        c.beginPath(); c.moveTo(-9, 1); c.lineTo(-4, -3); c.moveTo(4, 1); c.lineTo(9, -3); c.stroke();
+        break;
+      }
+      case 'pixel_shades': {
+        c.fillStyle = p; c.strokeStyle = '#000'; c.lineWidth = 1.5;
+        c.fillRect(-14, -4, 28, 3);
+        c.fillRect(-12, -1, 9, 4); c.fillRect(3, -1, 9, 4);
+        c.fillRect(-10, 3, 5, 2); c.fillRect(5, 3, 5, 2);
+        c.fillStyle = s; c.fillRect(-9, -2, 2, 2); c.fillRect(6, -2, 2, 2);
+        break;
+      }
+      case 'heart_glasses': {
+        const heart = (hx, hy) => {
+          c.beginPath(); c.moveTo(hx, hy + 5);
+          c.bezierCurveTo(hx - 8, hy, hx - 7, hy - 7, hx, hy - 3);
+          c.bezierCurveTo(hx + 7, hy - 7, hx + 8, hy, hx, hy + 5);
+          c.fillStyle = p; c.fill(); c.strokeStyle = '#000'; c.lineWidth = 1.8; c.stroke();
+        };
+        c.strokeStyle = p; c.lineWidth = 2; c.beginPath(); c.moveTo(-5, -1); c.lineTo(5, -1); c.stroke();
+        heart(-7, 0); heart(7, 0);
+        break;
+      }
+      case 'cyber_visor': {
+        c.fillStyle = p; c.strokeStyle = '#000'; c.lineWidth = 2;
+        c.fillRect(-14, -5, 28, 9); c.strokeRect(-14, -5, 28, 9);
+        c.fillStyle = s; c.shadowColor = s; c.shadowBlur = 10;
+        const scan = Math.sin(t * 5) * 7;
+        c.fillRect(-11, -2.5, 22, 4);
+        c.fillStyle = '#fff'; c.fillRect(scan - 2, -3, 4, 5);
+        c.shadowBlur = 0;
+        break;
+      }
+      case 'star_glasses': {
+        const star = (sx, sy) => {
+          c.beginPath();
+          for (let i = 0; i < 10; i++) {
+            const ang = i * Math.PI / 5 - Math.PI / 2, rad = i % 2 ? 4 : 9.5;
+            c[i ? 'lineTo' : 'moveTo'](sx + Math.cos(ang) * rad, sy + Math.sin(ang) * rad);
+          }
+          c.closePath(); c.fillStyle = p; c.fill(); c.strokeStyle = '#000'; c.lineWidth = 1.8; c.stroke();
+        };
+        star(-8, 0); star(8, 0);
+        break;
+      }
+      case 'surgical_mask': {
+        c.strokeStyle = s; c.lineWidth = 1.6;
+        c.beginPath(); c.moveTo(-14, 0); c.lineTo(14, 0); c.stroke();
+        poly([-11, -4, 11, -4, 10, 9, 0, 12, -10, 9], p);
+        c.strokeStyle = s; c.lineWidth = 1.4;
+        c.beginPath(); c.moveTo(-7, 2); c.lineTo(7, 2); c.moveTo(-6, 6); c.lineTo(6, 6); c.stroke();
+        break;
+      }
+      case 'fox_mask': {
+        poly([-13, -6, -12, -19, -4, -10, 4, -10, 12, -19, 13, -6, 0, 11], p);
+        c.strokeStyle = s; c.lineWidth = 2;
+        c.beginPath(); c.moveTo(-8, -4); c.lineTo(-3, -2); c.moveTo(8, -4); c.lineTo(3, -2);
+        c.moveTo(-5, 4); c.lineTo(-2, 7); c.moveTo(5, 4); c.lineTo(2, 7); c.stroke();
+        break;
+      }
+      case 'gas_mask': {
+        poly([-12, -8, 12, -8, 11, 10, -11, 10], p);
+        for (const lx of [-6, 6]) {
+          c.fillStyle = s; c.strokeStyle = '#000'; c.lineWidth = 2;
+          c.beginPath(); c.arc(lx, -1, 4.2, 0, TAU); c.fill(); c.stroke();
+        }
+        c.fillStyle = '#202422'; c.beginPath(); c.arc(0, 8, 5.5, 0, TAU); c.fill(); c.stroke();
+        break;
+      }
+      case 'neon_jester_mask': {
+        poly([-13, -10, 0, -16, 13, -10, 11, 10, 0, 13, -11, 10], p);
+        c.strokeStyle = s; c.lineWidth = 2.2; c.shadowColor = s; c.shadowBlur = 8;
+        c.beginPath(); c.arc(0, 2, 7, 0.2, Math.PI - 0.2); c.stroke();
+        c.beginPath(); c.moveTo(-7, -4); c.lineTo(-4, -7); c.lineTo(-1, -4); c.moveTo(1, -4); c.lineTo(4, -7); c.lineTo(7, -4); c.stroke();
+        c.shadowBlur = 0;
+        break;
+      }
+      case 'bunny_ears': {
+        for (const i of [-1, 1]) {
+          c.save(); c.translate(i * 7, -8); c.rotate(i * 0.16 + Math.sin(t * 4 + i) * 0.06);
+          c.fillStyle = p; c.strokeStyle = '#000'; c.lineWidth = 2.2;
+          c.beginPath(); c.ellipse(0, -12, 4.8, 14, 0, 0, TAU); c.fill(); c.stroke();
+          c.fillStyle = s; c.beginPath(); c.ellipse(0, -12, 2.3, 9, 0, 0, TAU); c.fill();
+          c.restore();
+        }
+        break;
+      }
+      case 'devil_horns': {
+        for (const i of [-1, 1]) {
+          c.beginPath(); c.moveTo(i * 6, -4); c.quadraticCurveTo(i * 18, -10, i * 16, -24);
+          c.quadraticCurveTo(i * 11, -15, i * 11, -4); c.closePath();
+          c.fillStyle = p; c.fill(); c.strokeStyle = '#000'; c.lineWidth = 2; c.stroke();
+        }
+        break;
+      }
+      case 'antlers': {
+        c.strokeStyle = '#000'; c.lineWidth = 5.5;
+        for (const pass of [0, 1]) {
+          c.strokeStyle = pass ? p : '#000'; c.lineWidth = pass ? 3 : 6;
+          for (const i of [-1, 1]) {
+            c.beginPath(); c.moveTo(i * 6, -5); c.lineTo(i * 14, -21); c.lineTo(i * 21, -28);
+            c.moveTo(i * 11, -14); c.lineTo(i * 6, -24);
+            c.moveTo(i * 15, -21); c.lineTo(i * 23, -18); c.stroke();
+          }
+        }
+        break;
+      }
+      case 'cyber_cat_ears': {
+        for (const i of [-1, 1]) {
+          poly([i * 4, -5, i * 15, -24, i * 16, -3], p);
+          poly([i * 7, -7, i * 13, -18, i * 14, -6], s, 1, s);
+        }
+        break;
+      }
+      case 'backpack': {
+        const bx = -f * 14;
+        poly([bx - 9, -11, bx + 9, -11, bx + 10, 12, bx - 10, 12], p);
+        c.fillStyle = s; c.strokeStyle = '#000'; c.lineWidth = 1.8;
+        c.fillRect(bx - 7, 1, 14, 7); c.strokeRect(bx - 7, 1, 14, 7);
+        break;
+      }
+      case 'bat_wings': {
+        const flap = Math.sin(t * 7) * 4;
+        for (const i of [-1, 1]) {
+          poly([i * 5, -4, i * 32, -18 + flap, i * 28, 8 + flap * 0.5, i * 19, 3, i * 14, 10, i * 6, 4], p);
+          c.strokeStyle = s; c.lineWidth = 1.5;
+          c.beginPath(); c.moveTo(i * 5, -4); c.lineTo(i * 30, -16 + flap); c.stroke();
+        }
+        break;
+      }
+      case 'demon_wings': {
+        const flap = Math.sin(t * 6) * 3.5;
+        for (const i of [-1, 1]) poly([i * 6, -4, i * 34, -22 + flap, i * 25, 10, i * 14, 5, i * 6, 4], p);
+        c.strokeStyle = '#000'; c.lineWidth = 4; c.beginPath(); c.moveTo(-f * 6, 8); c.quadraticCurveTo(-f * 26, 18, -f * 30, 3); c.stroke();
+        c.strokeStyle = s; c.lineWidth = 2; c.stroke();
+        poly([-f * 30, 3, -f * 36, -3, -f * 27, -2], s, 1.5);
+        break;
+      }
+      case 'jetpack': {
+        const bx = -f * 13;
+        for (const ox of [-5, 5]) {
+          c.fillStyle = p; c.strokeStyle = '#000'; c.lineWidth = 2;
+          c.fillRect(bx + ox - 4, -12, 8, 22); c.strokeRect(bx + ox - 4, -12, 8, 22);
+          const fl = 8 + Math.sin(t * 28 + ox) * 4;
+          poly([bx + ox - 3, 10, bx + ox + 3, 10, bx + ox, 10 + fl], s, 0);
+        }
+        break;
+      }
+      case 'angel_wings': {
+        const flap = Math.sin(t * 4) * 3;
+        for (const i of [-1, 1]) {
+          c.fillStyle = p; c.strokeStyle = '#000'; c.lineWidth = 2;
+          c.beginPath(); c.moveTo(i * 6, -2);
+          c.quadraticCurveTo(i * 38, -26 + flap, i * 38, -4 + flap);
+          c.quadraticCurveTo(i * 30, 12, i * 16, 10);
+          c.closePath(); c.fill(); c.stroke();
+          c.strokeStyle = s; c.lineWidth = 1.6;
+          c.beginPath(); c.moveTo(i * 12, -2); c.lineTo(i * 28, -9 + flap); c.stroke();
+        }
+        break;
+      }
+      case 'lightbulb': {
+        const bob = Math.sin(t * 5) * 2.5;
+        c.save(); c.translate(0, -14 + bob);
+        c.fillStyle = p; c.strokeStyle = '#000'; c.lineWidth = 2;
+        c.beginPath(); c.arc(0, 0, 8, 0, TAU); c.fill(); c.stroke();
+        c.fillStyle = '#9aa0ad'; c.fillRect(-3.5, 6, 7, 4); c.strokeRect(-3.5, 6, 7, 4);
+        c.strokeStyle = s; c.lineWidth = 2;
+        for (let i = 0; i < 5; i++) {
+          const a = -Math.PI + (i / 4) * Math.PI;
+          c.beginPath(); c.moveTo(Math.cos(a) * 11, Math.sin(a) * 11); c.lineTo(Math.cos(a) * 15, Math.sin(a) * 15); c.stroke();
+        }
+        c.restore();
+        break;
+      }
+      case 'anger_mark': {
+        const pulse = 1 + Math.sin(t * 10) * 0.14;
+        c.save(); c.translate(10 * f, -10); c.scale(pulse, pulse);
+        c.strokeStyle = '#000'; c.lineWidth = 5;
+        for (const pass of [0, 1]) {
+          c.strokeStyle = pass ? p : '#000'; c.lineWidth = pass ? 2.6 : 5;
+          for (let i = 0; i < 4; i++) {
+            c.save(); c.rotate(i * Math.PI / 2);
+            c.beginPath(); c.moveTo(3, -7); c.quadraticCurveTo(3, -3, 7, -3); c.stroke();
+            c.restore();
+          }
+        }
+        c.restore();
+        break;
+      }
+      case 'neon_halo': {
+        c.save(); c.translate(0, -12 + Math.sin(t * 3.5) * 2);
+        c.shadowColor = p; c.shadowBlur = 9;
+        c.strokeStyle = p; c.lineWidth = 3;
+        c.beginPath(); c.ellipse(0, 0, 15, 5, Math.sin(t * 2) * 0.15, 0, TAU); c.stroke();
+        c.strokeStyle = s; c.lineWidth = 1.8;
+        c.beginPath(); c.ellipse(0, -3, 10, 3.2, -Math.sin(t * 2) * 0.2, 0, TAU); c.stroke();
+        c.shadowBlur = 0; c.restore();
+        break;
+      }
+      case 'spirit_flames': {
+        for (let i = 0; i < 3; i++) {
+          const ang = t * 2.4 + (i * TAU) / 3, fx = Math.cos(ang) * 16, fy = -10 + Math.sin(ang) * 5;
+          c.fillStyle = p; c.strokeStyle = '#000'; c.lineWidth = 1.5;
+          c.beginPath(); c.arc(fx, fy, 4.2, 0, TAU); c.fill(); c.stroke();
+          poly([fx - 3, fy - 1, fx + 3, fy - 1, fx, fy - 10], s, 0);
+        }
+        break;
+      }
+      case 'mini_ghost': {
+        const gx = -18 * f, gy = -10 + Math.sin(t * 4.5) * 4;
+        c.fillStyle = p; c.strokeStyle = '#000'; c.lineWidth = 2;
+        c.beginPath(); c.arc(gx, gy - 2, 7.5, Math.PI, 0);
+        c.lineTo(gx + 7.5, gy + 8); c.lineTo(gx + 3, gy + 5); c.lineTo(gx, gy + 9); c.lineTo(gx - 3, gy + 5); c.lineTo(gx - 7.5, gy + 8);
+        c.closePath(); c.fill(); c.stroke();
+        c.fillStyle = '#000'; c.fillRect(gx - 3, gy - 3, 2, 2.5); c.fillRect(gx + 1.5, gy - 3, 2, 2.5);
+        break;
+      }
+      case 'galaxy_orbit': {
+        c.save(); c.translate(0, -14);
+        c.strokeStyle = s; c.lineWidth = 1.8;
+        c.beginPath(); c.ellipse(0, 0, 17, 5.5, 0.1, 0, TAU); c.stroke();
+        for (let i = 0; i < 4; i++) {
+          const ang = t * 2.2 + i * (TAU / 4), sx = Math.cos(ang) * 17, sy = Math.sin(ang) * 5.5;
+          c.fillStyle = i % 2 ? '#fff' : p;
+          c.beginPath(); c.arc(sx, sy, i % 2 ? 2.2 : 3.2, 0, TAU); c.fill();
+        }
+        c.restore();
+        break;
+      }
+    }
+    c.restore();
+  }
+
   // =========================================================================
   // PARTICLES / FLOATING TEXT
   // =========================================================================
@@ -1895,7 +2381,6 @@
         this.emit(x, y, Math.cos(a) * sp, Math.sin(a) * sp, color, size * (0.6 + Math.random() * 0.7), life * (0.6 + Math.random() * 0.6));
       }
     }
-    // 重力を受ける破片と砂埃（dir: 飛び散る向き -1〜1）
     debris(x, y, count, color, speed = 300, dir = 0) {
       if (lowFx) count = Math.ceil(count / 2);
       for (let i = 0; i < count; i++) {
@@ -1943,12 +2428,11 @@
   const particles = new ParticleSystem();
 
   // =========================================================================
-  // RUNNER ART — 口だけの小さな生き物
+  // RUNNER ART
   // =========================================================================
   const RunnerArt = (() => {
     const TAU = Math.PI * 2;
     const states = new WeakMap();
-    // m: {shape, w, h, curve, wave, tilt, glow}
     const SHAPES = { grin: { w: 12, h: 9, curve: 3 }, bean: { w: 14, h: 7, curve: 1 }, cat: { w: 12, h: 8, curve: 1, cat: 1 }, round: { w: 8, h: 12, curve: 0 }, zig: { w: 13, h: 8, curve: 2, zig: 1 } };
     function mouth(c, x, y, m, teeth, inner, t) {
       const N = 22, W = m.w, top = [], bot = [];
@@ -1972,21 +2456,19 @@
       else if (teeth === 'needle') { for (let i = 3; i <= 19; i += 2) tri(top, i, 1, 3 + (i % 4) * 0.6); for (let i = 4; i <= 18; i += 2) tri(bot, i, 1, 2.4); }
       else if (teeth === 'gap') { box(top, 6, 3.4, 3.4); box(top, 15, 3, 2.6); box(bot, 11, 3.2, 2.6); }
       else if (teeth === 'one') box(top, 13, 4.4, 4.2);
-      else { // 小さく不揃い
+      else {
         for (const [i, hw, len] of [[4, 1, 2.2], [7, 1.5, 3.6], [11, 1, 1.8], [14, 1.5, 3], [18, 1, 2]]) tri(top, i, hw, len);
         for (const [i, hw, len] of [[6, 1, 1.8], [12, 1.5, 2.8], [17, 1, 1.6]]) tri(bot, i, hw, len);
       }
       c.restore();
       trace(); c.strokeStyle = m.glow || '#14070f'; c.lineWidth = 2.2; c.lineJoin = 'round'; c.stroke();
     }
-    // 頭：てっぺんが2つのこぶになった、横に張り出したあごを持つ形
     function headPath(c) {
       c.beginPath(); c.moveTo(0, -18);
       c.bezierCurveTo(4, -27, 17, -26, 16, -15); c.bezierCurveTo(22, -9, 24, 4, 22, 9);
       c.bezierCurveTo(19, 19, 8, 19, 0, 19); c.bezierCurveTo(-9, 19, -20, 18, -22, 8);
       c.bezierCurveTo(-24, 1, -20, -11, -15, -14); c.bezierCurveTo(-17, -25, -5, -27, 0, -18); c.closePath();
     }
-    // 胴体：肩が広く腰がくびれた短い胴
     function torsoPath(c) {
       c.beginPath(); c.moveTo(-11, -9); c.quadraticCurveTo(0, -13, 11, -9);
       c.quadraticCurveTo(13, -1, 7, 9); c.quadraticCurveTo(0, 14, -7, 9); c.quadraticCurveTo(-13, -1, -11, -9); c.closePath();
@@ -2008,12 +2490,11 @@
       else if (p === 'stars') { c.fillStyle = 'rgba(255,255,255,0.6)'; for (const [x, y, r] of [[-12, -12, 4], [12, -8, 3], [-14, 10, 2.6], [13, 12, 3.4]]) { c.beginPath(); for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, q = i % 2 ? r * 0.35 : r; c.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q); } c.fill(); } }
       if (v === 'galaxy') for (let i = 0; i < 14; i++) { c.fillStyle = `rgba(255,255,255,${0.35 + 0.65 * Math.abs(Math.sin(t * 2 + i * 1.3))})`; c.fillRect((i * 17 % 37) - 18, (i * 29 % 41) - 22, 1.7, 1.7); }
       if (v === 'jelly') { c.fillStyle = 'rgba(255,255,255,0.22)'; c.beginPath(); c.ellipse(3, 8, 9, 7, 0, 0, TAU); c.fill(); }
-      c.fillStyle = 'rgba(0,0,0,0.14)'; c.beginPath(); c.ellipse(0, 25, 26, 11, 0, 0, TAU); c.fill();   // やわらかい陰影
+      c.fillStyle = 'rgba(0,0,0,0.14)'; c.beginPath(); c.ellipse(0, 25, 26, 11, 0, 0, TAU); c.fill();
       c.fillStyle = 'rgba(255,255,255,0.28)'; c.beginPath(); c.ellipse(-9, -14, 6, 4, -0.6, 0, TAU); c.fill();
       c.restore();
       bodyPath(c); c.strokeStyle = '#000'; c.lineWidth = 3.2; c.stroke();
     }
-    // 表情の状態から口の形を決める
     function moodMouth(skin, mood, t, speed) {
       const m = Object.assign({}, SHAPES[skin.mouth] || SHAPES.grin);
       if (mood === 'surprised') { m.w *= 0.8; m.h *= 1.75; m.curve = 0; }
@@ -2024,7 +2505,6 @@
       else if (skin.expr === 'hum') { m.h *= 0.85 + Math.sin(t * 3) * 0.3; m.wave = 0.7; }
       return m;
     }
-    // 天井に頭がめり込まないよう、頭を下げる量（見た目だけ。当たり判定は半径18のまま）
     function headClearance(r) {
       if (!World.level) return 0;
       let push = 0;
@@ -2035,7 +2515,6 @@
       }
       return Math.min(16, push);
     }
-    // 短い脚：ひざを曲げながら足先まで
     function leg(c, hx, hy, fx, fy, bend, color) {
       const kx = (hx + fx) / 2 + bend, ky = (hy + fy) / 2;
       c.lineCap = 'round'; c.lineJoin = 'round';
@@ -2060,21 +2539,17 @@
       if (dt > 0) {
         if (s.vy > 260 && Math.abs(r.vy) < 90) s.land = 0.22;
         s.vy = r.vy; s.land = Math.max(0, s.land - dt);
-        // 攻撃を受けた瞬間：衝撃方向へ傾き、空中なら一回転
         if (r.hurtAt !== undefined && r.hurtAt !== s.hurtSeen) {
           s.hurtSeen = r.hurtAt;
           const dir = Math.sign(r.hurtKx || -r.facing) || 1;
           s.av += dir * 11; s.spin = Math.abs(r.hurtKx || 0) > 250 ? 0.45 : 0; s.spinDir = dir;
         }
-        // 高速移動で後ろへ傾く。空中でぶら下がると、つかんだ方向に体が向く
         let target = clamp(-r.vx / 2200, -0.45, 0.45);
         if (grip && !r.grounded) target = clamp(Math.atan2(grip.x - r.x, Math.max(40, r.y - grip.y)) * 0.6 - r.vx / 5000, -0.6, 0.6);
         s.av += (target - s.ang) * 130 * dt; s.av *= Math.pow(0.002, dt); s.ang = clamp(s.ang + s.av * dt, -1, 1);
-        // 脚は胴より遅れて付いてくる
         const k = Math.min(1, 7 * dt);
         s.lx = lerp(s.lx, r.grounded ? 0 : clamp(-r.vx * 0.016, -13, 13), k);
         s.ly = lerp(s.ly, r.grounded ? 0 : clamp(-r.vy * 0.012, -8, 5), k);
-        // 頭は腕の伸びる方向へ引かれる
         const mx = (r.arms.left.hx + r.arms.right.hx) / 2 - r.x, my = (r.arms.left.hy + r.arms.right.hy) / 2 - r.y;
         s.hx = lerp(s.hx, clamp(mx * 0.045, -4, 4), Math.min(1, 12 * dt));
         s.hy = lerp(s.hy, clamp(my * 0.03, -2.5, 2.5), Math.min(1, 12 * dt));
@@ -2087,15 +2562,16 @@
       let near = r.surprisedAt !== undefined && t - r.surprisedAt < 0.8;
       if (!near && World.level) near = huntersOf().some(h => dist(h.body.x, h.body.y, r.x, r.y) < 200);
       const mood = downed ? 'shiver' : hurt ? 'hurt' : near ? 'surprised' : 'calm';
-      let sy = 1 + Math.sin(t * 2.2) * 0.022;                                   // 呼吸
-      if (Math.abs(r.vy) > 140 && !r.grounded) sy += clamp(Math.abs(r.vy) / 2600, 0, 0.22);   // ジャンプで伸びる
-      if (s.land > 0) sy -= Math.sin((s.land / 0.22) * Math.PI) * 0.26;         // 着地で縮む
+      let sy = 1 + Math.sin(t * 2.2) * 0.022;
+      if (Math.abs(r.vy) > 140 && !r.grounded) sy += clamp(Math.abs(r.vy) / 2600, 0, 0.22);
+      if (s.land > 0) sy -= Math.sin((s.land / 0.22) * Math.PI) * 0.26;
       const run = r.grounded ? clamp(Math.abs(r.vx) / 200, 0, 1) : 0, f = r.facing < 0 ? -1 : 1;
+      const shopAcc = skin.shopAcc && window.ShopSystem ? window.ShopSystem.getAccessory(skin.shopAcc) : null;
+
       c.save(); c.translate(r.x, r.y);
       if (r.invuln > 0 && Math.floor(r.invuln * 12) % 2) c.globalAlpha *= 0.55;
       if (downed) c.translate(Math.sin(t * 46) * 1.2, 0);
       if (s.spin > 0) c.rotate(s.spinDir * TAU * (1 - s.spin / 0.45));
-      // 脚（胴の後ろ側）
       const legCol = skin.arm;
       for (const i of [-1, 1]) {
         const ph = s.run + (i > 0 ? Math.PI : 0);
@@ -2104,8 +2580,8 @@
         else { fx += s.lx + i * (r.vy < -200 ? -3 : 1); fy += s.ly + (r.vy < -250 ? 3 : 0); bend = i * (r.vy > 100 ? 7 : 2) - f * 2; }
         leg(c, i * 5 - s.ang * 8, 7, fx, fy - 3, bend, legCol); foot(c, fx, fy, f);
       }
-      // 胴体と頭（腰を軸に傾き・伸び縮み）
       c.translate(0, 8); c.rotate(s.ang + Math.sin(s.run * 2) * 0.05 * run); c.scale(1 / Math.sqrt(sy), sy); c.translate(0, -8);
+      if (shopAcc && shopAcc.slot === 'back') drawShopAccessory(c, shopAcc.id, 0, -2, 13, f, t);
       c.save(); if (s.down > 0) c.translate(0, s.down * 0.25); body(c, skin, t, hurt, torsoPath); c.restore();
       const bob = Math.abs(Math.sin(s.run)) * 2 * run;
       c.save(); c.translate(f * 2.5 + s.hx, -23 + s.hy - bob + s.down); if (s.down > 0) c.scale(1 + s.down / 90, 1 - s.down / 60);
@@ -2115,6 +2591,11 @@
       mouth(c, fx, 3, moodMouth(skin, mood, t, speed), skin.teeth, skin.eye, t);
       if (skin.expr === 'tongue' && mood === 'calm' && t % 4 < 1) { c.fillStyle = skin.eye; c.strokeStyle = '#000'; c.lineWidth = 1.6; c.beginPath(); c.ellipse(fx + 5, 12, 3.6, 4.6, -0.3, 0, TAU); c.fill(); c.stroke(); }
       drawAccessory(c, skin.acc, skin.accColor, 0, -12, 12, f);
+      if (shopAcc && shopAcc.slot !== 'back') {
+        const syOff = shopAcc.slot === 'overhead' ? -28 : shopAcc.slot === 'eyes' ? -6 : shopAcc.slot === 'face' ? 2 : -15;
+        const sxOff = (shopAcc.slot === 'eyes' || shopAcc.slot === 'face') ? f * 4 : 0;
+        drawShopAccessory(c, shopAcc.id, sxOff, syOff, 14, f, t);
+      }
       c.restore();
       c.restore();
     }
@@ -2127,10 +2608,23 @@
   class Runner {
     constructor(x, y, skin) {
       this.radius = 18; this.maxHealth = 100; this.skin = skin || DEFAULT_SKIN.runner;
+      this.mods = { max_hp: 0, hp_regen: 0, arm_reach: 0, arm_power: 0, grip_stability: 0, stamina_recovery: 0, fall_resist: 0, jump_boost: 0, move_speed: 0, escape_resist: 0 };
       this.arms = { left: this.createArm('left', -8, -4), right: this.createArm('right', 8, -4) };
       this.resetAt(x, y);
     }
     createArm(side, offX, offY) { return { side, shoulderOffX: offX, shoulderOffY: offY, hx: 0, hy: 0, ex: 0, ey: 0, gripping: false, gripX: 0, gripY: 0, maxLen: 132, l1: 66, l2: 66, pushForceX: 0, pushForceY: 0 }; }
+    applyMedals(mods) {
+      if (!mods) return;
+      this.mods = Object.assign({}, this.mods, mods);
+      this.maxHealth = Math.round(100 + (this.mods.max_hp || 0));
+      this.health = this.maxHealth;
+      const len = Math.round(132 * (1 + (this.mods.arm_reach || 0)));
+      for (const side of ['left', 'right']) {
+        this.arms[side].maxLen = len;
+        this.arms[side].l1 = len / 2;
+        this.arms[side].l2 = len / 2;
+      }
+    }
     resetAt(x, y) {
       this.x = x; this.y = y; this.vx = 0; this.vy = 0; this.health = this.maxHealth;
       this.grabResistance = 0; this.stumble = 0;
@@ -2149,12 +2643,13 @@
       this.release();
       if (GameState.netMode !== 'guest') {
         for (const actor of World.actors) if (actor.body && actor.body !== this && actor.body.arms)
-          for (const arm of Object.values(actor.body.arms)) if (arm.playerTarget && arm.playerTarget.body === this) this.grabResistance = (this.grabResistance || 0) + 0.6;
+          for (const arm of Object.values(actor.body.arms)) if (arm.playerTarget && arm.playerTarget.body === this) this.grabResistance = (this.grabResistance || 0) + 0.6 * (1 + (this.mods.escape_resist || 0));
       }
-      this.vy = Math.min(this.vy - (heldByOther ? 110 : 280), heldByOther ? -410 : -760);
-      if (Math.abs(ctrl.leanX) > 0.15) this.vx += Math.sign(ctrl.leanX) * 290;
+      const jb = 1 + (this.mods.jump_boost || 0);
+      this.vy = Math.min(this.vy - (heldByOther ? 110 : 280 * jb), heldByOther ? -410 : -760 * jb);
+      if (Math.abs(ctrl.leanX) > 0.15) this.vx += Math.sign(ctrl.leanX) * 290 * (1 + (this.mods.move_speed || 0) * 0.5);
       else if (Math.abs(ctrl.aimX - this.x) > 35) this.vx += Math.sign(ctrl.aimX - this.x) * 135;
-      this.grounded = false; this.coyoteTimer = 0; this.jumpCooldown = 0.2;
+      this.grounded = false; this.coyoteTimer = 0; this.jumpCooldown = 0.2 / (1 + (this.mods.stamina_recovery || 0));
       this.noiseLevel = Math.min(1, this.noiseLevel + 0.34);
       fx({ e: 'jump', x: this.x, y: this.y + 16 });
       return true;
@@ -2167,7 +2662,7 @@
         for (const k of level.keys) if (!k.collected) { const d = dist(this.x, this.y, k.x, k.y); if (d < bestD) { bestD = d; goalX = k.x; goalY = k.y; } }
       }
       let dH = dist(this.x, this.y, hunter.x, hunter.y);
-      if (this.blindUntil > GameState.time && dH > 170) dH = 9999;   // ブラックアウト中は遠くの鬼が見えない
+      if (this.blindUntil > GameState.time && dH > 170) dH = 9999;
       let moveX = Math.sign(goalX - this.x);
       const fleeing = dH < df.runnerFlee;
       if (fleeing) moveX = Math.sign(this.x - hunter.x) || 1;
@@ -2179,7 +2674,8 @@
     step(dt, ctrl, level, fx) {
       if (ctrl.jump) this.jumpBuffer = 0.22;
       if (this.jumpBuffer > 0) { this.jumpBuffer -= dt; if (this.tryJump(ctrl, fx)) this.jumpBuffer = 0; }
-      if (this.jumpCooldown > 0) this.jumpCooldown -= dt;
+      const recMul = 1 + (this.mods.stamina_recovery || 0);
+      if (this.jumpCooldown > 0) this.jumpCooldown -= dt * recMul;
       if (this.hitFlash > 0) this.hitFlash -= dt;
       if (this.invuln > 0) this.invuln -= dt;
       if (this.grounded) this.coyoteTimer = 0.22; else if (this.coyoteTimer > 0) this.coyoteTimer -= dt;
@@ -2188,11 +2684,13 @@
       this.groundTime = this.grounded ? this.groundTime + dt : 0;
       if (this.groundTime > 0.3) this.combo = 0;
       if (this.slow > 0) {
-        this.slow -= dt; ctrl = Object.assign({}, ctrl, { leanX: ctrl.leanX * 0.4 });
+        this.slow -= dt * (1 + (this.mods.escape_resist || 0));
+        ctrl = Object.assign({}, ctrl, { leanX: ctrl.leanX * (0.4 + Math.min(0.25, (this.mods.escape_resist || 0) * 0.6)) });
         this.vx *= Math.pow(0.12, dt); if (this.vy < 0) this.vy *= Math.pow(0.25, dt);
       }
       this.vy += 980 * dt;
-      if (Math.abs(ctrl.leanX) > 0.08) { this.vx += ctrl.leanX * (this.grounded ? 780 : 380) * dt; this.facing = Math.sign(ctrl.leanX); }
+      const ms = 1 + (this.mods.move_speed || 0);
+      if (Math.abs(ctrl.leanX) > 0.08) { this.vx += ctrl.leanX * (this.grounded ? 780 : 380) * ms * dt; this.facing = Math.sign(ctrl.leanX); }
       if (ctrl.leanY < -0.25) this.vy -= 220 * dt;
       if (ctrl.leanY > 0.25) this.vy += 280 * dt;
       this.vx *= Math.pow(this.grounded ? 0.12 : 0.74, dt);
@@ -2201,7 +2699,7 @@
       this.updateArm(this.arms.right, ctrl.rightHold, ctrl.aimX, ctrl.aimY, dt, level, fx);
       if (Math.abs(this.vx) > 35) this.facing = Math.sign(this.vx);
       else if (Math.abs(ctrl.aimX - this.x) > 15) this.facing = Math.sign(ctrl.aimX - this.x);
-      const speed = Math.hypot(this.vx, this.vy), cap = 1450 + Math.min(this.combo, 8) * 35;
+      const speed = Math.hypot(this.vx, this.vy), cap = (1450 + Math.min(this.combo, 8) * 35) * ms;
       if (speed > cap) { this.vx = (this.vx / speed) * cap; this.vy = (this.vy / speed) * cap; }
       this.x += this.vx * dt; this.y += this.vy * dt;
       this.collide(level.rects, fx);
@@ -2233,7 +2731,7 @@
           }
           arm.gripping = false;
           const sp = Math.hypot(this.vx, this.vy);
-          if (sp > 220 && !wasPlayerGrip) { const b = 1.14 + Math.min(this.combo, 8) * 0.012; this.vx *= b; this.vy *= b; }
+          if (sp > 220 && !wasPlayerGrip) { const b = 1.14 + Math.min(this.combo, 8) * 0.012 + (this.mods.grip_stability || 0) * 0.14; this.vx *= b; this.vy *= b; }
           this.airGrace = 1.2; fx({ e: 'release', x: arm.hx, y: arm.hy, fast: sp > 450 ? 1 : 0 });
         }
         arm.pushForceX = 0; arm.pushForceY = 0;
@@ -2254,9 +2752,10 @@
             }
           }
         }
+        const snapRad = 15 * (1 + (this.mods.grip_stability || 0) * 0.65);
         if (!arm.gripping) for (const r of level.rects) {
           const cp = closestPointOnRect(arm.hx, arm.hy, r);
-          if (Math.hypot(arm.hx - cp.x, arm.hy - cp.y) <= 15) {
+          if (Math.hypot(arm.hx - cp.x, arm.hy - cp.y) <= snapRad) {
             const tx = cp.x - sx, ty = cp.y - sy, td = Math.hypot(tx, ty) || 1;
             if (!nearTarget && ((tx / td) * dirX + (ty / td) * dirY) < 0.45) continue;
             arm.gripping = true; arm.gripX = cp.x; arm.gripY = cp.y; arm.hx = cp.x; arm.hy = cp.y;
@@ -2264,7 +2763,7 @@
               this.combo++; this.airGrace = 0;
               if (this.combo >= 2) fx({ e: 'combo', x: this.x, y: this.y - 40, n: this.combo });
             }
-            if (this.blast > 0 && !this.grounded) {   // 吹き飛び中につかむと勢いを殺して復帰
+            if (this.blast > 0 && !this.grounded) {
               this.blast = 0; this.vx *= 0.7; this.vy *= 0.7; fx({ e: 'recover', x: cp.x, y: cp.y });
             }
             this.noiseLevel = Math.min(1, this.noiseLevel + 0.16);
@@ -2276,7 +2775,7 @@
         if (arm.playerTarget && arm.playerTarget.status === 'alive') { arm.gripX = arm.playerTarget.body.x; arm.gripY = arm.playerTarget.body.y; }
         else if (arm.playerTarget) { arm.playerTarget = null; arm.gripping = false; return; }
         arm.hx = arm.gripX; arm.hy = arm.gripY;
-        const forceScale = arm.playerTarget ? 8 : 60;
+        const forceScale = (arm.playerTarget ? 8 : 60) * (1 + (this.mods.arm_power || 0));
         const forceX = (arm.gripX - arm.shoulderOffX - offX - this.x) * forceScale, forceY = (arm.gripY - arm.shoulderOffY - offY - this.y) * forceScale;
         arm.pushForceX = forceX; arm.pushForceY = forceY;
         this.vx += forceX * dt; this.vy += forceY * dt;
@@ -2299,7 +2798,14 @@
           this.x += nx * (this.radius - d); this.y += ny * (this.radius - d);
           const vn = this.vx * nx + this.vy * ny;
           if (vn < 0) {
-            if (vn < -340) { this.noiseLevel = Math.min(1, this.noiseLevel + 0.45); fx({ e: 'land', x: cp.x, y: cp.y, hard: vn < -700 ? 1 : 0 }); }
+            if (vn < -340) {
+              this.noiseLevel = Math.min(1, this.noiseLevel + 0.45);
+              if (vn < -960 && !this.isAi && this.invuln <= 0) {
+                const fallDmg = Math.max(0, Math.round((-vn - 960) * 0.025 * (1 - (this.mods.fall_resist || 0))));
+                if (fallDmg > 0) { this.health = Math.max(1, this.health - fallDmg); }
+              }
+              fx({ e: 'land', x: cp.x, y: cp.y, hard: vn < -700 ? 1 : 0 });
+            }
             this.vx -= vn * nx * 1.05; this.vy -= vn * ny * 1.05;
           }
           if (ny < -0.55) this.grounded = true;
@@ -2336,7 +2842,6 @@
       c.beginPath(); c.moveTo(sx, sy); c.lineTo(arm.ex, arm.ey); c.lineTo(arm.hx, arm.hy);
       c.strokeStyle = '#000'; c.lineWidth = 13; c.stroke();
       c.strokeStyle = color; c.lineWidth = 7.5; c.stroke();
-      // ふくらんだ前腕・ひじのこぶ・3本の爪
       c.beginPath(); c.moveTo(lerp(arm.ex, arm.hx, 0.3), lerp(arm.ey, arm.hy, 0.3)); c.lineTo(lerp(arm.ex, arm.hx, 0.8), lerp(arm.ey, arm.hy, 0.8));
       c.strokeStyle = '#000'; c.lineWidth = 15; c.stroke(); c.strokeStyle = color; c.lineWidth = 10; c.stroke();
       c.fillStyle = color; c.strokeStyle = '#000'; c.lineWidth = 2.5; c.beginPath(); c.arc(arm.ex, arm.ey, 5.5, 0, Math.PI * 2); c.fill(); c.stroke();
@@ -2348,8 +2853,9 @@
       c.beginPath(); c.arc(arm.hx, arm.hy, arm.gripping ? 8 : 6.5, 0, Math.PI * 2); c.fill(); c.stroke();
     }
   }
-// =========================================================================
-  // 10 HUNTERS (5 UPGRADED CLASSICS + 5 NEW HUNTERS)
+
+  // =========================================================================
+  // 10 HUNTERS
   // =========================================================================
   const KINDS = [
     { name: 'タックル',   roleTag: '接近・奇襲型', desc: '低く構えて影をまとい高速突進。体当たり24ダメージで弾き飛ばす。壁に激突すると影の衝撃波（半径125px）で瓦礫を撒き、直後に隙ができる。', sp: 'シャドウタックル', spCd: 3.4, prep: 0.3, tip: '赤い直線の予告を跳び越えるか、上へ逃げる。壁際に立たない。', speed: 1.04, move: 1.20, range: 215, dmg: 38, atkCd: 0.62, stats: [4, 3, 4], body: '#4a3552', arm: '#6b4d74', eye: '#ff9922' },
@@ -2366,15 +2872,12 @@
   const validKind = k => Number.isInteger(k) && k >= 0 && k < KINDS.length;
 
   // =========================================================================
-  // HUNTER ART — 見た目専用（当たり判定・能力には一切影響しない）
-  // ローカル座標: 原点=体の中心、+x=向いている方向、y=R が足元
+  // HUNTER ART
   // =========================================================================
   const HunterArt = (() => {
     const states = new WeakMap();
     const TAU = Math.PI * 2;
-    // 見た目の倍率（当たり判定は変えない）。順番は KINDS と同じ
     const SIZE = [1.45, 1.75, 1.55, 1.5, 1.7, 1.45, 1.6, 1.35, 1.4, 2.1];
-    // 足元を固定したまま拡大する
     const place = (c, h, f) => { const z = SIZE[h.kind]; c.translate(h.x, h.y + h.radius); c.scale(f * z, z); c.translate(0, -h.radius); };
     function anim(h) {
       let s = states.get(h);
@@ -2408,7 +2911,6 @@
     const shape = (c, pts, fill, lw = 3.5) => { path(c, pts); c.closePath(); c.fillStyle = fill; c.fill(); if (lw) { c.strokeStyle = '#000'; c.lineWidth = lw; c.stroke(); } };
     const line = (c, pts, w, color) => { path(c, pts); c.strokeStyle = color; c.lineWidth = w; c.stroke(); };
     const oval = (c, x, y, rx, ry, fill, rot = 0, lw = 3.5) => { c.beginPath(); c.ellipse(x, y, rx, ry, rot, 0, TAU); c.fillStyle = fill; c.fill(); if (lw) { c.strokeStyle = '#000'; c.lineWidth = lw; c.stroke(); } };
-    // 節ごとに細くなる手足
     function limb(c, pts, widths, color) {
       for (const pass of [0, 1]) for (let i = 0; i + 3 < pts.length; i += 2) {
         const w = widths[Math.min(i / 2, widths.length - 1)];
@@ -2427,7 +2929,6 @@
       }
     };
 
-    // ---------- 1. タックル：長い手足で這う ----------
     function tackle(c, a) {
       const { s, R } = a, low = s.chase * 9, sh = s.stop > 0 ? Math.sin(a.t * 38) * s.stop * 16 : 0;
       const hip = [-18 + sh * 0.4, 2 + low * 0.6], chest = [14 + sh + s.chase * 8, -12 + low];
@@ -2452,8 +2953,6 @@
       a.lamp(hx - 3, hy - 6, 1.8); a.lamp(hx + 7, hy - 6, 1.8);
       a.head(hx, hy - 1, 11);
     }
-
-    // ---------- 2. シュタイン：左右非対称の継ぎ接ぎ ----------
     function stein(c, a) {
       const { s, R } = a, sway = Math.sin(s.walk * 0.7) * Math.min(1, s.speed / 90);
       for (const i of [-1, 1]) {
@@ -2466,8 +2965,8 @@
       jointed(c, -24, -18, small[0], small[1], 36, 1, [9, 7], a.body);
       oval(c, small[0], small[1], 7, 8, a.arm);
       shape(c, [-30, -20, -20, -34, -2, -28, 14, -44, 38, -36, 44, -12, 26, 14, -16, 18, -32, 4], a.body, 4);
-      shape(c, [8, -40, 36, -34, 40, -20, 20, -16], a.arm);          // 大きい側の装甲
-      shape(c, [-28, -8, -10, -14, -6, 8, -24, 6], '#595d52');       // 継ぎ当て
+      shape(c, [8, -40, 36, -34, 40, -20, 20, -16], a.arm);
+      shape(c, [-28, -8, -10, -14, -6, 8, -24, 6], '#595d52');
       line(c, [-22, -26, -6, -12, 4, 2, 0, 16], 2.5, '#0b0b0b');
       for (let n = 0; n < 5; n++) { const x = -20 + n * 5.6, y = -24 + n * 8.6; line(c, [x - 4, y + 4, x + 5, y - 4], 2.5, '#b9b79a'); }
       for (const [x, y] of [[14, -34], [32, -28], [-24, -2], [-12, 2]]) oval(c, x, y, 2.6, 2.6, '#22241f', 0, 1.5);
@@ -2480,8 +2979,6 @@
       for (let n = -1; n <= 1; n++) line(c, [big[0] + n * 8, big[1] - 12, big[0] + n * 9, big[1] - 3], 3, '#a9b06a');
       c.restore();
     }
-
-    // ---------- 3. スパイデー：人の腕と節のある脚 ----------
     function spidey(c, a) {
       const { s, R } = a, low = Math.min(1, s.speed / 220) * 10;
       const leg = (n, back) => {
@@ -2509,8 +3006,6 @@
       for (const [x, y, r] of [[-7, -3, 2.6], [0, -5, 1.8], [8, -2, 2.8], [-2, 2, 1.6], [6, 4, 1.6], [2, 9, 1.4]]) a.lamp(hx + x, hy + y, r);
       a.head(hx, hy, 14);
     }
-
-    // ---------- 4. ポリー：布と影 ----------
     function polly(c, a) {
       const { s, R } = a, float = Math.sin(a.t * 2.2) * 4 - 4, lag = clamp(-s.lag * a.f * 0.07, -26, 26);
       const born = a.cast < 0.35 ? a.cast / 0.35 : 1;
@@ -2543,8 +3038,6 @@
       a.lamp(hx + 4, float - 46, 1.8); a.lamp(hx + 11, float - 45, 1.4);
       a.head(hx, hy + float, 17);
     }
-
-    // ---------- 5. シャウト：頭の大半が口 ----------
     function shout(c, a) {
       const { s, R } = a, shake = s.chase > 0.3 && s.speed > 40 ? Math.sin(a.t * 47) * 3 * s.chase : 0, m = s.mouth;
       for (const i of [-1, 1]) {
@@ -2574,20 +3067,17 @@
       a.lamp(mx - 8, my - ry - 7, 2); a.lamp(mx + 9, my - ry - 6, 2.6);
       a.head(mx, my - ry - 2, 20);
     }
-
-    // ---------- 6. ブリンク：崩れる影 ----------
     function blink(c, a) {
       const { s, R } = a, prep = a.h.spWindup > 0, reform = a.cast < 0.6 ? 1 - a.cast / 0.6 : 0;
       const amp = prep ? 6 : 0.9 + reform * 16;
       const jit = n => [Math.sin(a.t * (prep ? 41 : 2.1) + n * 2.3) * amp, Math.cos(a.t * (prep ? 33 : 1.7) + n * 3.1) * amp * 0.7];
       const rim = '#3f5872';
-      // 隙間から漏れる光
       c.save(); c.globalAlpha *= 0.75; c.drawImage(glowSprite('#9fd8ff'), -26, -38, 52, 64);
       line(c, [-12, -13, -2, -8, 14, -15], 4, '#bfe8ff'); line(c, [-13, 7, 2, 3, 12, 9], 4, '#bfe8ff'); c.restore();
       const piece = (n, pts) => { const [dx, dy] = jit(n); c.save(); c.translate(dx, dy); shape(c, pts, a.body, 0); c.closePath(); c.strokeStyle = rim; c.lineWidth = 1.8; c.stroke(); c.restore(); };
       const walk = Math.sin(s.walk) * 10;
-      limb(c, [-6, 14, -18 - walk, 18, -10 - walk, R], [7, 4], a.body);            // 長い脚
-      limb(c, [8, 15, 12 + walk * 0.5, R - 2], [10], a.body);                       // 短い脚
+      limb(c, [-6, 14, -18 - walk, 18, -10 - walk, R], [7, 4], a.body);
+      limb(c, [8, 15, 12 + walk * 0.5, R - 2], [10], a.body);
       const long = a.hand(0, 40 + Math.sin(a.t * 1.8) * 3, R - 6), short = a.hand(1, -28, 2);
       { const g = jointed(c, -9, -12, short[0], short[1], 19, 1, [5, 4], a.body); fingers(c, short[0], short[1], g, 2, 8, 0.7, 3, a.body); }
       piece(1, [-13, 8, 1, 5, 13, 10, 9, 20, -3, 15, -11, 20]);
@@ -2602,8 +3092,6 @@
       a.lamp(-5, -9, 1.3); a.lamp(9, 3, 1.1);
       a.head(1, -38, 13);
     }
-
-    // ---------- 7. トラッカー：長い首と感覚器官 ----------
     function tracker(c, a) {
       const { s, R } = a, ch = s.chase;
       const sensing = a.h.senseTimer > 0 || a.h.state === 'SEARCH' || a.h.state === 'INVESTIGATE';
@@ -2635,8 +3123,6 @@
       arm(0);
       a.head(hx + 2, hy, 11);
     }
-
-    // ---------- 8. トラップマスター：背中の器官が開く ----------
     function trapMaster(c, a) {
       const { s, R } = a, t = a.cast;
       const bend = t < 0.3 ? 1 : t < 1.3 ? 1 - (t - 0.3) : 0, open = t < 1.0 ? 1 : Math.max(0, 1 - (t - 1.0) * 2.5), low = bend * 17;
@@ -2674,8 +3160,6 @@
       a.lamp(hx + 5, hy, 2); if (open > 0.5) { a.lamp(chest[0] - 24, chest[1] - 12, 2.4); a.lamp(chest[0] - 24, chest[1] + 16, 2.4); }
       a.head(hx, hy - 1, 12);
     }
-
-    // ---------- 9. スピードデーモン：前傾の高速体型 ----------
     function speedDemon(c, a) {
       const { s, R } = a, fast = a.h.boostTimer > 0 ? 1 : clamp((s.speed - 420) / 200, 0, 1);
       const sh = s.stop > 0 ? Math.sin(a.t * 40) * s.stop * 18 : 0, low = lerp(4, 13, fast), red = '#ff2a40';
@@ -2706,8 +3190,6 @@
       a.lamp(2 * k + sh, -18 + low, 1.8, red); a.lamp(hip[0], hip[1], 1.6, red);
       a.head(hx * k, hy - 1, 11);
     }
-
-    // ---------- 10. タイタン：岩の装甲 ----------
     function titan(c, a) {
       const { s, h, R } = a, mv = Math.min(1, s.speed / 80);
       const bob = Math.abs(Math.sin(s.walk * 0.55)) * 5 * mv, roll = Math.sin(s.walk * 0.55) * 0.06 * mv;
@@ -2742,7 +3224,6 @@
     }
 
     const DESIGNS = [tackle, stein, spidey, polly, shout, blink, tracker, trapMaster, speedDemon, titan];
-    // 壁に張り付いているときのスパイデーは体ごと傾ける
     function wallSide(h) {
       if (!World.level || Math.abs(h.vy) < 70) return 0;
       for (const side of [-1, 1]) {
@@ -2761,7 +3242,6 @@
       const a = {
         h, s, f, R, t: GameState.time, body: h.col('body'), arm: h.col('arm'), angry,
         cast: h.fxCastAt === undefined ? 99 : Math.max(0, GameState.time - h.fxCastAt),
-        // 攻撃中・つかみ中は実際の腕の位置、それ以外は固有の構え
         hand(i, rx, ry) {
           const g = h.rig && h.rig.arms[i === 0 ? 'right' : 'left'].gripping;
           return acting || g ? [(h.arms[i].hx - h.x) * f / SIZE[k], (h.arms[i].hy - h.y - R) / SIZE[k] + R] : [rx, ry];
@@ -2771,6 +3251,7 @@
         head(x, y, r) { head = [x, y, r]; }
       };
       const side = k === 2 ? wallSide(h) : 0, rot = side ? -side * f * 1.15 : 0;
+      const shopAcc = h.skin && h.skin.shopAcc && window.ShopSystem ? window.ShopSystem.getAccessory(h.skin.shopAcc) : null;
       c.save(); c.lineCap = 'round'; c.lineJoin = 'round';
       if (k === 8) for (let i = 0; i < s.trail.length; i++) {
         const [tx, ty] = s.trail[i];
@@ -2781,8 +3262,13 @@
       motion(c, h, a, k, R);
       if (k === 0 && h.lungeTimer > 0) c.globalAlpha *= 0.55;
       if (k === 3) c.globalAlpha *= 0.93;
+      if (shopAcc && shopAcc.slot === 'back') drawShopAccessory(c, shopAcc.id, -4, -10, 15, 1, GameState.time);
       DESIGNS[k](c, a);
       drawAccessory(c, h.skin.acc, h.skin.accColor, head[0], head[1], head[2], 1);
+      if (shopAcc && shopAcc.slot !== 'back') {
+        const yOff = shopAcc.slot === 'overhead' ? head[1] - head[2] * 1.1 : shopAcc.slot === 'eyes' ? head[1] - 2 : shopAcc.slot === 'face' ? head[1] + 4 : head[1] - head[2] * 0.35;
+        drawShopAccessory(c, shopAcc.id, head[0] + (shopAcc.slot === 'eyes' || shopAcc.slot === 'face' ? 3 : 0), yOff, head[2] * 1.05, 1, GameState.time);
+      }
       c.restore();
       s.glow = glow; s.rot = rot;
     }
@@ -2799,26 +3285,24 @@
       }
       c.restore();
     }
-    // 固有技ごとの発動モーション（wind: 予備動作の進み 0→1 ／ go: 発動直後 1→0）
     function motion(c, h, a, k, R) {
       const w = h.spWindup > 0 ? clamp(1 - h.spWindup / KINDS[k].prep, 0, 1) : 0;
       const go = a.cast < 0.45 ? 1 - a.cast / 0.45 : 0, t = GameState.time;
       const air = k === 9 && !h.grounded && a.cast < 1.4 && h.vy !== 0;
       if (!w && !go && !air) return;
       let sx = 1, sy = 1, rot = 0, dx = 0;
-      if (k === 0) { sy = 1 - w * 0.3; sx = 1 + w * 0.2 + go * 0.25; rot = go * 0.18; dx = -w * 10; }          // 這いつくばって溜め→伸びる
-      else if (k === 1) { sy = 1 + w * 0.18 - go * 0.28; sx = 1 - w * 0.08 + go * 0.24; rot = -w * 0.16 + go * 0.2; }  // のけぞって叩きつけ
-      else if (k === 2) { rot = -w * 0.4 + go * 0.22; dx = -w * 8 + go * 6; }                                  // 上体を起こして糸を吐く
-      else if (k === 3) { sx = 1 - w * 0.75 + go * 0.2; sy = 1 + w * 0.35; if (go) sx *= Math.max(0.25, Math.abs(Math.cos(a.cast * 22))); } // 細くなって消え、回転して現れる
-      else if (k === 4) { const p = w * 0.22 + go * 0.18; sx = sy = 1 + p; dx = Math.sin(t * 60) * (w + go) * 3; rot = -w * 0.18; }  // 膨らんで震え咆哮
-      else if (k === 5) { sy = 1 + w * 0.4 - go * 0.1; sx = 1 - w * 0.25 + go * 0.3; dx = Math.sin(t * 90) * w * 4; }  // 縦に伸びて崩れる
-      else if (k === 6) { rot = -w * 0.28 + go * 0.25; sy = 1 + w * 0.12; dx = go * 8; }                        // 首を反らして撃ち出す
-      else if (k === 7) { sy = 1 - w * 0.24; rot = w * 0.3 - go * 0.34; }                                      // かがんで投げ上げる
-      else if (k === 8) { rot = w * 0.3 + go * 0.2; dx = Math.sin(t * 80) * w * 2.5 - w * 7; sy = 1 - w * 0.12; }      // 前傾で震えて急発進
-      else if (k === 9) { if (air) { sy = 1.14; sx = 0.92; rot = h.vy > 0 ? 0.26 : -0.14; } else { sy = 1 - w * 0.28; sx = 1 + w * 0.2; } } // 深く沈んで跳躍
+      if (k === 0) { sy = 1 - w * 0.3; sx = 1 + w * 0.2 + go * 0.25; rot = go * 0.18; dx = -w * 10; }
+      else if (k === 1) { sy = 1 + w * 0.18 - go * 0.28; sx = 1 - w * 0.08 + go * 0.24; rot = -w * 0.16 + go * 0.2; }
+      else if (k === 2) { rot = -w * 0.4 + go * 0.22; dx = -w * 8 + go * 6; }
+      else if (k === 3) { sx = 1 - w * 0.75 + go * 0.2; sy = 1 + w * 0.35; if (go) sx *= Math.max(0.25, Math.abs(Math.cos(a.cast * 22))); }
+      else if (k === 4) { const p = w * 0.22 + go * 0.18; sx = sy = 1 + p; dx = Math.sin(t * 60) * (w + go) * 3; rot = -w * 0.18; }
+      else if (k === 5) { sy = 1 + w * 0.4 - go * 0.1; sx = 1 - w * 0.25 + go * 0.3; dx = Math.sin(t * 90) * w * 4; }
+      else if (k === 6) { rot = -w * 0.28 + go * 0.25; sy = 1 + w * 0.12; dx = go * 8; }
+      else if (k === 7) { sy = 1 - w * 0.24; rot = w * 0.3 - go * 0.34; }
+      else if (k === 8) { rot = w * 0.3 + go * 0.2; dx = Math.sin(t * 80) * w * 2.5 - w * 7; sy = 1 - w * 0.12; }
+      else if (k === 9) { if (air) { sy = 1.14; sx = 0.92; rot = h.vy > 0 ? 0.26 : -0.14; } else { sy = 1 - w * 0.28; sx = 1 + w * 0.2; } }
       c.translate(dx, R); c.rotate(rot); c.scale(sx, sy); c.translate(0, -R);
     }
-    // 選択画面用の静止サムネイル
     function portrait(cv, kind) {
       const h = new Hunter(0, 0, false, DEFAULT_SKIN.hunter, kind);
       h.facing = 1; h.vx = 0; h.vy = 0;
@@ -2835,6 +3319,7 @@
   class Hunter {
     constructor(x, y, waitInitially, skin, kind = 0, climb = false) {
       this.skin = skin || DEFAULT_SKIN.hunter;
+      this.mods = { max_hp: 0, hp_regen: 0, arm_reach: 0, arm_power: 0, grip_stability: 0, stamina_recovery: 0, fall_resist: 0, jump_boost: 0, move_speed: 0, escape_resist: 0 };
       this.arms = [{}, {}];
       this.setKind(kind);
       this.rig = null;
@@ -2844,6 +3329,15 @@
         for (const [side, off] of [['left', -14], ['right', 14]]) Object.assign(this.rig.arms[side], { shoulderOffX: off, shoulderOffY: -6, maxLen: 170, l1: 85, l2: 85 });
       }
       this.reset(x, y, waitInitially);
+    }
+    applyMedals(mods) {
+      if (!mods) return;
+      this.mods = Object.assign({}, this.mods, mods);
+      if (this.rig) {
+        this.rig.mods = Object.assign({}, this.mods);
+        const len = Math.round(170 * (1 + (this.mods.arm_reach || 0) * 0.65));
+        for (const side of ['left', 'right']) { this.rig.arms[side].maxLen = len; this.rig.arms[side].l1 = len / 2; this.rig.arms[side].l2 = len / 2; }
+      }
     }
     setKind(k) {
       this.kind = validKind(k) ? k : 0;
@@ -2866,7 +3360,7 @@
       if (this.rig) this.rig.resetAt(x, y);
     }
     speedMul() {
-      let m = this.type.speed;
+      let m = this.type.speed * (1 + (!this.isAi ? (this.mods.move_speed || 0) * 0.75 : 0));
       if (this.lungeTimer > 0) m *= 1.42;
       if (this.boostTimer > 0) m *= 1.52;
       if (this.fatigueTimer > 0) m *= 0.68;
@@ -2911,10 +3405,9 @@
     slash(angle, runners, fx, posAt = r => r) {
       if (this.attackCooldown > 0 || this.slashWindup > 0 || this.spWindup > 0) return;
       const T = this.type, df = this.isAi ? (AI_DIFFS[this.aiDiff] || AI_DIFFS.normal) : AI_DIFFS.normal;
-      const cdMul = (this.enrageTimer > 0 ? 0.8 : 1) * df.atkCdMul;
+      const cdMul = (this.enrageTimer > 0 ? 0.8 : 1) * df.atkCdMul / (1 + (!this.isAi ? (this.mods.stamina_recovery || 0) * 0.5 : 0));
       this.attackCooldown = T.atkCd * cdMul;
       if (this.kind === 9 && !this.isAi) {
-        // Titan's massive reach gets a readable 0.20s telegraph for human players too
         this.slashWindup = 0.20; this.slashAngle = angle;
         this.facing = Math.cos(angle) >= 0 ? 1 : -1;
         this.slashPending = { angle, runners, fx, posAt };
@@ -2945,13 +3438,16 @@
       }
     }
     damage(r, dmg, kx, ky, fx, k = this.kind) {
-      r.health = Math.max(0, r.health - dmg); r.vx += kx; r.vy += ky; r.hitFlash = 0.25; r.invuln = 0.35; r.combo = 0; r.release();
+      const resist = r.mods ? (r.mods.fall_resist || 0) : 0;
+      const finalDmg = Math.max(1, Math.round(dmg * (1 - resist)));
+      const kbScale = 1 - resist * 0.35;
+      r.health = Math.max(0, r.health - finalDmg);
+      r.vx += kx * kbScale; r.vy += ky * kbScale;
+      r.hitFlash = 0.25; r.invuln = 0.35; r.combo = 0; r.release();
       r.blast = 1.2;
-      fx({ e: 'hurt', x: r.x, y: r.y, kx, ky, dmg, k }, r);
+      fx({ e: 'hurt', x: r.x, y: r.y, kx: kx * kbScale, ky: ky * kbScale, dmg: finalDmg, k }, r);
     }
-    // 難易度に応じた追加技のダメージ
     power(base) { return Math.round(base * (this.isAi ? (AI_DIFFS[this.aiDiff] || AI_DIFFS.normal).dmgMul : 1)); }
-    // x の位置で y の近くにある床の高さ（なければ null）
     floorAt(level, x, y) {
       let best = null;
       for (const q of level.rects) if (x >= q.x && x <= q.x + q.w && q.y >= y - 24 && q.y <= y + 170 && (best === null || q.y < best)) best = q.y;
@@ -2980,7 +3476,8 @@
     }
     special(angle, level, runners, fx, cooldownScale = 1, posAt = r => r) {
       if (this.lungeCooldown > 0 || this.spWindup > 0) return;
-      this.lungeCooldown = this.type.spCd * cooldownScale;
+      const recScale = 1 / (1 + (!this.isAi ? (this.mods.stamina_recovery || 0) * 0.45 : 0));
+      this.lungeCooldown = this.type.spCd * cooldownScale * recScale;
       const ox = this.x, oy = this.y;
       this.facing = Math.cos(angle) >= 0 ? 1 : -1;
       const dur = this.type.prep;
@@ -3002,19 +3499,19 @@
       const { angle, level, runners, fx, posAt, wx, wy } = p;
       const c = Math.cos(angle), s = Math.sin(angle), ox = this.x, oy = this.y;
       let x2 = ox, y2 = oy;
-      const auth = GameState.netMode !== 'guest';   // 判定を持つのはホスト／オフラインだけ
+      const auth = GameState.netMode !== 'guest';
       const spawn = list => { if (auth && list.length) fx({ e: 'hz', list }); };
-      const slow = (r, t) => { r.slow = Math.max(r.slow, t); r.release(); fx({ e: 'slow', x: r.x, y: r.y, dur: t }, r); };
+      const slow = (r, t) => { const esc = r.mods ? (r.mods.escape_resist || 0) : 0; const d = t / (1 + esc * 0.8); r.slow = Math.max(r.slow, d); r.release(); fx({ e: 'slow', x: r.x, y: r.y, dur: d }, r); };
       const within = (x, y, rad) => runners.filter(r => { const rp = posAt(r); return dist(x, y, rp.x, rp.y) < rad; });
-      if (this.kind === 0) {          // シャドウタックル
+      if (this.kind === 0) {
         this.lungeTimer = 0.95; this.release(); this.dashDir = Math.sign(c) || this.facing;
         this.vx = c * 640; this.vy = s * 320 - 60;
-      } else if (this.kind === 1) {   // メガスマッシュ
+      } else if (this.kind === 1) {
         for (const r of within(ox, oy, 225)) if (r.invuln <= 0) this.damage(r, 34, Math.sign(r.x - ox || 1) * 500, -540, fx);
         const fy = this.floorAt(level, ox, oy + this.radius);
         if (fy !== null) spawn([-1, 1].map(d => ({ h: 'wave', k: 1, x: Math.round(ox + d * 50), y: fy, vx: d * 540, life: 0.75, dmg: this.power(18) })));
         this.recoverTimer = 0.45;
-      } else if (this.kind === 2) {   // スパイダーウェブ
+      } else if (this.kind === 2) {
         x2 = ox + c * 480; y2 = oy + s * 480;
         let best = null, t = 2;
         for (const r of runners) {
@@ -3023,23 +3520,23 @@
         }
         if (best) {
           const bp = posAt(best); x2 = bp.x; y2 = bp.y;
-          if (best.invuln <= 0) this.damage(best, this.power(8), Math.sign(ox - best.x || 1) * clamp((Math.abs(ox - best.x) - 130) * 2.2, 0, 460), -240, fx);   // 引き寄せ（体には密着させない）
+          if (best.invuln <= 0) this.damage(best, this.power(8), Math.sign(ox - best.x || 1) * clamp((Math.abs(ox - best.x) - 130) * 2.2, 0, 460), -240, fx);
           slow(best, 2.8);
         }
         if (auth) for (const q of [0.5, 1]) {
           const spot = this.findTrapSpot(lerp(ox, best ? x2 : ox + c * 260, q), lerp(oy, best ? y2 : oy + s * 260, q), level);
           if (spot) addTrap('web', spot.x, spot.y, this);
         }
-      } else if (this.kind === 3) {   // ポルターワープ
+      } else if (this.kind === 3) {
         const dest = this.findSafeWarp(ox, oy, angle, 280, level);
         this.x = dest.x; this.y = dest.y; this.vx = c * 110; this.vy = 0; this.release();
         x2 = this.x; y2 = this.y;
         for (const r of within(x2, y2, 150)) slow(r, 1.2);
         spawn([{ h: 'spin', k: 3, x: Math.round(x2), y: Math.round(y2), r: 155, delay: 0.32, life: 0.3, dmg: this.power(16) }]);
-      } else if (this.kind === 4) {   // アビスシャウト
+      } else if (this.kind === 4) {
         this.enrageTimer = 5.0; this.mouthOpenTimer = 0.8;
         spawn([{ h: 'ring', k: 4, x: Math.round(ox), y: Math.round(oy), r: 420, life: 0.55, dmg: this.power(10) }]);
-      } else if (this.kind === 5) {   // ブラックアウト
+      } else if (this.kind === 5) {
         this.recoverTimer = 0.22;
         const hands = [];
         for (const r of within(ox, oy, 520)) {
@@ -3047,16 +3544,16 @@
           hands.push({ h: 'hand', k: 5, x: Math.round(r.x), y: Math.round(r.y), r: 46, delay: 0.9, life: 0.4, dmg: this.power(16) });
         }
         spawn(hands);
-      } else if (this.kind === 6) {   // ブラッドトレース
+      } else if (this.kind === 6) {
         this.senseTimer = 5.0;
         spawn([-0.19, 0, 0.19].map(o => ({ h: 'dart', k: 6, x: Math.round(ox + c * 30), y: Math.round(oy - 8 + s * 30), vx: Math.round(Math.cos(angle + o) * 660), vy: Math.round(Math.sin(angle + o) * 660), life: 0.9, dmg: this.power(10) })));
-      } else if (this.kind === 7) {   // ベアトラップ
+      } else if (this.kind === 7) {
         const pts = p.pts || [];
         if (pts.length) { x2 = pts[0].x; y2 = pts[0].y; }
         spawn(pts.map((q, i) => ({ h: 'toss', k: 7, x: Math.round(ox), y: Math.round(oy - 20), tx: q.x, ty: q.y, delay: i * 0.07, life: 0.34 })));
-      } else if (this.kind === 8) {   // ハイパードライブ
+      } else if (this.kind === 8) {
         this.boostTimer = 3.0; this.fatigueTimer = 0; this.boom = true; this.tackleHitAt.clear();
-      } else if (this.kind === 9) {   // タイタンクエイク（跳躍→急降下）
+      } else if (this.kind === 9) {
         this.slam = 0.001; this.release(); this.grounded = false;
         this.vy = -720; this.vx = c * 330;
         for (const r of runners) { const dx = posAt(r).x - ox; if (Math.sign(dx) === this.facing && Math.abs(dx) < 420) { this.vx = dx / 1.3; break; } }
@@ -3064,7 +3561,6 @@
       }
       fx({ e: 'special', kind: this.kind, x: ox, y: oy, x2, y2 });
     }
-    // 技の継続効果（突進の接触・壁激突、急降下の着地、斬り抜け）
     skillTick(dt, level, runners, fx) {
       const auth = GameState.netMode !== 'guest', now = GameState.time;
       const spawn = list => { if (auth) fx({ e: 'hz', list }); };
@@ -3117,16 +3613,14 @@
     }
     climbStep(dt, ctrl, level, fx) {
       const g = this.rig;
-      let k = this.type.move * (this.lungeTimer > 0 ? 1.45 : 1);
+      let k = this.type.move * (this.lungeTimer > 0 ? 1.45 : 1) * (1 + (!this.isAi ? (this.mods.move_speed || 0) * 0.75 : 0));
       if (this.boostTimer > 0) k *= 1.48;
       if (this.fatigueTimer > 0) k *= 0.68;
       if (this.enrageTimer > 0) k *= 1.18;
       if (this.senseTimer > 0) k *= 1.16;
       if (this.spWindup > 0 || this.recoverTimer > 0 || this.slashWindup > 0) k *= 0.45;
       g.x = this.x; g.y = this.y; g.vx = this.vx; g.vy = this.vy;
-      // Polly (kind 3) glides slightly lighter in air without bypassing walls
       if (this.kind === 3 && !g.grounded && g.vy > 0) g.vy -= 260 * dt;
-      // Speedee during Hyper Drive or Titan have slightly heavier turn inertia
       let leanX = ctrl.leanX * k;
       if (this.boostTimer > 0 || this.kind === 9) leanX *= 0.85;
       g.step(dt, Object.assign({}, ctrl, { leanX }), level, fx);
@@ -3153,12 +3647,12 @@
       }
       const top = 395 * this.speedMul();
       const turnAccel = this.kind === 9 ? 4.5 : this.boostTimer > 0 ? 5.2 : 10;
-      if (this.slam > 0) { /* 急降下中は勢いを保つ */ }
+      if (this.slam > 0) { }
       else if (Math.abs(ctrl.leanX) > 0.1) { this.facing = Math.sign(ctrl.leanX); this.vx = lerp(this.vx, ctrl.leanX * top, Math.min(1, turnAccel * dt)); }
       else this.vx *= Math.pow(this.boostTimer > 0 ? 0.35 : 0.08, dt);
       if (this.slam <= 0 && (ctrl.jump || ctrl.leanY < -0.35)) {
         if (this.wallAhead(level, 20)) this.vy = lerp(this.vy, -390, Math.min(1, 10 * dt));
-        else if (this.grounded) { this.vy = -660; this.grounded = false; fx({ e: 'jump', x: this.x, y: this.y + 30 }); }
+        else if (this.grounded) { this.vy = -660 * (1 + (!this.isAi ? (this.mods.jump_boost || 0) * 0.65 : 0)); this.grounded = false; fx({ e: 'jump', x: this.x, y: this.y + 30 }); }
       }
       if (ctrl.leanY > 0.35) this.vy += 450 * dt;
       this.vy += (this.kind === 3 ? 680 : 880) * dt;
@@ -3184,7 +3678,6 @@
         this.lastKnownX = target.x + (this.aiDiff === 'extra' ? clamp(target.vx * 0.18, -90, 90) : 0);
         this.lastKnownY = target.y;
       }
-      // Tracker AI follows recent scent crumbs during SEARCH
       if (this.kind === 6 && !canSee && World.crumbs.length) {
         const latest = World.crumbs[World.crumbs.length - 1];
         if (latest && dist(this.x, this.y, latest.x, latest.y) < 520) {
@@ -3222,16 +3715,16 @@
         }
         if (this.state === 'CHASE' && canSee && this.lungeCooldown <= 0 && this.spWindup <= 0) {
           const use = [
-            d > 180 && d < 520, // 0 タックル
-            d < 200,            // 1 シュタイン
-            d > 190 && d < 460, // 2 スパイデー
-            d > 210 && d < 500, // 3 ポリー
-            d < 380,            // 4 シャウト
-            d < 460,            // 5 ブリンク
-            d > 150 && d < 620, // 6 トラッカー
-            this.grounded && d > 120 && d < 420, // 7 トラップマスター
-            d > 220 && d < 650, // 8 スピードデーモン
-            d < 380             // 9 タイタン
+            d > 180 && d < 520,
+            d < 200,
+            d > 190 && d < 460,
+            d > 210 && d < 500,
+            d < 380,
+            d < 460,
+            d > 150 && d < 620,
+            this.grounded && d > 120 && d < 420,
+            d > 220 && d < 650,
+            d < 380
           ][this.kind];
           if (use) this.special(Math.atan2(target.y - this.y, target.x - this.x), level, runners, fx, df.spCdScale);
         }
@@ -3253,7 +3746,7 @@
       const dx = tx - this.x, dy = ty - this.y;
       if (Math.abs(dx) > 12) this.facing = Math.sign(dx);
       const accel = this.kind === 9 ? 4.5 : this.boostTimer > 0 ? 5.2 : 7.5;
-      if (this.slam > 0) { /* 急降下中は勢いを保つ */ }
+      if (this.slam > 0) { }
       else if (sp > 0) this.vx = lerp(this.vx, Math.sign(dx) * Math.min(sp, Math.abs(dx) * 4), Math.min(1, accel * dt));
       else this.vx *= Math.pow(0.15, dt);
       const climbBoost = this.kind === 2 ? 1.25 : 1;
@@ -3368,12 +3861,15 @@
     const body = role === 'runner' ? new Runner(x, y, skin) : new Hunter(x, y, wait, skin, kind, playerHunterClimb);
     body.isAi = !!info.ai;
     body.aiDiff = validDiff(info.diff) ? info.diff : (GameState.aiDiff || 'normal');
-    return { id: info.id, name: info.name || '', role, ai: !!info.ai, skins: info.skins, body, status: 'alive', revive: 0,
+    if (!info.ai && window.ShopSystem && window.ShopSystem.ready) {
+      const mods = window.ShopSystem.computeStatMods(info.medals, isOnline());
+      body.applyMedals(mods);
+    }
+    return { id: info.id, name: info.name || '', role, ai: !!info.ai, skins: info.skins, medals: Array.isArray(info.medals) ? info.medals.slice(0, 3) : [], body, status: 'alive', revive: 0,
       input: null, seq: 0, inAt: 0, jc: 0, sc: 0, lc: 0, pj: false, ps: false, pl: false, atkVt: undefined,
       buf: [], trailT: 0, visOffX: 0, visOffY: 0, poseReady: false };
   }
 
-  // 各ステージの上空の空いた場所に足場を追加（逃走ルートの選択肢）。全端末で同じ結果になる
   function addRoutes(lv) {
     const bars = [], keep = [lv.spawn, lv.hunterSpawn, { x: lv.exitDoor.x + 35, y: lv.exitDoor.y + 75 }, ...lv.keys, ...lv.checkpoints, ...(lv.waypoints || [])];
     const clear = (x, y, w) => !lv.rects.some(r => x < r.x + r.w + 70 && x + w > r.x - 70 && y < r.y + r.h + 105 && y + 24 > r.y - 105)
@@ -3382,7 +3878,6 @@
       if (x - last < 520) continue;
       for (let y = 240; y < lv.height - 300; y += 30) {
         if (!clear(x, y, 160)) continue;
-        // 下の足場から腕とジャンプで届く高さにあること
         if (!lv.rects.some(r => r.y > y + 130 && r.y < y + 330 && r.x < x + 300 && r.x + r.w > x - 140)) continue;
         bars.push({ x, y, w: 160, h: 24, style: 'pipe', route: true }); last = x; break;
       }
@@ -3415,14 +3910,15 @@
 
   function soloRoster() {
     const role = GameState.soloRole, diff = GameState.aiDiff || 'normal', kind = GameState.soloHunterKind;
-    const mine = { id: 'me', name: '', role, kind: role === 'hunter' ? kind : undefined, skins: Profile.skins };
+    const eqMedals = window.ShopSystem ? window.ShopSystem.getEquippedMedals() : [];
+    const mine = { id: 'me', name: '', role, kind: role === 'hunter' ? kind : undefined, skins: Profile.skins, medals: eqMedals };
     return role === 'runner'
       ? [mine, { id: 'ai', role: 'hunter', kind, ai: true, diff, skins: cleanSkins(null) }]
       : [{ id: 'ai', role: 'runner', ai: true, diff, skins: cleanSkins(null) }, mine];
   }
   const versusRoster = () => [
-    { id: 'me', name: '1P', role: 'runner', skins: Profile.skins },
-    { id: 'p2', name: '2P', role: 'hunter', kind: GameState.soloHunterKind, skins: Profile.skins }
+    { id: 'me', name: '1P', role: 'runner', skins: Profile.skins, medals: window.ShopSystem ? window.ShopSystem.getEquippedMedals() : [] },
+    { id: 'p2', name: '2P', role: 'hunter', kind: GameState.soloHunterKind, skins: Profile.skins, medals: [] }
   ];
 
   function focusActor() {
@@ -3432,7 +3928,7 @@
   }
 
   // =========================================================================
-  // HAZARDS — 固有技の衝撃・飛び道具。発生イベント1回だけを送り、動きは各端末で同じ計算をする
+  // HAZARDS
   // =========================================================================
   function updateHazards(dt, auth) {
     const lv = World.level, src = huntersOf()[0];
@@ -3468,7 +3964,7 @@
           hit = d < r.radius + 9; close = d < r.radius + 55; kx = Math.sign(z.vx) * 260; ky = -180;
         } else if (z.h === 'spin') {
           hit = d < z.r; close = d < z.r + 90; kx = Math.sign(r.x - z.x || 1) * 520; ky = -380;
-        } else {   // burst / hand / rock : 出た瞬間だけ当たる
+        } else {
           hit = z.t < 0.16 && d < z.r + r.radius * 0.5; close = d < z.r + 80;
           kx = z.h === 'hand' ? 0 : Math.sign(r.x - z.x || 1) * 440; ky = z.h === 'hand' ? -220 : -420;
         }
@@ -3477,8 +3973,9 @@
           if (auth) {
             const fx = fxFor(src);
             src.body.damage(r, z.dmg, kx, ky, fx, z.k);
+            const esc = r.mods ? (r.mods.escape_resist || 0) : 0;
             const t = z.k === 4 ? 1.4 : z.k === 5 ? 1.6 : z.k === 3 ? 1.2 : z.k === 6 ? 1.0 : 0;
-            if (t) { r.slow = Math.max(r.slow, t); fx({ e: 'slow', x: r.x, y: r.y, dur: t }, r); }
+            if (t) { const dtSlow = t / (1 + esc * 0.8); r.slow = Math.max(r.slow, dtSlow); fx({ e: 'slow', x: r.x, y: r.y, dur: dtSlow }, r); }
           }
           if (z.h === 'dart') dead = true;
         } else if (close && !hit) z.near.set(r, 1);
@@ -3495,7 +3992,6 @@
     World.traps = World.traps.filter(t => !linked.includes(t));
     emit(owner, { e: 'hz', list: linked.map((t, i) => ({ h: 'burst', k: 7, x: t.x, y: t.y - 8, r: 62, delay: 0.22 + i * 0.1, life: 0.25, dmg: owner.body.power(10) })) });
   }
-  // 危険範囲は暗闇の上に描く（避けられるように常に見える）
   function drawHazards(c) {
     const TAU = Math.PI * 2;
     for (const z of World.hz) {
@@ -3507,7 +4003,7 @@
         c.globalAlpha = 0.35 + 0.45 * k; c.setLineDash([12, 9]);
         for (const o of z.k === 6 ? [-0.19, 0, 0.19] : [0]) line([z.x, z.y, z.x + Math.cos(z.a + o) * z.len, z.y + Math.sin(z.a + o) * z.len], z.k === 0 ? 8 : 3, z.k === 0 ? '#ff2a40' : col);
       } else if (z.delay > 0) {
-        if (z.h === 'hand' || z.h === 'rock') {   // 出現予告
+        if (z.h === 'hand' || z.h === 'rock') {
           c.globalAlpha = 0.85; c.setLineDash([7, 6]); circle(z.x, z.y, z.r, z.h === 'hand' ? '#d838ff' : '#e6b431', 3); c.setLineDash([]);
           c.globalAlpha = 0.22; c.fillStyle = z.h === 'hand' ? '#d838ff' : '#e6b431'; c.beginPath(); c.arc(z.x, z.y, z.r * clamp(1 - z.delay, 0.15, 1), 0, TAU); c.fill();
         } else if (z.h === 'spin' || z.h === 'burst') { c.globalAlpha = 0.7; c.setLineDash([7, 6]); circle(z.x, z.y, z.r, col, 3); }
@@ -3578,7 +4074,6 @@
         particles.text(ev.x, ev.y - 34, ev.by === myId ? 'HIT!' : `-${ev.dmg || 38}`, '#ff2a40', 30);
         if (ev.id === myId) { GameState.scareFlash = 0.26; GameState.glitchTimer = 0.18; addCameraShake(16); buzz(60); }
         else if (ev.by === myId) { addCameraShake(12); buzz(35); }
-        // 吹き飛ぶ向きへ広がる衝撃と、技ごとの色の破片
         const dir = Math.sign(ev.kx || 0), col = KINDS[ev.k] ? KINDS[ev.k].eye : '#ff2a40';
         particles.debris(ev.x, ev.y, 18, col, 420, dir); particles.debris(ev.x, ev.y + 10, 8, '#a89bb8', 260, dir);
         particles.ring(ev.x, ev.y, col, 60, 0.3);
@@ -3588,7 +4083,7 @@
       }
       case 'recover': particles.ring(ev.x, ev.y, '#45c8ff', 56, 0.3); if (mine) { particles.text(ev.x, ev.y - 34, 'RECOVER!', '#4ee47a', 24); audio.playCombo(4); addCameraShake(4); } break;
       case 'dodge': if (ev.id === myId) { particles.ring(ev.x, ev.y + 40, '#45c8ff', 74, 0.3); particles.burst(ev.x, ev.y + 40, 14, '#9fe8ff', 260, 3, 0.35); particles.text(ev.x, ev.y, 'DODGE!', '#45c8ff', 28); audio.playCombo(7); if (offline && GameState.netMode === 'solo') GameState.slowmo = 0.3; } break;
-      case 'impact': {   // 壁激突・着地・斬り抜けの衝撃
+      case 'impact': {
         const col = KINDS[ev.k].eye;
         particles.ring(ev.x, ev.y, col, ev.r, 0.4); particles.ring(ev.x, ev.y, '#ede6f2', ev.r * 0.6, 0.25);
         particles.debris(ev.x, ev.y, ev.r > 100 ? 34 : 10, ev.k === 9 ? '#8d877c' : '#a89bb8', ev.r > 100 ? 440 : 240);
@@ -3650,7 +4145,8 @@
     }
   }
   const fxFor = actor => (ev, target) => emit(actor, ev, target);
-// =========================================================================
+
+  // =========================================================================
   // SIMULATION (authoritative)
   // =========================================================================
   const IDLE = { leftHold: false, rightHold: false, aimX: 0, aimY: 0, leanX: 0, leanY: 0, jump: false, slash: false, lunge: false };
@@ -3708,7 +4204,6 @@
     }
   }
 
-  // Host-side two-way soft constraints. Players retain their own movement and wall grips.
   function solvePlayerInteractions(dt, level) {
     const actors = runnersOf().filter(a => a.status === 'alive');
     for (let i = 0; i < actors.length; i++) for (let j = i + 1; j < actors.length; j++) {
@@ -3736,10 +4231,10 @@
         const impulse = clamp((stretch * 22 + rel * 2.5) * dt / Math.sqrt(Math.max(1, holdingCount)), -18, 18);
         a.vx += nx * impulse * 0.8; a.vy += ny * impulse * 0.8;
         b.vx -= nx * impulse; b.vy -= ny * impulse;
-        // Struggling and anchoring to scenery weaken the grip, with a finite hold time.
         arm.holdAge = (arm.holdAge || 0) + dt;
         const anchored = Object.values(b.arms).some(q => q.gripping && !q.playerTarget);
-        b.grabResistance = Math.max(0, (b.grabResistance || 0) + (anchored ? 1.7 : 0.24) * dt + Math.max(0, stretch - 80) * dt * 0.003);
+        const escMul = 1 + (b.mods ? (b.mods.escape_resist || 0) : 0);
+        b.grabResistance = Math.max(0, (b.grabResistance || 0) + ((anchored ? 1.7 : 0.24) * dt + Math.max(0, stretch - 80) * dt * 0.003) * escMul);
         if (arm.holdAge > 3.5 || b.grabResistance > 1.5 || d > arm.maxLen + 85) {
           arm.gripping = false; arm.playerTarget = null; arm.holdAge = 0; b.grabResistance = 0;
         }
@@ -3781,7 +4276,6 @@
         h.atkVt = undefined;
       }
     }
-    // Traps update & trigger
     for (let i = World.traps.length - 1; i >= 0; i--) {
       const tr = World.traps[i];
       tr.ttl -= dt;
@@ -3791,10 +4285,13 @@
         if (a.status !== 'alive' || a.body.invuln > 0) continue;
         if (dist(a.body.x, a.body.y + 8, tr.x, tr.y) < hitRad) {
           const r = a.body;
-          r.slow = Math.max(r.slow, tr.kind === 'web' ? 2.0 : 2.2);
+          const esc = r.mods ? (r.mods.escape_resist || 0) : 0;
+          const slowDur = (tr.kind === 'web' ? 2.0 : 2.2) / (1 + esc * 0.85);
+          r.slow = Math.max(r.slow, slowDur);
           r.release();
           if (tr.kind === 'trap') {
-            r.health = Math.max(0, r.health - 18);
+            const dmg = Math.max(1, Math.round(18 * (1 - (r.mods ? (r.mods.fall_resist || 0) : 0))));
+            r.health = Math.max(0, r.health - dmg);
             r.hitFlash = 0.25; r.invuln = 0.35; r.vx *= 0.2;
           }
           const src = huntersOf()[0] || a;
@@ -3812,8 +4309,9 @@
       const r = a.body;
       if (a.status === 'down') {
         const helper = runnersOf().find(o => o.status === 'alive' && dist(o.body.x, o.body.y, r.x, r.y) < 70);
-        a.revive = helper ? a.revive + dt : Math.max(0, a.revive - dt);
-        if (a.revive >= 2) { a.status = 'alive'; a.revive = 0; r.health = 50; r.invuln = 2; emit(a, { e: 'revive', x: r.x, y: r.y }, r); }
+        const hRec = helper && helper.body.mods ? (helper.body.mods.stamina_recovery || 0) : 0;
+        a.revive = helper ? a.revive + dt * (1 + hRec * 0.5) : Math.max(0, a.revive - dt);
+        if (a.revive >= 2) { a.status = 'alive'; a.revive = 0; r.health = Math.round(r.maxHealth * 0.5); r.invuln = 2; emit(a, { e: 'revive', x: r.x, y: r.y }, r); }
         continue;
       }
       if (a.status !== 'alive') continue;
@@ -3821,11 +4319,15 @@
       for (const h of huntersOf()) {
         if (r.invuln <= 0 && dist(h.body.x, h.body.y, r.x, r.y) < h.body.radius + r.radius + 6) {
           const mul = h.ai ? (AI_DIFFS[h.body.aiDiff] || AI_DIFFS.normal).dmgMul : 1;
-          touched = true; r.health = Math.max(0, r.health - 62 * mul * dt); r.vx *= Math.pow(0.3, dt);
+          const resist = r.mods ? (r.mods.fall_resist || 0) : 0;
+          touched = true; r.health = Math.max(0, r.health - 62 * mul * (1 - resist * 0.7) * dt); r.vx *= Math.pow(0.3, dt);
           if (a.id === myId) { addCameraShake(1.5); GameState.glitchTimer = 0.08; }
         }
       }
-      if (!touched && r.health > 0) r.health = Math.min(r.maxHealth, r.health + 4.5 * dt);
+      if (!touched && r.health > 0) {
+        const regenRate = 4.5 + (r.mods ? (r.mods.hp_regen || 0) : 0);
+        r.health = Math.min(r.maxHealth, r.health + regenRate * dt);
+      }
 
       for (const k of lv.keys) if (!k.collected && dist(r.x, r.y, k.x, k.y) < 42) {
         k.collected = true; World.keys++;
@@ -3847,12 +4349,21 @@
 
   function finishRound(result) {
     World.over = result;
-    if (GameState.netMode === 'host') Net.endRound(result);
+    let hostRewards = null;
+    if (GameState.netMode === 'host') {
+      hostRewards = window.ShopSystem ? window.ShopSystem.computeOnlineRoundRewards(result) : null;
+      Net.endRound(result, hostRewards);
+      if (hostRewards && hostRewards[myId] && window.ShopSystem) {
+        window.ShopSystem.applyAuthorizedRoundReward(World.round, hostRewards[myId]);
+      }
+    } else if (GameState.netMode === 'solo' && window.ShopSystem) {
+      window.ShopSystem.grantSoloRoundReward(result);
+    }
     showRoundEnd(result);
   }
 
   // =========================================================================
-  // NETWORK: host-authoritative star, up to 6 players
+  // NETWORK
   // =========================================================================
   const SIGNAL_BROKERS = ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt'];
   const ICE = { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun1.l.google.com:19302' }, { urls: 'stun:stun.cloudflare.com:3478' }] };
@@ -3935,10 +4446,21 @@
       GameState.netMode = 'host'; myId = 'host';
       ext('ensureIdentity');
       const pref = prefRole === 'hunter' ? 'hunter' : 'runner';
-      this.lobby = { stage: GameState.stageIndex, aiKind: GameState.soloHunterKind, aiDiff: GameState.aiDiff || 'normal', players: [{ id: 'host', name: Profile.name, role: pref, kind: GameState.soloHunterKind, skins: Profile.skins, ping: 0, fid: ext('fid') || null }], playing: false };
+      const eqMedals = window.ShopSystem ? window.ShopSystem.getEquippedMedals() : [];
+      this.lobby = { stage: GameState.stageIndex, aiKind: GameState.soloHunterKind, aiDiff: GameState.aiDiff || 'normal', players: [{ id: 'host', name: Profile.name, role: pref, kind: GameState.soloHunterKind, skins: Profile.skins, medals: eqMedals, ping: 0, fid: ext('fid') || null }], playing: false };
       this.kind = kind;
       this.every(1000, () => this.hostHeartbeat());
       setOverlayState('LOBBY');
+    },
+    syncMyLoadout() {
+      const eqMedals = window.ShopSystem ? window.ShopSystem.getEquippedMedals() : [];
+      if (GameState.netMode === 'host' && this.lobby && this.lobby.players[0]) {
+        this.lobby.players[0].skins = Profile.skins;
+        this.lobby.players[0].medals = window.ShopSystem ? window.ShopSystem.sanitizeMedalList(eqMedals) : [];
+        this.broadcastLobby();
+      } else if (GameState.netMode === 'guest' && this.host) {
+        this.host.rel({ t: 'me', skins: Profile.skins, medals: eqMedals });
+      }
     },
     addGuest(link) {
       if (GameState.netMode !== 'host') return link.close();
@@ -3988,19 +4510,20 @@
       const roster = L.players.map(p => {
         let role = p.role === 'hunter' && hunters < MAX_HUNTERS ? 'hunter' : 'runner';
         if (role === 'hunter') hunters++;
-        return { id: p.id, name: p.name, role, kind: role === 'hunter' ? p.kind : undefined, skins: p.skins };
+        const validatedMedals = window.ShopSystem ? window.ShopSystem.sanitizeMedalList(p.medals) : [];
+        return { id: p.id, name: p.name, role, kind: role === 'hunter' ? p.kind : undefined, skins: p.skins, medals: validatedMedals };
       });
       if (!roster.some(p => p.role === 'runner')) { roster[roster.length - 1].role = 'runner'; hunters--; }
-      if (!hunters) roster.push({ id: 'ai', name: 'AI', role: 'hunter', kind: L.aiKind, diff: L.aiDiff || 'normal', ai: true, skins: cleanSkins(null) });
+      if (!hunters) roster.push({ id: 'ai', name: 'AI', role: 'hunter', kind: L.aiKind, diff: L.aiDiff || 'normal', ai: true, skins: cleanSkins(null), medals: [] });
       World.round++; this.roster = roster; this.events = []; this.relEvents = []; this.rtEvents = []; this.snapSeq = 0;
       loadStage(L.stage, roster);
       for (const l of this.links.values()) l.rel({ t: 'start', stage: L.stage, roster, round: World.round, you: l.id });
       setOverlayState('PLAYING');
     },
-    endRound(result) {
+    endRound(result, rewards) {
       this.sendSnapshot(true);
       this.lobby.playing = false;
-      this.broadcast({ t: 'end', result, round: World.round, a: snapshotActors() });
+      this.broadcast({ t: 'end', result, round: World.round, a: snapshotActors(), rewards });
     },
     backToLobby() {
       if (GameState.netMode !== 'host') return;
@@ -4053,11 +4576,12 @@
       this.host = link;
       ext('ensureIdentity');
       if (this.mqtt) { this.mqtt.close(); this.mqtt = null; }
-      link.rel({ t: 'hello', name: Profile.name, skins: Profile.skins, role: prefRole, fid: ext('fid') || null });
+      const eqMedals = window.ShopSystem ? window.ShopSystem.getEquippedMedals() : [];
+      link.rel({ t: 'hello', name: Profile.name, skins: Profile.skins, medals: eqMedals, role: prefRole, fid: ext('fid') || null });
       let pingTick = 0;
       this.every(500, () => {
         pingTick++;
-        if (myId === 'me' && (pingTick % 2 === 0)) link.rel({ t: 'hello', name: Profile.name, skins: Profile.skins, role: prefRole, fid: ext('fid') || null });
+        if (myId === 'me' && (pingTick % 2 === 0)) link.rel({ t: 'hello', name: Profile.name, skins: Profile.skins, medals: window.ShopSystem ? window.ShopSystem.getEquippedMedals() : [], role: prefRole, fid: ext('fid') || null });
         if (GameState.mode === 'PLAYING' || (pingTick % 2 === 0)) link.rt({ t: 'ping', c: nowS(), p: this.ping });
         if (nowS() - link.seen > 12 || (link.disconnectedAt && nowS() - link.disconnectedAt > 6.5)) this.lost(link);
       });
@@ -4077,7 +4601,7 @@
           World.actors = World.actors.filter(a => a.id !== link.id);
           if (this.roster) this.roster = this.roster.filter(a => a.id !== link.id);
           this.broadcast({ t: 'gone', id: link.id });
-          if (!huntersOf().length) { const info = { id: 'ai', name: 'AI', role: 'hunter', kind: this.lobby.aiKind, diff: this.lobby.aiDiff || 'normal', ai: true, skins: cleanSkins(null) }; World.actors.push(makeActor(info, 0)); this.roster.push(info); this.broadcast({ t: 'roster', roster: this.roster }); }
+          if (!huntersOf().length) { const info = { id: 'ai', name: 'AI', role: 'hunter', kind: this.lobby.aiKind, diff: this.lobby.aiDiff || 'normal', ai: true, skins: cleanSkins(null), medals: [] }; World.actors.push(makeActor(info, 0)); this.roster.push(info); this.broadcast({ t: 'roster', roster: this.roster }); }
           if (!runnersOf().length) this.backToLobby();
         }
         this.resetCountdown(); this.broadcastLobby();
@@ -4103,11 +4627,12 @@
           let name = cleanName(m.name) || 'P?';
           for (let n = 2; name === 'AI' || L.players.some(q => q.name === name); n++) name = (cleanName(m.name) || 'P?').slice(0, 8) + n;
           const fid = ext('validFid', m.fid) ? m.fid : null;
-          const p = { id: link.id, name, role, kind: -1, skins: cleanSkins(m.skins), ping: 0, fid };
+          const medals = window.ShopSystem ? window.ShopSystem.sanitizeMedalList(m.medals) : [];
+          const p = { id: link.id, name, role, kind: -1, skins: cleanSkins(m.skins), medals, ping: 0, fid };
           L.players.push(p);
           link.rel({ t: 'welcome', you: link.id });
           if (L.playing) {
-            const info = { id: p.id, name: p.name, role: 'runner', skins: p.skins, x: World.cp.x, y: World.cp.y - 10 };
+            const info = { id: p.id, name: p.name, role: 'runner', skins: p.skins, medals: p.medals, x: World.cp.x, y: World.cp.y - 10 };
             this.roster.push(info);
             const a = makeActor(info, runnersOf().length); a.body.invuln = 3; World.actors.push(a);
             link.rel({ t: 'start', stage: L.stage, roster: this.roster, round: World.round, you: link.id });
@@ -4122,6 +4647,8 @@
         if (m.t === 'me') {
           if (m.role === 'runner' || (m.role === 'hunter' && !L.players.some(q => q !== p && q.role === 'hunter'))) p.role = m.role;
           if (validKind(m.kind) || m.kind === -1) p.kind = m.kind;
+          if (m.skins) p.skins = cleanSkins(m.skins);
+          if (Array.isArray(m.medals) && window.ShopSystem) p.medals = window.ShopSystem.sanitizeMedalList(m.medals);
           if (m.fid && ext('validFid', m.fid)) p.fid = m.fid;
           this.broadcastLobby();
         }
@@ -4148,7 +4675,7 @@
       if (GameState.netMode !== 'guest' || link !== this.host) return;
       if (m.t === 'welcome') myId = m.you;
       else if (m.t === 'challenge') ext('respond', link, m);
-      else if (m.t === 'authok') link.rel({ t: 'hello', name: Profile.name, skins: Profile.skins, role: prefRole, fid: ext('fid') || null });
+      else if (m.t === 'authok') link.rel({ t: 'hello', name: Profile.name, skins: Profile.skins, medals: window.ShopSystem ? window.ShopSystem.getEquippedMedals() : [], role: prefRole, fid: ext('fid') || null });
       else if (m.t === 'denied') { this.leave(); setOverlayState('ONLINE'); setNetStatus('<b style="color:#ff2a40;">フレンド専用ルームです。</b> ホストにあなたのフレンドIDを登録してもらってください。'); ext('netFailed'); }
       else if (m.t === 'stamp') ext('stampShow', m.id, m.i);
       else if (m.t === 'freq') ext('onRoomFriendReq', m.fid, m.name);
@@ -4166,7 +4693,11 @@
         for (const ev of m.list) GuestSync.event(ev);
       } else if (m.t === 'end') {
         if (m.round !== World.round) return;
-        GuestSync.applyFinal(m.a); World.over = m.result; showRoundEnd(m.result);
+        GuestSync.applyFinal(m.a); World.over = m.result;
+        if (window.ShopSystem && m.rewards && m.rewards[myId]) {
+          window.ShopSystem.applyAuthorizedRoundReward(m.round, m.rewards[myId]);
+        }
+        showRoundEnd(m.result);
       } else if (m.t === 'roster') {
         for (const info of m.roster) if (!World.actors.some(a => a.id === info.id)) World.actors.push(makeActor(info, 0));
       } else if (m.t === 'gone') World.actors = World.actors.filter(a => a.id !== m.id);
@@ -4336,8 +4867,6 @@
   };
 
   const round1 = v => Math.round(v * 10) / 10;
-  // Target references are serialized as actor ids, not object pointers.
-  // Legacy peers can ignore the extra trailing snapshot fields.
   function snapshotActors() {
     const t = nowS();
     return World.actors.map(a => {
@@ -4357,7 +4886,7 @@
   }
 
   // =========================================================================
-  // GUEST: client-side prediction + reconciliation + Hermite interpolation
+  // GUEST SYNC
   // =========================================================================
   const hermite = (p0, v0, p1, v1, t, span) => {
     const t2 = t * t, t3 = t2 * t;
@@ -4703,7 +5232,6 @@
     if (e.button === 2) { Input.rightMouse = true; Input.lungeJustPressed = true; }
   });
   window.addEventListener('mouseup', e => { if (e.button === 0) Input.leftMouse = false; if (e.button === 2) Input.rightMouse = false; });
-  // Capture Space at document level (capture phase): buttons/canvas/overlays must not swallow jump input.
   document.addEventListener('keydown', e => {
     if ((e.code !== 'Space' && e.key !== ' ') || GameState.mode !== 'PLAYING') return;
     const el = document.activeElement;
@@ -4713,7 +5241,6 @@
   }, true);
   window.addEventListener('keydown', e => {
     const el = document.activeElement;
-    // Keep normal typing behavior inside text fields.
     if (el && /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) && el.type !== 'range' && el.type !== 'checkbox') return;
     if ((e.code === 'Space' || e.key === ' ') && GameState.mode === 'PLAYING') e.preventDefault();
     audio.init();
@@ -4914,8 +5441,6 @@
     if (k.KeyD || (solo && k.ArrowRight)) leanX = 1;
     if (k.KeyW || (solo && k.ArrowUp)) leanY = -1;
     if (k.KeyS || (solo && k.ArrowDown)) leanY = 1;
-    // Runner gets the press edge (its own jump buffer handles landing timing).
-    // Non-rig Hunter has no jump buffer, so allow Space held while grounded to trigger reliably.
     const hunterGroundJump = a.role === 'hunter' && !a.body.rig && Input.keys.Space && a.body.grounded;
     const c = { leftHold: Input.leftArmHold, rightHold: Input.rightArmHold, aimX: aim.x, aimY: aim.y, leanX, leanY,
       jump: Input.spaceJustPressed || hunterGroundJump, slash: Input.slashJustPressed, lunge: Input.lungeJustPressed };
@@ -4940,11 +5465,12 @@
     Input.p2Jump = Input.p2Slash = Input.p2Lunge = false;
     return c;
   }
-// =========================================================================
+
+  // =========================================================================
   // SCREENS / HUD / FPS BADGE / 10-HUNTER PICKER / PUBLIC NOTICE
   // =========================================================================
   const screens = {};
-  for (const n of ['TITLE', 'ONLINE', 'LOBBY', 'CUSTOM', 'SETTINGS', 'CONTROLS', 'CREDITS', 'CAUGHT', 'CLEAR', 'FRIENDS', 'HUNTERS', 'NOTICE']) screens[n] = $('screen-' + n.toLowerCase());
+  for (const n of ['TITLE', 'ONLINE', 'LOBBY', 'CUSTOM', 'SETTINGS', 'CONTROLS', 'CREDITS', 'CAUGHT', 'CLEAR', 'FRIENDS', 'HUNTERS', 'NOTICE', 'SHOP']) screens[n] = $('screen-' + n.toLowerCase());
   screens.PAUSE = $('screen-pause');
 
   function updateFpsVisibility() {
@@ -4964,6 +5490,7 @@
     if (mode === 'ONLINE' && !Net.mqtt) { $('btn-quick-match').disabled = false; $('btn-cancel-match').classList.add('hidden'); }
     updateTouchVisibility(); updateFpsVisibility(); placeToast();
     if (typeof Feat !== 'undefined') Feat.onMode(mode);
+    if (window.ShopSystem && mode === 'TITLE') window.ShopSystem.updateBadges();
     ext('mode', mode);
   }
   const togglePause = () => { if (GameState.mode === 'PLAYING') setOverlayState('PAUSED'); else if (GameState.mode === 'PAUSED') setOverlayState('PLAYING'); };
@@ -4981,7 +5508,6 @@
   function setNetStatus(html) { $('net-status-box').innerHTML = html; }
   function lobbyNote(text) { $('lobby-note').textContent = text; renderLobby(); }
 
-  // Populate 10 stage buttons dynamically for Title and Lobby
   function buildStageButtons() {
     const titleRow = document.querySelector('#screen-title .stage-select-row');
     const lobbyRow = document.querySelector('#screen-lobby .stage-select-row');
@@ -5098,7 +5624,9 @@
     for (const p of L.players) {
       const row = document.createElement('div'); row.className = 'lobby-row';
       const dot = document.createElement('i'); dot.style.background = p.skins[p.role].eye;
-      const nm = document.createElement('b'); nm.textContent = p.name + (p.id === myId ? '（あなた）' : '') + (p.id === 'host' ? ' ★' : '');
+      const nm = document.createElement('b');
+      const mCount = Array.isArray(p.medals) && p.medals.length ? ` [🎖${p.medals.length}]` : '';
+      nm.textContent = p.name + (p.id === myId ? '（あなた）' : '') + (p.id === 'host' ? ' ★' : '') + mCount;
       const role = document.createElement('span'); role.textContent = p.role === 'hunter' ? `鬼: ${validKind(p.kind) ? KINDS[p.kind].name : 'おまかせ'}` : '逃げる'; role.className = 'role-tag ' + p.role;
 
       let fCell;
@@ -5185,8 +5713,9 @@
     setText('hud-stage-name', lv.name);
     setText('hud-keys-text', `KEYS: ${World.keys} / ${lv.keys.length}  |  EXIT: ${World.door ? 'UNLOCKED' : 'LOCKED'}`);
     const rb = mine.role === 'runner' ? mine : runnersOf()[0];
-    $('hud-health-fill').style.width = rb ? `${clamp(rb.body.health, 0, 100)}%` : '0%';
-    setText('hud-meter-name', mine.role === 'hunter' ? 'PREY VITALITY' : 'VITALITY');
+    const hpPct = rb ? clamp((rb.body.health / (rb.body.maxHealth || 100)) * 100, 0, 100) : 0;
+    $('hud-health-fill').style.width = `${hpPct}%`;
+    setText('hud-meter-name', mine.role === 'hunter' ? 'PREY VITALITY' : `VITALITY (${rb ? Math.round(rb.body.health) : 0}/${rb ? rb.body.maxHealth : 100})`);
     let danger = 'CLEAR', color = '#4ee47a';
     for (const h of huntersOf()) {
       const hb = h.body;
@@ -5264,6 +5793,7 @@
     $('btn-clear-lobby').classList.toggle('hidden', GameState.netMode !== 'host');
     setOverlayState(result);
     Feat.showResult(result);
+    if (window.ShopSystem) window.ShopSystem.renderRoundRewardBox(result);
   }
 
   // =========================================================================
@@ -5443,7 +5973,6 @@
   on('btn-clear-lobby', () => Net.backToLobby());
   for (const id of ['btn-quit-title', 'btn-caught-title', 'btn-clear-title']) on(id, toTitle);
 
-  // ---------- online ----------
   const inputRoomCode = $('input-room-code'), sdpLocal = $('sdp-local'), sdpRemote = $('sdp-remote');
   on('btn-quick-match', () => Net.quickMatch());
   on('btn-cancel-match', () => { Net.leave(); setOverlayState('ONLINE'); setNetStatus('中止しました。'); });
@@ -5466,7 +5995,6 @@
     lobbyNote(await shareText(text) ? '招待を送りました / コピーしました' : `番号 ${code} を友達に伝えてください`);
   });
 
-  // ---------- manual SDP fallback ----------
   const waitIce = pc => new Promise(res => {
     if (pc.iceGatheringState === 'complete') return res();
     pc.addEventListener('icegatheringstatechange', () => { if (pc.iceGatheringState === 'complete') res(); });
@@ -5521,7 +6049,6 @@
   });
   sdpLocal.addEventListener('click', () => sdpLocal.select());
 
-  // ---------- settings ----------
   const bindSetting = (id, key, type) => {
     const el = $(id);
     if (type === 'check') el.checked = Settings[key]; else el.value = Settings[key];
@@ -5550,7 +6077,7 @@
     if (!World.level || World.over) return false;
     const m = GameState.mode;
     if (m === 'PLAYING') return true;
-    return isOnline() && (m === 'PAUSED' || m === 'SETTINGS' || m === 'FRIENDS' || m === 'CONTROLS');
+    return isOnline() && (m === 'PAUSED' || m === 'SETTINGS' || m === 'FRIENDS' || m === 'CONTROLS' || m === 'SHOP');
   }
   function tick(now) {
     const dt = clamp((now - lastTime) / 1000, 0, 0.1);
@@ -5728,9 +6255,9 @@
       ctx.fillRect(0, Math.random() * VIEW_H, VIEW_W, 6 + Math.random() * 20);
     }
     if (GameState.scareFlash > 0) { ctx.fillStyle = `rgba(200, 10, 28, ${GameState.scareFlash * (Settings.fxLevel === 'low' ? 0.25 : 0.65)})`; ctx.fillRect(0, 0, VIEW_W, VIEW_H); }
-    const hp = f.role === 'runner' ? f.body.health : 100;
+    const hp = f.role === 'runner' ? f.body.health : 100, hpMax = f.role === 'runner' ? (f.body.maxHealth || 100) : 100;
     const tackleClose = f.role === 'runner' && huntersOf().some(h => h.body.kind === 0 && (h.body.lungeTimer > 0 || dist(f.body.x, f.body.y, h.body.x, h.body.y) < 420));
-    const threat = Math.max(f.role === 'runner' ? clamp((550 - (World.near || 9999)) / 550, 0, 0.25) : 0, clamp((100 - hp) / 140, 0, 0.45), tackleClose ? 0.2 : 0);
+    const threat = Math.max(f.role === 'runner' ? clamp((550 - (World.near || 9999)) / 550, 0, 0.25) : 0, clamp((hpMax - hp) / 140, 0, 0.45), tackleClose ? 0.2 : 0);
     if (threat > 0.02) {
       const g = ctx.createRadialGradient(VIEW_W / 2, VIEW_H / 2, VIEW_H * 0.22, VIEW_W / 2, VIEW_H / 2, Math.max(VIEW_W, VIEW_H) * 0.72);
       g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, `rgba(170, 8, 24, ${threat})`);
@@ -5872,7 +6399,7 @@
   function drawDarkness(sx, sy) {
     const f = focusActor(), near = World.near || 9999;
     const dim = f.role === 'runner' ? clamp((450 - near) / 450, 0, 0.08) : 0;
-    const blind = f.role === 'runner' ? clamp(((f.body.blindUntil || 0) - GameState.time) / 0.5, 0, 1) : 0;   // ブリンクの能力
+    const blind = f.role === 'runner' ? clamp(((f.body.blindUntil || 0) - GameState.time) / 0.5, 0, 1) : 0;
     lightCtx.setTransform(0.5, 0, 0, 0.5, 0, 0);
     lightCtx.globalCompositeOperation = 'source-over';
     lightCtx.clearRect(0, 0, VIEW_W, VIEW_H);
@@ -5922,12 +6449,12 @@
     }
     render();
     if (GameState.mode === 'CUSTOM') drawPreview();
+    if (window.ShopSystem && GameState.mode === 'SHOP') window.ShopSystem.drawPreview();
     requestAnimationFrame(frame);
   }
 
   // =========================================================================
   // BEGINNER ASSIST / ESCAPE COMBO / RESULTS / TUTORIAL
-  // コンボ・記録は各端末のイベントから集計するので追加の通信はありません
   // =========================================================================
   const Feat = (() => {
     const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
@@ -5935,7 +6462,6 @@
     const easy = () => touchUi() && Settings.scheme === 'easy';
     const root = canvas.parentElement;
 
-    // ---------- DOM ----------
     const comboBox = el('div', 'hidden'); comboBox.id = 'combo-hud';
     const comboNum = el('b'), comboLbl = el('span', '', 'ESCAPE COMBO'), comboScore = el('small'), comboBar = el('i');
     comboBox.append(comboNum, comboLbl, comboScore, comboBar);
@@ -5949,7 +6475,6 @@
     let calloutT = 0, hintT = 0, guideT = 0;
     function say(text, color = '#f5b942', dur = 1.1) { callout.textContent = text; callout.style.color = color; callout.classList.remove('hidden'); calloutT = dur; }
 
-    // ---------- 見渡し ----------
     const peek = { x: 0, y: 0, tx: 0, ty: 0, touchId: null, sx: 0, sy: 0 };
     lookBtn.addEventListener('touchstart', e => { e.preventDefault(); audio.init(); const t = e.changedTouches[0]; peek.touchId = t.identifier; peek.sx = t.clientX; peek.sy = t.clientY; peek.tx = peek.ty = 0; lookBtn.classList.add('active-touch'); }, { passive: false });
     window.addEventListener('touchmove', e => { if (peek.touchId !== null) for (const t of e.changedTouches) if (t.identifier === peek.touchId) { peek.tx = clamp((t.clientX - peek.sx) * 4 * Settings.sens, -460, 460); peek.ty = clamp((t.clientY - peek.sy) * 3 * Settings.sens, -280, 280); } }, { passive: true });
@@ -5964,7 +6489,6 @@
       const k = Math.min(1, 9 * dt); peek.x = lerp(peek.x, peek.tx, k); peek.y = lerp(peek.y, peek.ty, k);
     }
 
-    // ---------- 操作アシスト（入力だけを補助。物理は変えない） ----------
     let jumpWant = 0, guidePoint = null;
     function gripNear(body, aimX, aimY, tol) {
       const sx = body.x, sy = body.y - 4, max = body.arms.left.maxLen;
@@ -5997,7 +6521,6 @@
       return c;
     }
 
-    // ---------- 記録とコンボ ----------
     let run = newRun();
     function newRun() { return { time: 0, combo: 0, best: 0, score: 0, timer: 0, last: '', lastPos: null, lastGrip: null, idle: 0, dodges: 0, close: 0, hits: 0, respawns: 0, maxSpeed: 0, skills: 0, dealt: 0, closeAt: 0, chase: 0, windT: 0, beatT: 0, finished: false }; }
     const myBody = () => { const a = me(); return a && a.role === 'runner' && a.status === 'alive' ? a.body : null; };
@@ -6006,7 +6529,6 @@
     function addCombo(type, pts) {
       const b = myBody(); if (!b) return;
       const moved = run.lastPos ? dist(b.x, b.y, run.lastPos.x, run.lastPos.y) : 999;
-      // その場の連打では増えない：移動していること、同じ動作の連続はより長く移動していることが必要
       if (type !== 'dodge' && type !== 'close' && moved < (run.last === type ? 240 : 110)) return;
       run.combo++; run.best = Math.max(run.best, run.combo); run.last = type; run.lastPos = { x: b.x, y: b.y }; run.timer = 3;
       run.score += Math.round(pts * (1 + run.combo * 0.2));
@@ -6017,7 +6539,6 @@
       if (tier) { say(tier[0], tier[1]); audio.playCombo(run.combo); particles.ring(b.x, b.y, tier[1], 60 + run.combo * 4, 0.35); if (Settings.fxLevel !== 'low') particles.burst(b.x, b.y, 10 + run.combo, tier[1], 260, 3.5, 0.45); }
     }
 
-    // ---------- 鬼との駆け引き ----------
     const COUNTER = ['⤴ 跳び越えるか上へ逃げる', '↔ 円の外へ。地割れはジャンプ', '↕ 線から外れる・壁の裏へ', '↔ 出現先の円から離れる', '▮ 壁の裏か、輪の外へ', '↔ 足元の印から離れる', '↕ 矢の線の間をすり抜ける', '⤴ 罠は跳び越える', '⤴ 通り抜ける瞬間にジャンプ', '↔ 着地予告の円から出る'];
     const WHIFF_WAIT = [0.9, 1.0, 0.8, 1.1, 1.1, 1.5, 1.0, 1.1, 3.4, 1.9];
     const WHIFF_STUN = [1.1, 1.2, 0.8, 0.9, 0, 0.9, 0.8, 0.8, 0, 1.4];
@@ -6082,7 +6603,6 @@
       }
     }
 
-    // ---------- 毎フレーム ----------
     function frame(dt) {
       if (!World.level) return;
       run.time += dt;
@@ -6092,7 +6612,7 @@
         run.maxSpeed = Math.max(run.maxSpeed, speed);
         if (run.timer > 0) {
           run.timer -= dt;
-          run.idle = b.grounded && Math.abs(b.vx) < 60 ? run.idle + dt : 0;
+          run.idle = b.grounded && Math.abs(b.vx) < 60 ? run.idle + dt :0;
           if (run.timer <= 0 || run.idle > 0.8) breakCombo(); else comboBar.style.width = `${clamp(run.timer / 3, 0, 1) * 100}%`;
         }
         if (speed > 720) {
@@ -6127,7 +6647,7 @@
       let text = '';
       if (b && Settings.guide && !Tut.active) {
         const t = touchUi();
-        if (b.health < 45) text = '体力が減っている。鬼から離れると回復する';
+        if (b.health < b.maxHealth * 0.45) text = '体力が減っている。鬼から離れると回復する';
         else if (b.blast > 0) text = '吹き飛び中に壁をつかむと立て直せる';
         else if (World.door) text = '出口が開いた！EXITの扉へ';
         else if (run.time < 25) text = t ? '「つかむ」を長押し → 離すと勢いよく飛ぶ' : '左クリック長押しで壁をつかむ → 引いて離すと飛ぶ';
@@ -6137,7 +6657,6 @@
       guide.textContent = text; guide.classList.toggle('hidden', !text);
     }
 
-    // ---------- 描画 ----------
     function drawWorld(c) {
       if (GameState.mode !== 'PLAYING') return;
       if (Settings.aimGuide && guidePoint) {
@@ -6147,7 +6666,6 @@
       Tut.draw(c);
     }
 
-    // ---------- リザルト ----------
     const fmtTime = s => `${Math.floor(s / 60)}:${(s % 60).toFixed(1).padStart(4, '0')}`;
     function parTime(lv) {
       let x = lv.spawn.x, y = lv.spawn.y, len = 0;
@@ -6211,7 +6729,6 @@
       }
     }
 
-    // ---------- チュートリアル ----------
     const Tut = (() => {
       const state = { active: false, step: 0, wait: 0, data: {}, level: null };
       const level = () => ({
@@ -6371,7 +6888,6 @@
       };
     })();
 
-    // ---------- メニュー ----------
     let controlsFromPause = false;
     const titleBtn = el('button', 'btn amber-btn', '🔰 チュートリアル（はじめての方はこちら）'); titleBtn.id = 'btn-tutorial'; titleBtn.type = 'button';
     document.querySelector('#screen-title .menu-panel').prepend(titleBtn);
@@ -6398,7 +6914,919 @@
     };
   })();
 
-  window.__grip = { Feat, World, Net, GameState, Settings, GuestSync, AI_DIFFS, KINDS, APP_VERSION };
+  // =========================================================================
+  // SHOP / MEDALS / ACCESSORIES / STAGE REWARDS / SAVE MIGRATION
+  // =========================================================================
+  const ShopSystem = (() => {
+    const SAVE_KEY = 'grip_shop_save_v1';
+    const previewRunner = new Runner(0, 0);
+    const SLOT_LABELS = { head: '頭', eyes: '目元', face: '顔・マスク', back: '背中', overhead: '頭上エフェクト' };
+
+    let config = null;
+    let medals = [];
+    let accessories = [];
+    let stageRewards = [];
+    const medalMap = new Map();
+    const accMap = new Map();
+    const stageRewardMap = new Map();
+
+    let ready = false;
+    let loadError = null;
+    let returnMode = 'TITLE';
+    let currentTab = 'medals';
+    let invFilter = 'all';
+    let previewAccId = null;
+    let pendingConfirm = null;
+    let lastRoundReward = null;
+    let lastClaimedRound = -1;
+    let feedbackMsg = { text: '', kind: '' };
+
+    function defaultSave(initCoins = 150) {
+      return {
+        version: 1,
+        coins: initCoins,
+        ownedMedals: [],
+        equippedMedals: [],
+        ownedAccessories: [],
+        equippedAccessory: null,
+        stageClearedRewards: {},
+        shopRotation: {
+          medalHourKey: null,
+          medalIds: [],
+          nextMedalRefreshAt: 0,
+          accCycleKey: null,
+          accIds: [],
+          nextAccRefreshAt: 0
+        },
+        purchaseHistory: [],
+        claimedRounds: {}
+      };
+    }
+
+    function loadAndMigrateSave() {
+      const raw = store.get(SAVE_KEY);
+      const base = defaultSave(config ? config.rewards.initialCoins : 150);
+      // 旧バージョン（grip_shop_save / Profile.skins.shopAcc）からの移行確認
+      const legacy = store.get('grip_shop_save');
+      const src = raw && typeof raw === 'object' ? raw : (legacy && typeof legacy === 'object' ? legacy : null);
+      if (src) {
+        base.coins = Number.isFinite(src.coins) && src.coins >= 0 ? Math.floor(src.coins) : base.coins;
+        if (Array.isArray(src.ownedMedals)) base.ownedMedals = [...new Set(src.ownedMedals.filter(id => typeof id === 'string'))];
+        if (Array.isArray(src.equippedMedals)) base.equippedMedals = [...new Set(src.equippedMedals.filter(id => base.ownedMedals.includes(id)))].slice(0, config ? config.maxEquipMedals : 3);
+        if (Array.isArray(src.ownedAccessories)) base.ownedAccessories = [...new Set(src.ownedAccessories.filter(id => typeof id === 'string'))];
+        if (typeof src.equippedAccessory === 'string' && base.ownedAccessories.includes(src.equippedAccessory)) base.equippedAccessory = src.equippedAccessory;
+        if (src.stageClearedRewards && typeof src.stageClearedRewards === 'object') {
+          for (const [k, v] of Object.entries(src.stageClearedRewards)) {
+            if (/^\d+$/.test(k) && v && typeof v.medalId === 'string') {
+              base.stageClearedRewards[k] = { medalId: v.medalId, claimedAt: Number(v.claimedAt) || Date.now() };
+              if (!base.ownedMedals.includes(v.medalId)) base.ownedMedals.push(v.medalId);
+            }
+          }
+        }
+        if (src.shopRotation && typeof src.shopRotation === 'object') {
+          base.shopRotation = Object.assign(base.shopRotation, src.shopRotation);
+        }
+        if (Array.isArray(src.purchaseHistory)) {
+          base.purchaseHistory = src.purchaseHistory.filter(h => h && typeof h.id === 'string').slice(0, 100);
+        }
+      }
+      store.set(SAVE_KEY, base);
+      return base;
+    }
+
+    let save = loadAndMigrateSave();
+    const persist = () => store.set(SAVE_KEY, save);
+
+    function syncProfileAccessory() {
+      const id = ready && save.equippedAccessory && accMap.has(save.equippedAccessory) ? save.equippedAccessory : null;
+      Profile.skins.runner.shopAcc = id;
+      Profile.skins.hunter.shopAcc = id;
+      saveProfile();
+      if (isOnline()) Net.syncMyLoadout();
+    }
+
+    function validateExternalData(cfg, mdlJson, accJson, stgJson) {
+      if (!cfg || !cfg.medalShop || !cfg.accessoryShop || !cfg.pvpStatCaps || !cfg.rewards) throw new Error('shop_config.json の形式が不正です。');
+      if (!mdlJson || !Array.isArray(mdlJson.medals)) throw new Error('medals.json に medals 配列がありません。');
+      if (!accJson || !Array.isArray(accJson.accessories)) throw new Error('accessories.json に accessories 配列がありません。');
+      if (!stgJson || !Array.isArray(stgJson.rewards)) throw new Error('stage_rewards.json に rewards 配列がありません。');
+
+      const shopMedals = mdlJson.medals.filter(m => m && m.shopEligible);
+      const rewardMedals = mdlJson.medals.filter(m => m && m.isStageReward);
+      if (shopMedals.length < 50) throw new Error(`medals.json のショップ販売メダルが不足しています（${shopMedals.length} / 50）。`);
+      if (rewardMedals.length < 10) throw new Error(`medals.json のステージ報酬メダルが不足しています（${rewardMedals.length} / 10）。`);
+      if (accJson.accessories.length < 30) throw new Error(`accessories.json のアクセサリー数が不足しています（${accJson.accessories.length} / 30）。`);
+      if (stgJson.rewards.length < 10) throw new Error(`stage_rewards.json のステージ報酬定義が不足しています（${stgJson.rewards.length} / 10）。`);
+
+      for (const m of mdlJson.medals) {
+        if (!m.id || !m.name || !m.statType || !Number.isFinite(m.effectAmount)) throw new Error(`メダルデータに必須項目が不足しています: ${m && m.id}`);
+      }
+      for (const a of accJson.accessories) {
+        if (!a.id || !a.name || !a.slot || !a.visual || !a.visual.type) throw new Error(`アクセサリーデータに必須項目が不足しています: ${a && a.id}`);
+      }
+    }
+
+    async function fetchJsonStrict(path) {
+      let res;
+      try {
+        res = await fetch(path, { cache: 'no-store' });
+      } catch (err) {
+        const isFile = location.protocol === 'file:';
+        throw new Error(`${path} の通信に失敗しました（${err.message}）。` + (isFile ? ' file:// 直開きではブラウザのセキュリティ制限(CORS)により外部JSONを読み込めません。ローカルWebサーバー経由で開いてください。' : ''));
+      }
+      if (!res.ok) throw new Error(`${path} の取得に失敗しました（HTTP ${res.status} ${res.statusText}）。`);
+      try {
+        return await res.json();
+      } catch (err) {
+        throw new Error(`${path} のJSON解析に失敗しました（${err.message}）。`);
+      }
+    }
+
+    async function initData() {
+      loadError = null;
+      ready = false;
+      try {
+        const [cfg, mdlJson, accJson, stgJson] = await Promise.all([
+          fetchJsonStrict('./items/shop_config.json'),
+          fetchJsonStrict('./items/medals.json'),
+          fetchJsonStrict('./items/accessories.json'),
+          fetchJsonStrict('./items/stage_rewards.json')
+        ]);
+        validateExternalData(cfg, mdlJson, accJson, stgJson);
+
+        config = cfg;
+        medals = mdlJson.medals;
+        accessories = accJson.accessories;
+        stageRewards = stgJson.rewards;
+        medalMap.clear(); accMap.clear(); stageRewardMap.clear();
+        for (const m of medals) medalMap.set(m.id, m);
+        for (const a of accessories) accMap.set(a.id, a);
+        for (const r of stageRewards) {
+          if (!medalMap.has(r.medalId)) throw new Error(`stage_rewards.json が存在しないメダル ${r.medalId} を参照しています。`);
+          stageRewardMap.set(r.stageIndex, r);
+        }
+
+        // セーブ再検証（ロードしたカタログに対して無効IDを掃除、初回コイン付与）
+        const hadSave = !!store.get(SAVE_KEY);
+        save = loadAndMigrateSave();
+        if (!hadSave) {
+          save.coins = Number.isFinite(cfg.rewards.initialCoins) ? cfg.rewards.initialCoins : 150;
+        }
+        save.ownedMedals = save.ownedMedals.filter(id => medalMap.has(id));
+        save.equippedMedals = save.equippedMedals.filter(id => save.ownedMedals.includes(id) && medalMap.has(id)).slice(0, cfg.maxEquipMedals || 3);
+        save.ownedAccessories = save.ownedAccessories.filter(id => accMap.has(id));
+        if (!accMap.has(save.equippedAccessory) || !save.ownedAccessories.includes(save.equippedAccessory)) save.equippedAccessory = null;
+        persist();
+
+        ready = true;
+        refreshLineupsIfNeeded(true);
+        syncProfileAccessory();
+        updateBadges();
+        if (GameState.mode === 'SHOP') renderShop();
+      } catch (err) {
+        ready = false;
+        loadError = err.message || '外部アイテムデータの読み込みに失敗しました。';
+        updateBadges();
+        if (GameState.mode === 'SHOP') renderShop();
+      }
+    }
+
+    function weightedSampleUnique(pool, count, weights) {
+      const available = pool.slice();
+      const picked = [];
+      while (picked.length < count && available.length > 0) {
+        let totalW = 0;
+        for (const item of available) totalW += Math.max(0.1, Number(weights[item.rarity] || 10));
+        let roll = Math.random() * totalW;
+        let idx = 0;
+        for (let i = 0; i < available.length; i++) {
+          roll -= Math.max(0.1, Number(weights[available[i].rarity] || 10));
+          if (roll <= 0) { idx = i; break; }
+        }
+        picked.push(available[idx]);
+        available.splice(idx, 1);
+      }
+      return picked.map(x => x.id);
+    }
+
+    function getHourlyKeyAndNext(nowMs) {
+      const interval = (config && config.medalShop && config.medalShop.refreshIntervalMs) || 3600000;
+      const bucket = Math.floor(nowMs / interval);
+      return { key: String(bucket), nextAt: (bucket + 1) * interval };
+    }
+
+    function getDaily2AmCycle(nowMs) {
+      const resetHour = (config && config.accessoryShop && Number.isFinite(config.accessoryShop.dailyResetHourLocal)) ? config.accessoryShop.dailyResetHourLocal : 2;
+      const d = new Date(nowMs);
+      const start = new Date(d.getFullYear(), d.getMonth(), d.getDate(), resetHour, 0, 0, 0);
+      if (d.getTime() < start.getTime()) start.setDate(start.getDate() - 1);
+      const next = new Date(start.getFullYear(), start.getMonth(), start.getDate() + 1, resetHour, 0, 0, 0);
+      return { key: `${start.getFullYear()}-${start.getMonth() + 1}-${start.getDate()}`, nextAt: next.getTime() };
+    }
+
+    function refreshLineupsIfNeeded(forceRender = false) {
+      if (!ready) return false;
+      const now = Date.now();
+      let changed = false;
+      const rot = save.shopRotation;
+
+      const hr = getHourlyKeyAndNext(now);
+      const validMdlIds = Array.isArray(rot.medalIds) && rot.medalIds.length === config.medalShop.slotCount && rot.medalIds.every(id => medalMap.has(id) && medalMap.get(id).shopEligible);
+      if (rot.medalHourKey !== hr.key || !validMdlIds || now >= (rot.nextMedalRefreshAt || 0)) {
+        const pool = medals.filter(m => m.shopEligible);
+        rot.medalIds = weightedSampleUnique(pool, config.medalShop.slotCount, config.medalShop.rarityWeights);
+        rot.medalHourKey = hr.key;
+        rot.nextMedalRefreshAt = hr.nextAt;
+        changed = true;
+      }
+
+      const day = getDaily2AmCycle(now);
+      const validAccIds = Array.isArray(rot.accIds) && rot.accIds.length === config.accessoryShop.slotCount && rot.accIds.every(id => accMap.has(id));
+      if (rot.accCycleKey !== day.key || !validAccIds || now >= (rot.nextAccRefreshAt || 0)) {
+        rot.accIds = weightedSampleUnique(accessories, config.accessoryShop.slotCount, config.accessoryShop.rarityWeights);
+        rot.accCycleKey = day.key;
+        rot.nextAccRefreshAt = day.nextAt;
+        changed = true;
+      }
+
+      if (changed) {
+        persist();
+        if (!forceRender && GameState.mode === 'SHOP') {
+          setFeedback('ショップの商品ラインナップが更新されました！', 'ok');
+          renderShop();
+        }
+      }
+      return changed;
+    }
+
+    function formatCountdown(ms) {
+      const s = Math.max(0, Math.floor(ms / 1000));
+      const h = Math.floor(s / 3600);
+      const m = Math.floor((s % 3600) / 60);
+      const sec = s % 60;
+      return h > 0
+        ? `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(sec).padStart(2, '0')}`
+        : `${String(m).padStart(2, '0')}:${String(sec).padStart(2, '0')}`;
+    }
+
+    function updateBadges() {
+      const cName = config ? config.currencyName : 'コイン';
+      const titleCoins = $('title-coins-pill');
+      if (titleCoins) {
+        titleCoins.textContent = loadError ? '⚠ データ読込エラー' : `🪙 ${save.coins} ${cName}`;
+        titleCoins.style.color = loadError ? '#ff6b7a' : '#ffe066';
+      }
+      const btnShop = $('btn-shop');
+      if (btnShop) {
+        btnShop.textContent = loadError ? '⚠ SHOP (外部データエラー)' : `🪙 SHOP & EQUIP (${save.coins} ${cName})`;
+      }
+      if ($('shop-coins')) {
+        $('shop-coins').textContent = `🪙 ${save.coins} ${cName}`;
+        $('shop-medal-count').textContent = `🎖 メダル ${save.ownedMedals.length} / ${medals.length || 60}`;
+        $('shop-equip-count').textContent = `装備中 ${save.equippedMedals.length} / ${(config && config.maxEquipMedals) || 3}`;
+        const acc = save.equippedAccessory ? accMap.get(save.equippedAccessory) : null;
+        $('shop-acc-status').textContent = `🎭 装飾: ${acc ? acc.name : 'なし'}`;
+      }
+    }
+
+    function setFeedback(text, kind = 'ok') {
+      feedbackMsg = { text, kind };
+      const el = $('shop-feedback');
+      if (!el) return;
+      el.textContent = text;
+      el.className = 'shop-msg' + (kind === 'err' ? ' err' : kind === 'ok' ? ' ok' : '');
+      el.classList.toggle('hidden', !text);
+    }
+
+    function formatEffect(m) {
+      if (m.unit === '%') return `${m.statLabel} +${Math.round(m.effectAmount * 1000) / 10}%`;
+      return `${m.statLabel} +${m.effectAmount}${m.unit}`;
+    }
+
+    function sanitizeMedalList(list) {
+      if (!ready || !Array.isArray(list)) return [];
+      const max = (config && config.maxEquipMedals) || 3;
+      const out = [];
+      for (const id of list) {
+        if (typeof id === 'string' && medalMap.has(id) && !out.includes(id)) out.push(id);
+        if (out.length >= max) break;
+      }
+      return out;
+    }
+
+    function computeStatMods(medalIds, enforcePvpCap = true) {
+      const totals = {
+        max_hp: 0, hp_regen: 0, arm_reach: 0, arm_power: 0,
+        grip_stability: 0, stamina_recovery: 0, fall_resist: 0,
+        jump_boost: 0, move_speed: 0, escape_resist: 0
+      };
+      if (!ready || !Array.isArray(medalIds)) return totals;
+      const clean = sanitizeMedalList(medalIds);
+      for (const id of clean) {
+        const m = medalMap.get(id);
+        if (m && Object.prototype.hasOwnProperty.call(totals, m.statType)) {
+          totals[m.statType] += Number(m.effectAmount) || 0;
+        }
+      }
+      const caps = (config && config.pvpStatCaps) || {};
+      for (const k of Object.keys(totals)) {
+        const cap = caps[k];
+        if (Number.isFinite(cap)) {
+          totals[k] = Math.min(totals[k], enforcePvpCap ? cap : cap * 1.15);
+        }
+      }
+      return totals;
+    }
+
+    function grantCoinsAndStageReward(stageIdx, isVictory, rewardInfo) {
+      if (!ready || !config) return null;
+      const { coinsEarned, reason, grantStageMedal } = rewardInfo;
+      let grantedMedal = null;
+      const key = String(stageIdx);
+
+      if (coinsEarned > 0) save.coins += coinsEarned;
+
+      if (grantStageMedal && !save.stageClearedRewards[key]) {
+        const sr = stageRewardMap.get(stageIdx);
+        if (sr && medalMap.has(sr.medalId)) {
+          save.stageClearedRewards[key] = { medalId: sr.medalId, claimedAt: Date.now() };
+          if (!save.ownedMedals.includes(sr.medalId)) save.ownedMedals.push(sr.medalId);
+          grantedMedal = medalMap.get(sr.medalId);
+          if (sr.firstClearBonusCoins > 0) {
+            save.coins += sr.firstClearBonusCoins;
+          }
+        }
+      }
+
+      persist();
+      updateBadges();
+      const firstBonus = grantedMedal && stageRewardMap.get(stageIdx) ? (stageRewardMap.get(stageIdx).firstClearBonusCoins || 0) : 0;
+      return {
+        coins: coinsEarned + firstBonus,
+        baseCoins: coinsEarned,
+        firstBonusCoins: firstBonus,
+        reason,
+        medal: grantedMedal,
+        alreadyClearedBefore: !grantedMedal && stageRewardMap.has(stageIdx) && !!save.stageClearedRewards[key]
+      };
+    }
+
+    function grantSoloRoundReward(result) {
+      if (!ready || !config || !World.level || World.level.tutorial) { lastRoundReward = null; return; }
+      const mine = me(); if (!mine) return;
+      const diffMul = (config.rewards.difficultyMultiplier && config.rewards.difficultyMultiplier[GameState.aiDiff]) || 1;
+      const clearedAsRunner = result === 'CLEAR' && mine.role === 'runner' && mine.status === 'escaped';
+      const wonAsHunter = result === 'CAUGHT' && mine.role === 'hunter';
+      let coins = 0, reason = '';
+      if (clearedAsRunner) {
+        coins = Math.round(config.rewards.stageClearRunnerCoins * diffMul);
+        reason = 'ステージクリア報酬';
+      } else if (wonAsHunter) {
+        coins = Math.round(config.rewards.hunterWinCoins * diffMul);
+        reason = '鬼勝利報酬';
+      } else {
+        coins = Math.round(config.rewards.runnerFailConsolationCoins * diffMul);
+        reason = 'プレイ報酬';
+      }
+      lastRoundReward = grantCoinsAndStageReward(GameState.stageIndex, clearedAsRunner, {
+        coinsEarned: coins,
+        reason,
+        grantStageMedal: clearedAsRunner
+      });
+    }
+
+    function computeOnlineRoundRewards(result) {
+      if (!ready || !config || !World.level || World.level.tutorial) return {};
+      const out = {};
+      const stageIdx = GameState.stageIndex;
+      for (const a of World.actors) {
+        if (a.ai) continue;
+        const escaped = a.role === 'runner' && a.status === 'escaped';
+        const hunterWin = a.role === 'hunter' && result === 'CAUGHT';
+        let coins = config.rewards.runnerFailConsolationCoins;
+        let reason = 'オンライン参加報酬';
+        if (escaped) {
+          coins = Math.round(config.rewards.stageClearRunnerCoins * 1.15);
+          reason = 'オンライン脱出成功報酬';
+        } else if (hunterWin) {
+          coins = Math.round(config.rewards.hunterWinCoins * 1.15);
+          reason = 'オンライン鬼勝利報酬';
+        }
+        out[a.id] = { stageIndex: stageIdx, coins, reason, stageClearEligible: escaped };
+      }
+      return out;
+    }
+
+    function applyAuthorizedRoundReward(roundNum, grant) {
+      if (!ready || !grant || lastClaimedRound === roundNum) return;
+      lastClaimedRound = roundNum;
+      lastRoundReward = grantCoinsAndStageReward(grant.stageIndex, !!grant.stageClearEligible, {
+        coinsEarned: Math.max(0, Math.min(2000, Math.floor(Number(grant.coins) || 0))),
+        reason: String(grant.reason || '試合報酬'),
+        grantStageMedal: !!grant.stageClearEligible
+      });
+    }
+
+    function renderRoundRewardBox(result) {
+      const targetId = result === 'CLEAR' ? 'clear-reward-box' : 'caught-reward-box';
+      const box = $(targetId);
+      if (!box) return;
+      box.textContent = '';
+      if (!ready || !lastRoundReward || GameState.netMode === 'local2p') return;
+
+      const r = lastRoundReward;
+      const cName = config ? config.currencyName : 'コイン';
+      const wrap = document.createElement('div');
+      wrap.className = 'clear-reward-card pop';
+
+      const coinLine = document.createElement('div');
+      coinLine.style.cssText = 'font-weight:900;font-size:14px;color:#ffe066;';
+      coinLine.textContent = `🪙 ${r.reason}: +${r.coins} ${cName}` + (r.firstBonusCoins ? `（初回ボーナス +${r.firstBonusCoins} 含む）` : '');
+      wrap.appendChild(coinLine);
+
+      if (r.medal) {
+        const m = r.medal;
+        const rm = config.rarityMeta[m.rarity] || { label: m.rarity, color: '#fff' };
+        const mHead = document.createElement('div');
+        mHead.style.cssText = 'margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,0.15);display:flex;align-items:center;gap:10px;';
+        const badge = makeMedalIcon(m);
+        const txt = document.createElement('div');
+        txt.innerHTML = `<div style="font-size:11px;font-weight:900;color:#4ee47a;">🎉 初回クリア報酬メダル獲得！</div>
+          <div style="font-size:14px;font-weight:900;color:#fff;">${m.name} <span style="font-size:10px;color:${rm.color}">[${rm.label}]</span></div>
+          <div style="font-size:11.5px;color:#d6cde2;">${formatEffect(m)} — ${m.description}</div>`;
+        mHead.append(badge, txt);
+        wrap.appendChild(mHead);
+        audio.playShopBuy();
+      } else if (result === 'CLEAR' && me() && me().role === 'runner' && me().status === 'escaped') {
+        const note = document.createElement('div');
+        note.style.cssText = 'margin-top:5px;font-size:11px;color:var(--text-dim);';
+        note.textContent = '※ このステージの初回クリア報酬メダルは取得済みです。';
+        wrap.appendChild(note);
+      }
+
+      box.appendChild(wrap);
+      lastRoundReward = null;
+    }
+
+    function makeMedalIcon(m) {
+      const d = document.createElement('div');
+      d.className = 'medal-icon-badge shape-' + (m.icon && m.icon.shape ? m.icon.shape : 'circle');
+      d.style.background = (m.icon && m.icon.bg) || '#2a1d36';
+      d.style.color = (m.icon && m.icon.fg) || '#ffe066';
+      const sp = document.createElement('span');
+      sp.textContent = (m.icon && m.icon.glyph) || '🎖';
+      d.appendChild(sp);
+      return d;
+    }
+
+    function askConfirmBuy(kind, id) {
+      if (!ready) return;
+      const item = kind === 'medal' ? medalMap.get(id) : accMap.get(id);
+      if (!item) return;
+      const already = kind === 'medal' ? save.ownedMedals.includes(id) : save.ownedAccessories.includes(id);
+      if (already) {
+        audio.playShopError();
+        setFeedback(`「${item.name}」は既に所持しています。`, 'err');
+        return;
+      }
+      if (save.coins < item.price) {
+        audio.playShopError();
+        setFeedback(`コインが足りません（必要: ${item.price} / 所持: ${save.coins}）。ステージをプレイして稼ごう！`, 'err');
+        return;
+      }
+      pendingConfirm = { kind, id };
+      const cName = config.currencyName;
+      const eff = kind === 'medal' ? `<div style="color:var(--toxic);font-weight:800;">効果: ${formatEffect(item)}</div>` : `<div style="color:#8fe3ff;font-weight:800;">装着位置: ${SLOT_LABELS[item.slot] || item.slot}（見た目専用）</div>`;
+      $('shop-confirm-body').innerHTML = `
+        <div style="font-size:16px;font-weight:900;color:#fff;margin-bottom:4px;">${item.name}</div>
+        ${eff}
+        <div style="font-size:12px;color:var(--text-dim);margin:4px 0;">${item.description}</div>
+        <div style="margin-top:8px;font-size:14px;color:#ffe066;font-weight:900;">価格: 🪙 ${item.price} ${cName}</div>
+        <div style="font-size:11px;color:var(--text-dim);">購入後の残高: ${save.coins - item.price} ${cName}</div>
+      `;
+      $('shop-confirm-modal').classList.remove('hidden');
+    }
+
+    function executeBuy() {
+      if (!pendingConfirm || !ready) return;
+      const { kind, id } = pendingConfirm;
+      pendingConfirm = null;
+      $('shop-confirm-modal').classList.add('hidden');
+      const item = kind === 'medal' ? medalMap.get(id) : accMap.get(id);
+      if (!item) return;
+
+      if (kind === 'medal') {
+        if (save.ownedMedals.includes(id)) return setFeedback('既に所持しています。', 'err');
+        if (save.coins < item.price) { audio.playShopError(); return setFeedback('コインが不足しています。', 'err'); }
+        save.coins -= item.price;
+        save.ownedMedals.push(id);
+      } else {
+        if (save.ownedAccessories.includes(id)) return setFeedback('既に所持しています。', 'err');
+        if (save.coins < item.price) { audio.playShopError(); return setFeedback('コインが不足しています。', 'err'); }
+        save.coins -= item.price;
+        save.ownedAccessories.push(id);
+        previewAccId = id;
+      }
+      save.purchaseHistory.unshift({ id, kind, name: item.name, price: item.price, at: Date.now() });
+      if (save.purchaseHistory.length > 100) save.purchaseHistory.length = 100;
+      persist();
+      audio.playShopBuy();
+      updateBadges();
+      setFeedback(`「${item.name}」を購入しました！`, 'ok');
+      renderShop();
+    }
+
+    function toggleEquipMedal(id) {
+      if (!ready || !save.ownedMedals.includes(id)) return;
+      const max = (config && config.maxEquipMedals) || 3;
+      const idx = save.equippedMedals.indexOf(id);
+      if (idx >= 0) {
+        save.equippedMedals.splice(idx, 1);
+        setFeedback(`「${medalMap.get(id).name}」を外しました。`, 'ok');
+      } else {
+        if (save.equippedMedals.length >= max) {
+          audio.playShopError();
+          return setFeedback(`装備枠がいっぱいです（最大${max}個）。先に他のメダルを外してください。`, 'err');
+        }
+        save.equippedMedals.push(id);
+        setFeedback(`「${medalMap.get(id).name}」を装備しました！`, 'ok');
+      }
+      persist();
+      audio.playShopEquip();
+      if (isOnline()) Net.syncMyLoadout();
+      updateBadges();
+      renderShop();
+    }
+
+    function toggleEquipAccessory(id) {
+      if (!ready || !save.ownedAccessories.includes(id)) return;
+      if (save.equippedAccessory === id) {
+        save.equippedAccessory = null;
+        setFeedback(`「${accMap.get(id).name}」を外しました。`, 'ok');
+      } else {
+        save.equippedAccessory = id;
+        previewAccId = id;
+        setFeedback(`「${accMap.get(id).name}」を装着しました！`, 'ok');
+      }
+      persist();
+      audio.playShopEquip();
+      syncProfileAccessory();
+      updateBadges();
+      renderShop();
+    }
+
+    function renderMedalCard(m, isShopCard) {
+      const rm = config.rarityMeta[m.rarity] || { label: m.rarity, color: '#fff' };
+      const owned = save.ownedMedals.includes(m.id);
+      const equipped = save.equippedMedals.includes(m.id);
+      const card = document.createElement('div');
+      card.className = 'shop-card' + (equipped ? ' equipped' : owned ? ' owned' : '');
+
+      const head = document.createElement('div'); head.className = 'shop-card-head';
+      const icon = makeMedalIcon(m);
+      const title = document.createElement('div'); title.className = 'shop-card-title';
+      const b = document.createElement('b'); b.textContent = m.name;
+      const rTag = document.createElement('span'); rTag.className = 'rarity-tag'; rTag.textContent = rm.label; rTag.style.color = rm.color; rTag.style.borderColor = rm.color;
+      title.append(b, rTag);
+      if (owned) {
+        const oTag = document.createElement('span'); oTag.className = 'owned-tag'; oTag.textContent = equipped ? '装備中' : '所持済み';
+        title.appendChild(oTag);
+      }
+      head.append(icon, title);
+
+      const eff = document.createElement('div'); eff.className = 'shop-effect-pill'; eff.textContent = formatEffect(m);
+      const desc = document.createElement('div'); desc.className = 'shop-desc'; desc.textContent = m.description;
+      const src = document.createElement('div'); src.style.cssText = 'font-size:10px;color:var(--text-dim);'; src.textContent = `入手: ${m.obtainMethod}`;
+
+      const foot = document.createElement('div'); foot.className = 'shop-card-foot';
+      if (isShopCard) {
+        const price = document.createElement('span'); price.className = 'shop-price'; price.textContent = `🪙 ${m.price}`;
+        const act = document.createElement('button');
+        if (owned) {
+          act.className = equipped ? 'btn secondary' : 'btn green';
+          act.textContent = equipped ? '装備解除' : '装備する';
+          act.onclick = () => toggleEquipMedal(m.id);
+        } else {
+          act.className = 'btn amber-btn';
+          act.textContent = '購入';
+          act.disabled = save.coins < m.price;
+          act.onclick = () => askConfirmBuy('medal', m.id);
+        }
+        foot.append(price, act);
+      } else {
+        const st = document.createElement('span'); st.style.cssText = 'font-size:11px;font-weight:800;color:' + (equipped ? 'var(--toxic)' : 'var(--text-dim)');
+        st.textContent = equipped ? '● 有効中' : owned ? '所持済み' : '未所持';
+        const act = document.createElement('button');
+        if (owned) {
+          act.className = equipped ? 'btn secondary' : 'btn green';
+          act.textContent = equipped ? '外す' : '装備する';
+          act.onclick = () => toggleEquipMedal(m.id);
+        } else {
+          act.className = 'btn secondary'; act.disabled = true; act.textContent = '未入手';
+        }
+        foot.append(st, act);
+      }
+
+      card.append(head, eff, desc, src, foot);
+      return card;
+    }
+
+    function renderAccCard(a, isShopCard) {
+      const rm = config.rarityMeta[a.rarity] || { label: a.rarity, color: '#fff' };
+      const owned = save.ownedAccessories.includes(a.id);
+      const equipped = save.equippedAccessory === a.id;
+      const card = document.createElement('div');
+      card.className = 'shop-card' + (equipped ? ' equipped' : owned ? ' owned' : '');
+
+      const head = document.createElement('div'); head.className = 'shop-card-head';
+      const icon = document.createElement('div'); icon.className = 'medal-icon-badge shape-circle'; icon.style.background = '#20182d'; icon.textContent = a.icon || '🎭';
+      const title = document.createElement('div'); title.className = 'shop-card-title';
+      const b = document.createElement('b'); b.textContent = a.name;
+      const rTag = document.createElement('span'); rTag.className = 'rarity-tag'; rTag.textContent = rm.label; rTag.style.color = rm.color; rTag.style.borderColor = rm.color;
+      title.append(b, rTag);
+      if (owned) {
+        const oTag = document.createElement('span'); oTag.className = 'owned-tag'; oTag.textContent = equipped ? '装着中' : '所持済み';
+        title.appendChild(oTag);
+      }
+      head.append(icon, title);
+
+      const slot = document.createElement('div'); slot.className = 'shop-effect-pill';
+      slot.style.cssText = 'background:rgba(69,200,255,0.12);border-color:rgba(69,200,255,0.4);color:#8fe3ff;';
+      slot.textContent = `見た目専用 / 位置: ${SLOT_LABELS[a.slot] || a.slot}`;
+      const desc = document.createElement('div'); desc.className = 'shop-desc'; desc.textContent = a.description;
+
+      const foot = document.createElement('div'); foot.className = 'shop-card-foot';
+      const prevBtn = document.createElement('button'); prevBtn.className = 'btn secondary'; prevBtn.textContent = '👁 試着';
+      prevBtn.onclick = () => { previewAccId = a.id; renderShop(); };
+
+      if (isShopCard) {
+        const price = document.createElement('span'); price.className = 'shop-price'; price.textContent = `🪙 ${a.price}`;
+        const act = document.createElement('button');
+        if (owned) {
+          act.className = equipped ? 'btn secondary' : 'btn green';
+          act.textContent = equipped ? '外す' : '装着する';
+          act.onclick = () => toggleEquipAccessory(a.id);
+        } else {
+          act.className = 'btn amber-btn';
+          act.textContent = '購入';
+          act.disabled = save.coins < a.price;
+          act.onclick = () => askConfirmBuy('acc', a.id);
+        }
+        foot.append(price, prevBtn, act);
+      } else {
+        const act = document.createElement('button');
+        act.className = equipped ? 'btn secondary' : 'btn green';
+        act.textContent = equipped ? '装着解除' : '装着する';
+        act.onclick = () => toggleEquipAccessory(a.id);
+        foot.append(prevBtn, act);
+      }
+
+      card.append(head, slot, desc, foot);
+      return card;
+    }
+
+    function updateTimerDisplay() {
+      if (!ready || GameState.mode !== 'SHOP') return;
+      const now = Date.now();
+      const lbl = $('shop-timer-label'), note = $('shop-timer-note');
+      if (!lbl || !note) return;
+      if (currentTab === 'medals') {
+        lbl.textContent = `⏳ メダル更新まであと: ${formatCountdown((save.shopRotation.nextMedalRefreshAt || now) - now)}`;
+        note.textContent = '毎時0分に5種類が更新されます（全50種から抽選）';
+      } else if (currentTab === 'accs') {
+        lbl.textContent = `⏳ アクセサリー更新まであと: ${formatCountdown((save.shopRotation.nextAccRefreshAt || now) - now)}`;
+        note.textContent = '毎日 午前2:00 に3種類が更新されます（全30種から抽選）';
+      } else if (currentTab === 'inv') {
+        lbl.textContent = `🎖 メダル装備: ${save.equippedMedals.length} / ${config.maxEquipMedals}  |  🎭 装飾: ${save.equippedAccessory ? accMap.get(save.equippedAccessory).name : 'なし'}`;
+        note.textContent = 'オンライン対戦ではバランス維持のため能力上限が自動適用されます';
+      } else {
+        lbl.textContent = `🧾 購入履歴（直近 ${save.purchaseHistory.length} 件）`;
+        note.textContent = '購入・装備データは自動保存されます';
+      }
+    }
+
+    function renderShop() {
+      updateBadges();
+      const errBox = $('shop-error-box'), mainUi = $('shop-main-ui');
+      if (loadError || !ready) {
+        mainUi.classList.add('hidden');
+        errBox.classList.remove('hidden');
+        errBox.innerHTML = `<b>⚠ 外部アイテムデータの読み込みエラー</b><br>
+          <span>${loadError || 'データ未読み込みです。'}</span><br><br>
+          <b>確認事項:</b><br>
+          • <code>items/medals.json</code>, <code>items/accessories.json</code>, <code>items/stage_rewards.json</code>, <code>items/shop_config.json</code> が同じフォルダ階層に存在するか確認してください。<br>
+          • HTMLファイルを直接（<code>file://</code>）開くと読み込めないため、<code>python3 -m http.server 8000</code> 等のローカルサーバーから開いてください。`;
+        return;
+      }
+      errBox.classList.add('hidden');
+      mainUi.classList.remove('hidden');
+
+      for (const [id, tab] of [['shop-tab-medals', 'medals'], ['shop-tab-accs', 'accs'], ['shop-tab-inv', 'inv'], ['shop-tab-hist', 'hist']]) {
+        $(id).classList.toggle('active-opt', currentTab === tab);
+      }
+      updateTimerDisplay();
+
+      const body = $('shop-body');
+      body.textContent = '';
+
+      if (currentTab === 'medals') {
+        const grid = document.createElement('div'); grid.className = 'shop-grid';
+        for (const id of save.shopRotation.medalIds) {
+          const m = medalMap.get(id);
+          if (m) grid.appendChild(renderMedalCard(m, true));
+        }
+        body.appendChild(grid);
+      } else if (currentTab === 'accs') {
+        const shownAcc = accMap.get(previewAccId || save.equippedAccessory || save.shopRotation.accIds[0]);
+        const prevWrap = document.createElement('div'); prevWrap.className = 'acc-preview-wrap';
+        const cv = document.createElement('canvas'); cv.id = 'shop-acc-preview'; cv.width = 140; cv.height = 96;
+        const pInfo = document.createElement('div'); pInfo.style.fontSize = '12px';
+        pInfo.innerHTML = `<b style="color:#fff;">試着プレビュー: ${shownAcc ? shownAcc.name : 'なし'}</b>
+          <div style="color:var(--text-dim);margin-top:3px;">${shownAcc ? shownAcc.description : ''}</div>
+          <div style="color:#8fe3ff;font-size:11px;margin-top:2px;">※ アクセサリーは見た目専用（能力変化なし）</div>`;
+        prevWrap.append(cv, pInfo);
+        body.appendChild(prevWrap);
+
+        const grid = document.createElement('div'); grid.className = 'shop-grid';
+        for (const id of save.shopRotation.accIds) {
+          const a = accMap.get(id);
+          if (a) grid.appendChild(renderAccCard(a, true));
+        }
+        body.appendChild(grid);
+      } else if (currentTab === 'inv') {
+        // 装備スロット3枠＋合計ステータス
+        const slotLbl = document.createElement('div'); slotLbl.className = 'section-lbl'; slotLbl.textContent = `装備中メダルスロット（最大 ${config.maxEquipMedals} 枠）`;
+        const slotsRow = document.createElement('div'); slotsRow.className = 'equip-slots-row';
+        for (let i = 0; i < config.maxEquipMedals; i++) {
+          const id = save.equippedMedals[i];
+          const m = id ? medalMap.get(id) : null;
+          const sl = document.createElement('div'); sl.className = 'equip-slot' + (m ? ' filled' : '');
+          if (m) {
+            const info = document.createElement('div');
+            info.innerHTML = `<b style="color:#fff;">${m.icon.glyph} ${m.name}</b><div style="color:var(--toxic);font-size:10px;">${formatEffect(m)}</div>`;
+            const rem = document.createElement('button'); rem.className = 'btn secondary'; rem.style.cssText = 'padding:4px 7px;font-size:10px;'; rem.textContent = '外す';
+            rem.onclick = () => toggleEquipMedal(m.id);
+            sl.append(info, rem);
+          } else {
+            sl.innerHTML = `<span style="color:var(--text-dim);">スロット ${i + 1}（空き）</span>`;
+          }
+          slotsRow.appendChild(sl);
+        }
+        const mods = computeStatMods(save.equippedMedals, true);
+        const modParts = [];
+        if (mods.max_hp) modParts.push(`最大HP +${Math.round(mods.max_hp)}`);
+        if (mods.hp_regen) modParts.push(`自動回復 +${mods.hp_regen.toFixed(1)}/s`);
+        if (mods.arm_reach) modParts.push(`腕リーチ +${Math.round(mods.arm_reach * 100)}%`);
+        if (mods.arm_power) modParts.push(`腕の力 +${Math.round(mods.arm_power * 100)}%`);
+        if (mods.grip_stability) modParts.push(`つかみ安定 +${Math.round(mods.grip_stability * 100)}%`);
+        if (mods.stamina_recovery) modParts.push(`回復速度 +${Math.round(mods.stamina_recovery * 100)}%`);
+        if (mods.fall_resist) modParts.push(`衝撃軽減 +${Math.round(mods.fall_resist * 100)}%`);
+        if (mods.jump_boost) modParts.push(`跳躍力 +${Math.round(mods.jump_boost * 100)}%`);
+        if (mods.move_speed) modParts.push(`移動性能 +${Math.round(mods.move_speed * 100)}%`);
+        if (mods.escape_resist) modParts.push(`拘束脱出 +${Math.round(mods.escape_resist * 100)}%`);
+        const sumBox = document.createElement('div'); sumBox.className = 'shop-summary-box';
+        sumBox.innerHTML = `<b style="color:var(--amber);">現在の合計ボーナス:</b> ${modParts.length ? modParts.join(' ／ ') : 'なし（メダルを装備すると発動します）'}`;
+        body.append(slotLbl, slotsRow, sumBox);
+
+        // フィルタ
+        const fRow = document.createElement('div'); fRow.className = 'filter-row';
+        for (const [fk, fl] of [['all', '所持メダル'], ['stage', 'ステージ報酬進捗 (10)'], ['acc', `所持アクセサリー (${save.ownedAccessories.length}/30)`]]) {
+          const b = document.createElement('button'); b.className = 'btn secondary chip' + (invFilter === fk ? ' active-opt' : ''); b.textContent = fl;
+          b.onclick = () => { invFilter = fk; renderShop(); };
+          fRow.appendChild(b);
+        }
+        body.appendChild(fRow);
+
+        if (invFilter === 'all') {
+          const grid = document.createElement('div'); grid.className = 'shop-grid';
+          if (!save.ownedMedals.length) {
+            body.appendChild(document.createTextNode('まだメダルを持っていません。ショップで購入するか、ステージをクリアして獲得しよう！'));
+          } else {
+            for (const id of save.ownedMedals) {
+              const m = medalMap.get(id);
+              if (m) grid.appendChild(renderMedalCard(m, false));
+            }
+            body.appendChild(grid);
+          }
+        } else if (invFilter === 'stage') {
+          const grid = document.createElement('div'); grid.className = 'shop-grid';
+          for (const sr of stageRewards) {
+            const m = medalMap.get(sr.medalId);
+            if (m) grid.appendChild(renderMedalCard(m, false));
+          }
+          body.appendChild(grid);
+        } else {
+          const shownAcc = accMap.get(previewAccId || save.equippedAccessory);
+          const prevWrap = document.createElement('div'); prevWrap.className = 'acc-preview-wrap';
+          const cv = document.createElement('canvas'); cv.id = 'shop-acc-preview'; cv.width = 140; cv.height = 96;
+          const pInfo = document.createElement('div'); pInfo.style.fontSize = '12px';
+          pInfo.innerHTML = `<b style="color:#fff;">装着中/試着: ${shownAcc ? shownAcc.name : 'なし'}</b>
+            <div style="margin-top:6px;"></div>`;
+          if (save.equippedAccessory) {
+            const un = document.createElement('button'); un.className = 'btn secondary'; un.style.cssText = 'padding:5px 9px;font-size:11px;'; un.textContent = '装着解除する';
+            un.onclick = () => toggleEquipAccessory(save.equippedAccessory);
+            pInfo.appendChild(un);
+          }
+          prevWrap.append(cv, pInfo);
+          body.appendChild(prevWrap);
+
+          if (!save.ownedAccessories.length) {
+            const p = document.createElement('div'); p.style.cssText = 'font-size:12px;color:var(--text-dim);padding:8px 0;';
+            p.textContent = 'まだアクセサリーを持っていません。アクセサリーショップで購入できます。';
+            body.appendChild(p);
+          } else {
+            const grid = document.createElement('div'); grid.className = 'shop-grid';
+            for (const id of save.ownedAccessories) {
+              const a = accMap.get(id);
+              if (a) grid.appendChild(renderAccCard(a, false));
+            }
+            body.appendChild(grid);
+          }
+        }
+      } else {
+        if (!save.purchaseHistory.length) {
+          const p = document.createElement('div'); p.style.cssText = 'font-size:12.5px;color:var(--text-dim);padding:10px;';
+          p.textContent = 'まだ購入履歴はありません。';
+          body.appendChild(p);
+        } else {
+          for (const h of save.purchaseHistory) {
+            const row = document.createElement('div'); row.className = 'history-row';
+            const dtStr = new Date(h.at).toLocaleString();
+            row.innerHTML = `<span><b>${h.name}</b> <small style="color:var(--text-dim);">(${h.kind === 'medal' ? 'メダル' : 'アクセサリー'})</small></span>
+              <span style="color:#ffe066;font-weight:800;">-🪙 ${h.price} <small style="color:var(--text-dim);font-weight:400;">${dtStr}</small></span>`;
+            body.appendChild(row);
+          }
+        }
+      }
+    }
+
+    function drawPreview() {
+      const cv = $('shop-acc-preview');
+      if (!cv) return;
+      const c = cv.getContext('2d'), t = GameState.time;
+      c.clearRect(0, 0, cv.width, cv.height);
+      c.save();
+      c.translate(cv.width / 2, cv.height * 0.62);
+      c.scale(1.18, 1.18);
+      const b = previewRunner;
+      const previewId = previewAccId || save.equippedAccessory || (save.shopRotation.accIds && save.shopRotation.accIds[0]) || null;
+      b.skin = Object.assign({}, Profile.skins.runner, { shopAcc: previewId });
+      b.x = 0; b.y = 8; b.facing = 1; b.grounded = true;
+      Object.assign(b.arms.left, { hx: -42, hy: 14 + Math.sin(t * 3) * 4 });
+      Object.assign(b.arms.right, { hx: 42, hy: -18 + Math.cos(t * 3) * 4 });
+      b.solveArms();
+      b.draw(c);
+      c.restore();
+    }
+
+    function open(fromMode) {
+      returnMode = fromMode || GameState.mode;
+      setFeedback('', '');
+      if (ready) refreshLineupsIfNeeded(true);
+      renderShop();
+      setOverlayState('SHOP');
+    }
+
+    // UI イベント登録
+    on('btn-shop', () => open('TITLE'));
+    on('btn-lobby-shop', () => open('LOBBY'));
+    on('btn-pause-shop', () => open('PAUSED'));
+    on('btn-shop-back', () => setOverlayState(returnMode));
+    on('btn-shop-reload', () => { setFeedback('再読み込み中...', ''); initData(); });
+    on('btn-confirm-cancel', () => { pendingConfirm = null; $('shop-confirm-modal').classList.add('hidden'); });
+    on('btn-confirm-buy', executeBuy);
+    for (const [id, tab] of [['shop-tab-medals', 'medals'], ['shop-tab-accs', 'accs'], ['shop-tab-inv', 'inv'], ['shop-tab-hist', 'hist']]) {
+      on(id, () => { currentTab = tab; previewAccId = null; setFeedback('', ''); renderShop(); });
+    }
+
+    setInterval(() => {
+      if (ready) {
+        refreshLineupsIfNeeded(false);
+        updateTimerDisplay();
+      }
+    }, 1000);
+
+    initData();
+
+    return {
+      get ready() { return ready; },
+      getEquippedMedals: () => ready ? sanitizeMedalList(save.equippedMedals) : [],
+      getEquippedAccessory: () => (ready && save.equippedAccessory && accMap.has(save.equippedAccessory)) ? save.equippedAccessory : null,
+      getAccessory: id => accMap.get(id) || null,
+      sanitizeMedalList,
+      computeStatMods,
+      grantSoloRoundReward,
+      computeOnlineRoundRewards,
+      applyAuthorizedRoundReward,
+      renderRoundRewardBox,
+      updateBadges,
+      drawPreview,
+      open
+    };
+  })();
+  window.ShopSystem = ShopSystem;
+
+  window.__grip = { Feat, World, Net, GameState, Settings, GuestSync, AI_DIFFS, KINDS, APP_VERSION, ShopSystem };
   window.GripCore = {
     Ext, RunnerArt, Net, GameState, World, Profile, MqttLite, SIGNAL_BROKERS, MAX_PLAYERS, store, cleanName, cleanSkin,
     setOverlayState, setNetStatus, showToast, lobbyNote, renderLobby, myId: () => myId,
@@ -6415,6 +7843,7 @@
   buildStageButtons();
   updatePickHunterLabel();
   renderControlsHunters();
+  ShopSystem.updateBadges();
   setOverlayState(store.get('grip_notice_ack') ? 'TITLE' : 'NOTICE');
 
   if (location.hash) {
@@ -6454,9 +7883,6 @@
     return false;
   }
 
-  // =====================================================================
-  // STAMPS
-  // =====================================================================
   safe('stamps', () => {
     const STAMPS = [
       ['NICE!', 'happy', 'grin', 'thumb', 'spark', 'bounce'], ['GG!', 'closed', 'smile', 'clap', 'sweat', ''],
@@ -6474,7 +7900,7 @@
     function drawStamp(cv, i, skin) {
       const c = cv.getContext('2d'), [, , mouth, pose, extra] = STAMPS[i];
       const arm = skin.arm;
-            c.clearRect(0, 0, 96, 96); c.save(); c.lineCap = 'round'; c.lineJoin = 'round';
+      c.clearRect(0, 0, 96, 96); c.save(); c.lineCap = 'round'; c.lineJoin = 'round';
       const line = (pts, w, col) => { c.beginPath(); c.moveTo(pts[0], pts[1]); for (let n = 2; n < pts.length; n += 2) c.lineTo(pts[n], pts[n + 1]); c.lineWidth = w; c.strokeStyle = col; c.stroke(); };
       const dot = (x, y, r, col) => { c.beginPath(); c.arc(x, y, r, 0, TAU); c.fillStyle = col; c.fill(); };
       const txt = (t, x, y, size, col) => { c.font = `900 ${size}px Impact, sans-serif`; c.textAlign = 'center'; c.lineWidth = 3; c.strokeStyle = '#000'; c.strokeText(t, x, y); c.fillStyle = col; c.fillText(t, x, y); };
@@ -6482,7 +7908,6 @@
       if (extra === 'speed') for (const y of [32, 50, 68]) line([2, y, 18, y], 3, '#7b6d8c');
       const feet = pose === 'run' ? [[34, 86], [66, 80]] : [[38, 86], [58, 86]];
       for (const [x, y] of feet) { c.beginPath(); c.ellipse(x, y, 8, 5.5, 0, 0, TAU); c.fillStyle = '#14101b'; c.fill(); c.strokeStyle = '#000'; c.lineWidth = 3; c.stroke(); }
-      // 目がないので、20種類それぞれ口の形で感情を表す
       const M = [
         { w: 12, h: 10, curve: 4 }, { w: 11, h: 6, curve: 4 }, { w: 14, h: 15, curve: 3 }, { w: 9, h: 14, curve: -1 },
         { w: 11, h: 13, curve: 0, tilt: 0.4 }, { w: 9, h: 3, curve: 0 }, { w: 12, h: 5, curve: 0, zig: 1 }, { w: 10, h: 18, curve: -4, wave: 1.5 },
@@ -6654,9 +8079,6 @@
     Ext.refreshStamps = refresh;
   });
 
-  // =====================================================================
-  // FRIENDS + RECENT PLAYERS + FRIEND REQUESTS + INVITE LINKS
-  // =====================================================================
   safe('friends', () => {
     const MAX_FRIENDS = 50, MAX_RECENT = 20, MAX_REQS = 15, enc = new TextEncoder(), dec = new TextDecoder();
     const subtle = window.crypto && window.crypto.subtle;
@@ -7071,9 +8493,6 @@
     if (share && friends.length) connectPresence();
   });
 
-  // =====================================================================
-  // ROOM CODE COPY / RETRY
-  // =====================================================================
   safe('rooms', () => {
     let lastTry = null;
     for (const name of ['joinRoom', 'createRoom', 'quickMatch']) {
@@ -7106,7 +8525,6 @@
 })();
 </script>
 <script>
-// オンライン人数（ゲームを開いている端末の数）。無料の中継サーバーで生存通知を送り合って数える
 (() => {
   'use strict';
   const G = window.GripCore, label = document.getElementById('online-count');
@@ -7117,7 +8535,7 @@
     id = 'p' + Array.from(crypto.getRandomValues(new Uint8Array(10)), n => (n % 36).toString(36)).join('');
     G.store.set('grip_presence_id', id);
   }
-  const others = new Map();   // id -> 最後に受信した時刻
+  const others = new Map();
   const links = G.SIGNAL_BROKERS.map(url => ({ url, mq: null, busy: false, wait: 2000, timer: 0 }));
   let replyTimer = 0, settled = false, leaving = false;
 
@@ -7132,18 +8550,17 @@
   function receive(topic, raw) {
     let m; try { m = JSON.parse(raw); } catch (_) { return; }
     if (topic !== TOPIC || !m || typeof m.id !== 'string' || !/^p[a-z0-9]{10}$/.test(m.id)) return;
-    if (m.id === id) { if (m.t === 'bye' && !leaving) send('here'); return; }   // 同じ端末の別タブが閉じた
+    if (m.id === id) { if (m.t === 'bye' && !leaving) send('here'); return; }
     if (m.t === 'bye') others.delete(m.id);
     else if (m.t === 'hi' || m.t === 'here') {
       if (others.size < 5000 || others.has(m.id)) others.set(m.id, Date.now());
-      // 新しく来た人に自分の存在を知らせる（一斉送信を避けて少しずらす）
       if (m.t === 'hi' && !replyTimer) replyTimer = setTimeout(() => { replyTimer = 0; send('here'); }, 200 + Math.random() * 1500);
     }
     show();
   }
   async function connect(l) {
     clearTimeout(l.timer); l.timer = 0;
-    if (leaving || l.busy || (l.mq && l.mq.connected) || !G.store.get('grip_notice_ack')) return;   // 注意事項の同意後に接続
+    if (leaving || l.busy || (l.mq && l.mq.connected) || !G.store.get('grip_notice_ack')) return;
     l.busy = true;
     const mq = new G.MqttLite();
     const retry = () => { if (!leaving && !l.timer) { l.timer = setTimeout(() => connect(l), l.wait); l.wait = Math.min(l.wait * 2, 60000); } };
@@ -7170,14 +8587,11 @@
 })();
 </script>
 <script>
-// 多言語対応。ゲーム本体の文言は日本語のまま持ち、表示のときに辞書で置き換える。
-// 言語を増やすには LANGS に { label, dict, patterns } を追加する。
 (() => {
   'use strict';
   const JA = /[\u3040-\u30ff\u4e00-\u9fff\uff01-\uff5e\u3000-\u303f]/;
   const norm = s => s.replace(/[ \t\r\n]+/g, ' ').trim();
 
-  // 「日本語 → 英語」の対訳（1行1件、区切りは |）
   const EN_LINES = `
 見渡す|Look around
 体力が減っている。鬼から離れると回復する|Low health. Get away from the hunter to recover
@@ -7332,320 +8746,28 @@ ONLINE MATCH (簡単マッチ)|ONLINE MATCH
 オンラインプレイ・利用上の注意事項|Online Play & Usage Notices
 【オンライン対戦について】|[Online play]
 オンライン対戦にはインターネット接続が必要です。|Online play requires an internet connection.
-オンライン人数の表示のため、ゲームを開いている間は無料の中継サーバーに接続し、ランダムなIDを送受信します（名前などは送りません）。人数はおおよその目安です。|To show the online count, the game connects to free relay servers while open and exchanges a random ID (no name or other details). The count is approximate.
-通信状況によって遅延や同期ズレが発生する場合があります。|Lag or desync may occur depending on network conditions.
-接続が切断された場合、試合が正常に進行できない場合があります。|If the connection drops, the match may not continue properly.
-このゲームはP2P通信（WebRTC）を利用するため、同じ部屋の接続相手にIPアドレスが伝わる可能性があります。|This game uses peer-to-peer (WebRTC), so others in your room may be able to see your IP address.
-知らない相手と遊ぶ場合は十分にご注意ください。|Take care when playing with strangers.
-ルームコードやフレンドIDの不特定多数への公開には注意してください。|Be careful about posting room codes or friend IDs publicly.
-【個人情報について】|[Personal information]
-本名・住所・電話番号・学校名などをゲーム内やチャット・名前に共有しないでください。|Do not share your real name, address, phone number or school in the game, chat or your display name.
-表示名（NAME）には個人を特定できる情報を使用しないことを推奨します。|We recommend a display name that does not identify you.
-フレンド登録は信頼できる相手と行ってください。|Only add people you trust as friends.
-【ゲームプレイについて】|[Gameplay]
-ホラー演出、暗闇、追跡、驚かせる演出（音・フラッシュ等）が含まれます。|Contains horror, darkness, chases and jump scares (sounds, flashes).
-苦手な方は設定画面から暗闇の濃さ・画面揺れ・音量を調整してください。|If these bother you, adjust darkness, screen shake and volume in Settings.
-長時間の連続プレイを避け、適度に休憩をとってください。|Avoid long sessions and take breaks.
-本バージョン（|This version (
-）は開発中の機能を含むため、予期せぬ不具合が発生する可能性があります。|) includes features in development, so unexpected problems may occur.
-【通信サービスについて】|[Network services]
-マッチング・フレンド状態確認には無料の公開中継サービス（EMQX / HiveMQ）を使用しており、停止した場合はオンライン機能が利用できなくなる可能性があります。|Matchmaking and friend status use free public relay services (EMQX / HiveMQ). If they stop, online features may be unavailable.
-ご利用のネットワーク環境（学校・職場・モバイル回線の制限等）によっては接続できない場合があります。|Some networks (school, work or mobile restrictions) may block the connection.
 注意事項をもう一度見る|Read again
 確認してゲームを開始|Agree and start
-ONLINE MATCH (ワンタップ＆4桁ルーム)|ONLINE MATCH (one tap & 4-digit rooms)
-オンライン対戦方法 (PC ↔ スマホ対応 / コピペ不要):|How to play online (PC ↔ phone, no copy-paste):
-だれかと即マッチ:|Instant match:
-下の緑ボタン1回で自動マッチング！|Tap the green button below once to be matched!
-友達と対戦:|With friends:
-「CREATE ROOM」で出た|Just share the
-4桁の数字|4-digit number
-を教えるだけ！|shown by CREATE ROOM!
-最大6人:|Up to 6 players:
-鬼は1体。鬼役がいなければAIが鬼になり協力脱出！|One hunter. If nobody picks hunter, the AI hunts and you escape together!
-↻ もう一度接続する|↻ Reconnect
-YOUR PREFERRED ROLE (希望の役割)|YOUR PREFERRED ROLE
-おまかせ|Auto
-⚡ QUICK MATCH (だれかと自動マッチ)|⚡ QUICK MATCH
-✖ CANCEL SEARCH (検索中止)|✖ CANCEL SEARCH
-FRIEND MATCH (4桁のあいことばで対戦)|FRIEND MATCH (4-digit code)
-CREATE ROOM (4桁コード発行・公開)|CREATE ROOM (public, 4-digit)
-👥 フレンド専用ルームを作る (6桁)|👥 Create friends-only room (6-digit)
-4〜6桁|4–6 digits
-JOIN ROOM (番号で参加)|JOIN ROOM
-SAME-BROWSER 2-TAB LINK (同一ブラウザテスト用)|SAME-BROWSER 2-TAB LINK (testing)
-MANUAL SDP CODE (サーバー通信不可時の手動接続)|MANUAL SDP CODE (if servers are unreachable)
-SHARE INVITE (招待を送る)|SHARE INVITE
-ルームコードをコピー|Copy room code
-YOUR ROLE (役割)|YOUR ROLE
-鬼の種類（鬼役が選ぶ。AIの鬼はホストが選ぶ）|Hunter type (the hunter player picks; host picks for AI)
-👹 全10体の詳細を見て選ぶ|👹 View all 10 and choose
-AI 鬼の強さ（AIの鬼の時・ホスト選択）|AI hunter difficulty (host picks)
-STAGE (ホストが選択)|STAGE (host picks)
-👥 フレンド|👥 Friends
-LEAVE (退出)|LEAVE
-CUSTOMIZE (見た目カスタム)|CUSTOMIZE
-NAME (オンラインで表示・10文字まで)|NAME (shown online, max 10)
-からだの色|Body color
-うで（手）の色|Arm (hand) color
-口の中の色|Mouth color
-口の形|Mouth shape
-歯のデザイン|Teeth
-からだの模様|Body pattern
-口のアニメーション|Mouth animation
-★レアな見た目|★ Rare looks
-頭の飾り|Head accessory
-移動の軌跡|Movement trail
-🎲 ランダム|🎲 Random
-初期に戻す|Reset
-FRIENDS (フレンド)|FRIENDS
-読み込み中...|Loading...
-📩 フレンド申請が届いています|📩 Friend requests
-🕒 最近遊んだ人（1タップで追加・申請）|🕒 Recently played (one tap to add)
-あなたのフレンド共有（リンクを送るだけで簡単追加）|Share your friend link
-IDコピー|Copy ID
-🔗 招待リンク|🔗 Invite link
-IDを手入力して追加する|Add by ID
-呼び名（空欄でもOK）|Nickname (optional)
-相手のフレンドID (GF...)|Their friend ID (GF...)
-📋 貼付|📋 Paste
-登録|Add
-名前で検索|Search by name
-オンライン順|Online first
-名前順|By name
-登録順|By date added
-👥 フレンド専用ルームを作る|👥 Create friends-only room
-登録した相手にオンライン状態を知らせる|Show my online status to friends
-プライバシーと注意|Privacy & cautions
-・フレンドの情報と鍵はこの端末のブラウザ内だけに保存します。閲覧データを消すとIDも変わります。|・Friend data and keys are stored only in this browser. Clearing browsing data changes your ID.
-・状態の確認には無料の公開中継サーバー（EMQX / HiveMQ）を使います。内容は暗号化していますが、接続元IPは中継サーバーに伝わります。停止することもあります。|・Status uses free public relay servers (EMQX / HiveMQ). Content is encrypted, but the servers see your IP. They may go down.
-・対戦は端末どうしの直接通信(WebRTC)のため、同じ部屋の相手にIPアドレスが伝わる場合があります。知らない人と遊ぶ前に知っておいてください。|・Matches connect devices directly (WebRTC), so people in your room may see your IP. Know this before playing with strangers.
-戻る|BACK
-スマホ操作|Phone control style
-かんたん|Easy
-くわしい（従来）|Advanced (classic)
-ボタンの大きさ|Button size
-画質 (重いときは LOW)|Quality (LOW if slow)
-HIT STOP (ソロ/2P)|HIT STOP (solo/2P)
-VIBRATION (対応端末)|VIBRATION (if supported)
-SHOW FPS (FPS表示)|SHOW FPS
-⚠ 注意事項をもう一度見る|⚠ Read the notices again
-操作説明 & 鬼キャラクター能力一覧|How to Play & Hunter Abilities
-Runner (逃げる役) - PC|Runner - PC
-Hunter (鬼役) - Solo / 2P / Online|Hunter - Solo / 2P / Online
-腕でつかんで移動 +|Grab with your arms to move +
-ジャンプ +|jump +
-F / 中クリック|F / middle click
-攻撃 +|attack +
-固有能力|ability
-固有能力!|ability!
-左側:|Left side:
-どこを触ってもスティックが出る。行きたい方向へ倒す。|Touch anywhere for a stick. Push toward where you want to go.
-つかむ（長押し）:|GRAB (hold):
-近くの壁や棒を自動でつかむ。倒したままで登る・渡る。離すと勢いよく飛ぶ。|Grabs nearby walls and bars automatically. Keep pushing to climb and cross. Release to fly.
-つかんだまま指を滑らせてもジャンプ。|You can also slide from GRAB to jump.
-左側スティック＋つかむ:|Left stick + GRAB:
-移動・壁登り（オンライン＆ソロ）|move and climb (online & solo)
-SLASH / 固有能力ボタン:|SLASH / ABILITY buttons:
-右側のボタンで攻撃＆固有能力発動！|Attack and use your ability with the right-side buttons!
-爽快テク & 協力プレイ|Tricks & Co-op
-空中で次々につかむと加速（地面にいるとリセット）。|Chain grabs in midair to speed up (resets on the ground).
-蘇生:|Revive:
-オンラインで倒れた仲間のそばに2秒いると復活。罠（スパイデーの糸・トラップマスターの罠）はよく見れば飛び越えられます。|Online, stay by a downed teammate for 2 seconds. Traps (Spidey's webs, Trap Master's traps) can be jumped if you watch for them.
-全10体の鬼と固有能力|All 10 hunters and their abilities
-ロビーに戻る|Back to lobby
-つかむ|GRAB
-長押し|hold
-なし|None
-キャップ|Cap
-ネコ耳|Cat ears
-ツノ|Horns
-ふたば|Sprout
-しょっかく|Antennae
-天使の輪|Halo
-リボン|Ribbon
-シルクハット|Top hat
-ヘッドホン|Headphones
-王冠|Crown
-火の粉|Embers
-残像|Afterimage
-電撃|Sparks
-あわ|Bubbles
-にんまり|Grin
-まめ型|Bean
-ねこ口|Cat mouth
-ぽかん|O-mouth
-ギザ口|Zigzag
-ふぞろい|Uneven
-四角|Square
-キバ|Fangs
-針|Needles
-すきっ歯|Gappy
-一本|Single
-ぶち|Spots
-しま|Stripes
-ぬい目|Stitches
-うず|Swirl
-星|Stars
-おだやか|Calm
-カチカチ|Chattering
-ぺろり|Tongue out
-はなうた|Humming
-ふつう|Normal
-★ゼリー|★ Jelly
-★星空|★ Galaxy
-★黄金|★ Gold
-★オーロラ|★ Aurora
-タックル|Tackle
-シュタイン|Stein
-スパイデー|Spidey
-ポリー|Polly
-シャウト|Shout
-ブリンク|Blink
-トラッカー|Tracker
-トラップマスター|Trap Master
-スピードデーモン|Speed Demon
-タイタン|Titan
-接近・奇襲型|Rush / ambush
-怪力・重撃型|Brute / heavy hitter
-壁移動・拘束型|Wall crawler / binder
-浮遊・奇襲型|Floater / ambush
-最強・狂乱型|Apex / frenzy
-視界妨害型|Vision blocker
-追跡特化型|Tracker type
-罠設置型|Trapper
-高速追跡型|High-speed chaser
-重量・高リーチ型|Heavy / long reach
-シャドウタックル|Shadow Tackle
-メガスマッシュ|Mega Smash
-スパイダーウェブ|Spider Web
-ポルターワープ|Polter Warp
-アビスシャウト|Abyss Shout
-ブラックアウト|Blackout
-ブラッドトレース|Blood Trace
-ベアトラップ|Bear Trap
-ハイパードライブ|Hyper Drive
-タイタンクエイク|Titan Quake
-低く構えて影をまとい高速突進。体当たり24ダメージで弾き飛ばす。壁に激突すると影の衝撃波（半径125px）で瓦礫を撒き、直後に隙ができる。|Crouches, wraps in shadow and charges. The body slam deals 24 and knocks you away. Hitting a wall releases a shadow shockwave (125px) with debris, then leaves it open.
-赤い直線の予告を跳び越えるか、上へ逃げる。壁際に立たない。|Jump over the red line or escape upward. Don't stand by walls.
-両腕を振り上げて地面を叩き割る。周囲225pxの衝撃波（34）＋床を左右に走る地割れ波（18）。使用後は後隙あり。|Raises both arms and cracks the ground: a 225px shockwave (34) plus fissure waves running both ways (18). Recovers slowly.
-円の外へ出る。地割れ波はジャンプか壁につかまって回避。|Leave the circle. Jump the fissure waves or hang on a wall.
-直線480pxに糸を撃ち、当たった相手を自分の方へ引き寄せて拘束（2.8秒鈍化）。射線の中間と先端に蜘蛛の巣を連鎖設置（最大3個）。|Fires silk 480px in a line, yanking the target closer and binding it (slowed 2.8s). Leaves webs along the line (max 3).
-予告線から外れる。壁の裏は糸が通らない。巣は跳び越える。|Step off the warning line. Silk can't pass walls. Jump over webs.
-壁を避けて瞬間移動し、着地周囲を鈍化。一拍おいて布を広げて回転し、半径155pxを薙ぎ払う。|Teleports (never into walls), slowing those nearby, then spins its cloth to sweep a 155px radius.
-出現先の円を見て、すぐに離れる。|Watch for the arrival circle and get away fast.
-最大420pxへ広がる咆哮の輪（当たると吹き飛び＋鈍化）を放ち、5秒間の狂乱状態（高速・連撃／終了後息切れ）。|Releases a roar ring growing to 420px (knockback + slow), then goes berserk for 5s (faster, rapid attacks, winded afterwards).
-壁の裏に隠れるか、輪が届く前に420pxの外へ。|Hide behind a wall or get beyond 420px before the ring arrives.
-半径520px以内の明かりを3.2秒奪う。さらに足元に赤紫の印が現れ、0.9秒後に影の腕が突き出して掴む（移動はしない）。|Kills the lights within 520px for 3.2s. A purple mark appears under you; 0.9s later shadow arms burst out and grab (Blink itself doesn't move).
-暗くなったら止まらない。足元の印から離れる。|Keep moving in the dark. Get off the mark under your feet.
-嗅ぎ取った方向へ血の矢を3本発射（壁で消える）。5秒間は速くなり、移動痕跡が鮮明になる。|Shoots 3 blood darts toward the scent (walls stop them). Faster for 5s, with clearer trails.
-3本の予告線の間か上下へ。壁を盾にする。|Slip between the three lines or go above or below. Use walls as cover.
-トラバサミを前方へ3個投げる（最大5個）。1つ作動すると170px以内の罠が連鎖爆発する。踏むと18ダメージ＋拘束。|Throws 3 bear traps ahead (max 5). Triggering one chain-detonates traps within 170px. Stepping on one deals 18 and binds you.
-罠は跳び越える。密集した罠のそばで踏まない。|Jump over traps. Don't trigger one inside a cluster.
-3秒間1.52倍速。そばを通り抜けるたびに斬り抜け（14）、終了時に衝撃波（半径150px）。その後1.1秒は疲労。|1.52x speed for 3s, slashing each time it passes you (14), ending with a shockwave (150px). Then tired for 1.1s.
-通過の瞬間を跳んでかわし、終了の衝撃波の前に離れる。疲労中が逃げ時。|Jump as it passes and back off before the final shockwave. Run while it's tired.
-溜めてから高く跳び、急降下で260pxの地震（30）。着地後に周囲へ岩が降ってくる。|Charges, leaps high and dives for a 260px quake (30). Rocks fall around after landing.
-着地予告の円から出る。落石は地面の印を避ける。|Get out of the landing circle. Avoid the rock marks on the ground.
-速度|Speed
-攻撃|Attack
-追跡|Tracking
-おまかせ（ステージ標準）|Auto (stage default)
-選択したステージに対応する鬼が自動で登場します。|The hunter that belongs to the selected stage appears.
-選択中: おまかせ（ステージ標準）|Selected: Auto (stage default)
-ステージ1〜10それぞれに対応した鬼が出現します。|Each of stages 1–10 has its own hunter.
-逃げる|Runner
-フレンド|Friend
-＋フレンド|+ Friend
-鬼はAI（みんなで協力して脱出）|AI hunter (escape together)
-ホストの開始を待っています|Waiting for the host to start
-役割を選んで待ってください|Pick a role and wait
-DOWN - 仲間の蘇生待ち|DOWN - waiting for a revive
-ESCAPED - 観戦中|ESCAPED - spectating
-発動準備...|charging...
-鬼|Hunter
-逃げる役をすべて追い詰めました！|You caught every runner!
-逃げる役にゲートを開けられて脱出された！|The runners opened the gate and escaped!
-光る部分の色（追跡中は赤くなる鬼もいる）|Glow color (some hunters turn red while chasing)
-アプリ内ブラウザでは全画面にできません。右上などのメニューから「Safari / Chrome（ブラウザ）で開く」を選んでください。|In-app browsers can't go fullscreen. Choose "Open in Safari / Chrome (browser)" from the menu.
-① Safariでこのページを開く ② 共有ボタン（□と↑。見えないときは「…」の中）を押す ③「ホーム画面に追加」を選ぶ（「Webアプリとして開く」はオンのまま） ④ ホーム画面のアイコンから起動すると全画面になります|① Open this page in Safari\n② Tap Share (square with ↑; look in "…" if hidden)\n③ Choose "Add to Home Screen" (keep "Open as Web App" on)\n④ Launch from the Home Screen icon for fullscreen
-ブラウザのメニュー（︙）から「ホーム画面に追加」または「アプリをインストール」を選び、追加したアイコンから起動してください。|From the browser menu (︙) choose "Add to Home screen" or "Install app", then launch from the new icon.
-CONNECTED! ロビーに入っています...|CONNECTED! Entering the lobby...
-ホストとの接続が切れました。|Lost connection to the host.
-フレンド専用ルームです。|This room is friends-only.
-ホストにあなたのフレンドIDを登録してもらってください。|Ask the host to add your friend ID.
-部屋が満員です。|The room is full.
-部屋が満員です（最大6人）。|The room is full (max 6).
-4桁ルームを作成中...|Creating a 4-digit room...
-ルーム作成失敗|Could not create the room
-4桁の番号を入力してください！|Enter the 4-digit number!
-部屋に接続中...|Connecting to the room...
-接続失敗|Connection failed
-接続できませんでした|Could not connect
-番号の間違いか、回線の制限の可能性があります|The number may be wrong, or your network may block it
-参加失敗|Could not join
-募集中の部屋を探しています...|Looking for open rooms...
-対戦相手を募集中... 2人以上集まると10秒後に開始します|Waiting for players... starts 10s after 2 or more join
-自動マッチに接続できませんでした|Could not connect to quick match
-同じブラウザの部屋を探しています...|Looking for a room in this browser...
-別タブで同じページを開き「2-TAB LINK」を押すと参加できます|Open this page in another tab and press "2-TAB LINK" to join
-中止しました。|Cancelled.
-退出しました。|You left.
-招待を送りました / コピーしました|Invite sent / copied
-手動コード生成中...|Generating manual code...
-Offer生成完了（コピー済）。相手に送り、返ってきたコードを右の欄に貼って「3」を押してください。|Offer created (copied). Send it, paste the reply into the right box and press "3".
-これはAnswerコードです。ホストなら「3」を押してください。|This is an Answer code. If you're the host, press "3".
-参加コード作成完了（コピー済）。ホストに返送してください。|Join code created (copied). Send it back to the host.
-先に「1. CREATE MANUAL OFFER」を押してください。|Press "1. CREATE MANUAL OFFER" first.
-これはOfferコードです。ゲストが「2」を押してください。|This is an Offer code. The guest should press "2".
-接続中...|Connecting...
-先に「1」または「2」を押してください。|Press "1" or "2" first.
-コードを共有 / コピーしました|Code shared / copied
-コードを選択してコピーしてください|Select the code and copy it
-😀 スタンプ|😀 Stamps
-スタンプの連続送信はできません。少し待ってね|Too many stamps. Wait a moment.
-✕ とじる|✕ Close
-よく使う（PCは 1〜4 キー）|Favorites (keys 1–4 on PC)
-保存データの一部が壊れていたため、読めた分だけ復元しました。|Some saved data was damaged; restored what could be read.
-プレイヤー|Player
-この開き方ではフレンド機能が使えません（https:// で公開したページか、ファイルを直接開いてください）|Friends don't work this way (use an https:// page or open the file directly)
-保存されたIDが壊れていたため、新しいIDを作りました。フレンドに登録し直してもらってください。|Your saved ID was damaged, so a new one was made. Ask friends to add you again.
-フレンド認証に失敗しました。|Friend verification failed.
-たった今|just now
-フレンドIDが正しくありません。|That friend ID isn't valid.
-自分のIDは登録できません。|You can't add your own ID.
-承認|Accept
-無視|Ignore
-まだオンライン対戦の履歴がありません。ロビーや試合で一緒になった人がここに並びます。|No online history yet. People you meet in lobbies and matches appear here.
-✓ 追加済み|✓ Added
-＋ 追加|+ Add
-フレンド機能を開始できません。|Could not start friends.
-状態確認サーバーに接続中。お互いに登録すると緑のオンライン状態と参加ボタンが表示されます。|Connected to the status server. Add each other to see online status and a Join button.
-状態確認サーバーに接続中...（ルーム番号・招待リンクでも追加できます）|Connecting to the status server... (you can also use room numbers or invite links)
-該当するフレンドはいません。|No matching friends.
-まだ登録がありません。上の「最近遊んだ人」や招待リンクから簡単に追加できます。|No friends yet. Add them from "Recently played" or an invite link.
-オフライン / 未応答|Offline / no response
-フレンド専用|Friends only
-公開|Public
-オンライン（ソロプレイ中）|Online (playing solo)
-オンライン|Online
-満員|Full
-参加|Join
-本当に削除|Really delete
-削除|Delete
-フレンド専用ルームを作れません: この開き方では暗号機能が使えません。|Can't create a friends-only room: encryption isn't available when opened this way.
-フレンド専用ルームを作成中...|Creating a friends-only room...
-ID欄を長押しして貼り付けてください。|Long-press the ID box to paste.
-クリップボードに正しいフレンドIDが見つかりませんでした。|No valid friend ID on the clipboard.
-貼り付けが許可されませんでした。入力欄に長押しで貼り付けてください。|Paste was blocked. Long-press the box to paste.
-GRIP: THE HUNT フレンド招待|GRIP: THE HUNT friend invite
-招待リンクを共有しました！|Invite link shared!
-招待リンクをコピーしました！友達に送ってください。|Invite link copied! Send it to a friend.
-リンクのコピーに失敗しました。|Could not copy the link.
-IDをコピーしました。|ID copied.
-IDを長押しして選択し、コピーしてください。|Long-press the ID to select and copy it.
-ルームコードをコピーしました|Room code copied
-👥 フレンド専用ルーム|👥 Friends-only room
-🌐 公開ルーム（番号を知っていれば誰でも参加可）|🌐 Public room (anyone with the number can join)`;
+SUPPLY SHOP & LOADOUT (ショップ・装備)|SUPPLY SHOP & LOADOUT
+🪙 ショップ・装備|🪙 Shop & Equip
+🎖 メダルショップ (5)|🎖 Medals (5)
+🎭 アクセサリー (3)|🎭 Accessories (3)
+🎒 所持品・装備|🎒 Inventory & Equip
+🧾 購入履歴|🧾 History
+↻ データ再読込|↻ Reload data
+購入確認|Confirm Purchase
+キャンセル|Cancel
+購入する|Buy
+購入|Buy
+装備する|Equip
+装備解除|Unequip
+外す|Remove
+所持済み|OWNED
+装備中|EQUIPPED
+装着中|WEARING
+装着する|Wear
+装着解除する|Take off
+戻る|BACK`;
 
   const dict = new Map();
   for (const line of EN_LINES.split('\n')) {
@@ -7653,56 +8775,29 @@ IDを長押しして選択し、コピーしてください。|Long-press the ID
     dict.set(norm(line.slice(0, i)), line.slice(i + 1).replace(/\\n/g, '\n'));
   }
 
-  // 数値や名前が入る文。t() は中の日本語をさらに訳す。名前はそのまま残す
   const EN_PATTERNS = [
     [/^RUNNER \(逃げる役\)( · .+)$/, m => `RUNNER${m[1]}`],
-    [/^● オンライン (\d+)人$/, (m, t) => `● ${m[1]} online`],
+    [/^● オンライン (\d+)人$/, m => `● ${m[1]} online`],
+    [/^🪙 (\d+) コイン$/, m => `🪙 ${m[1]} Coins`],
+    [/^🪙 SHOP & EQUIP \((\d+) コイン\)$/, m => `🪙 SHOP & EQUIP (${m[1]} Coins)`],
+    [/^🎖 メダル (\d+) \/ (\d+)$/, m => `🎖 Medals ${m[1]} / ${m[2]}`],
+    [/^装備中 (\d+) \/ (\d+)$/, m => `Equipped ${m[1]} / ${m[2]}`],
     [/^(.+?)  ／  鬼: (\S+(?: \S+)*?)( \[.+\])?$/, (m, t) => `${m[1]}  /  Hunter: ${t(m[2])}${m[3] || ''}`],
     [/^(.*) DOWN! 近くにいると蘇生できる$/, m => `${m[1]} DOWN! Stay close to revive`],
     [/^(.*) が退出しました$/, m => `${m[1]} left`],
     [/^(.*) が参加しました$/, m => `${m[1]} joined`],
     [/^友達に番号「(\w+)」を伝えてください（最大(\d+)人）$/, m => `Give friends the number "${m[1]}" (max ${m[2]})`],
     [/^番号「(\w+)」。あなたがフレンド登録した人だけ入れます（最大(\d+)人）$/, m => `Number "${m[1]}". Only your friends can join (max ${m[2]})`],
-    [/^番号 (\w+) を友達に伝えてください$/, m => `Give friends the number ${m[1]}`],
-    [/^GRIP: THE HUNT ルーム番号: (\w+)$/, m => `GRIP: THE HUNT room number: ${m[1]}`],
-    [/^ルームコード: (\w+)$/, m => `Room code: ${m[1]}`],
-    [/^能力: (.+) \(CD (.+)s\) \/ 攻撃:(\d+) \/ リーチ:(\d+)$/, (m, t) => `Ability: ${t(m[1])} (CD ${m[2]}s) / Attack: ${m[3]} / Reach: ${m[4]}`],
-    [/^速度 (★.*)$/, m => `Speed ${m[1]}`], [/^攻撃 (★.*)$/, m => `Attack ${m[1]}`], [/^追跡 (★.*)$/, m => `Tracking ${m[1]}`],
-    [/^回避: (.+)$/, (m, t) => `Dodge: ${t(m[1])}`],
-    [/^選択中: (.+?)（(.+?)） — 固有能力: (.+?)（CD (.+)s）$/, (m, t) => `Selected: ${t(m[1])} (${t(m[2])}) — Ability: ${t(m[3])} (CD ${m[4]}s)`],
-    [/^\[(.+?) \/ 能力:(.+?) \/ CD:(.+?)s\] — (.+?)（回避: (.+)）$/, (m, t) => `[${t(m[1])} / Ability: ${t(m[2])} / CD: ${m[3]}s] — ${t(m[4])} (Dodge: ${t(m[5])})`],
-    [/^(ステージ標準の鬼: )?(\S+(?: \S+)*?) \[(.+?) \/ CD:(.+?)s\] — (.+)$/, (m, t) => `${m[1] ? 'Stage default: ' : ''}${t(m[2])} [${t(m[3])} / CD: ${m[4]}s] — ${t(m[5])}`],
-    [/^(.+?) ／ 回避: (.+)$/, (m, t) => `${t(m[1])} / Dodge: ${t(m[2])}`],
     [/^👹 鬼キャラクター選択：(.+)（(.+)）$/, (m, t) => `👹 Hunter: ${t(m[1])} (${t(m[2])})`],
-    [/^(\d+)\. (.+)$/, (m, t) => `${m[1]}. ${t(m[2])}`],
     [/^(.*)（あなた）( ★)?$/, m => `${m[1]} (you)${m[2] || ''}`],
     [/^鬼: (.+)$/, (m, t) => `Hunter: ${t(m[1])}`],
     [/^START NOW（あと(\d+)秒）$/, m => `START NOW (${m[1]}s)`],
     [/^まもなく開始\.\.\. (\d+)$/, m => `Starting soon... ${m[1]}`],
-    [/^狂乱 (.+)$/, m => `frenzy ${m[1]}`], [/^超高速 (.+)$/, m => `overdrive ${m[1]}`], [/^疲労 (.+)$/, m => `tired ${m[1]}`], [/^追跡中 (.+)$/, m => `tracking ${m[1]}`],
-    [/^能力: (.+) \[(.+)\]$/, (m, t) => `Ability: ${t(m[1])} [${t(m[2])}]`],
-    [/^LMB\/Q・RMB\/E: 腕つかみ \| SPACE: ジャンプ \| F\/中クリック: 攻撃 \| R\/L-Shift: (.+)$/, (m, t) => `LMB/Q・RMB/E: grab | SPACE: jump | F/middle click: attack | R/L-Shift: ${t(m[1])}`],
-    [/^A\/D: 移動 \| W\/SPACE: ジャンプ \| LMB\/F: 攻撃 \| RMB\/E: (.+)$/, (m, t) => `A/D: move | W/SPACE: jump | LMB/F: attack | RMB/E: ${t(m[1])}`],
     [/^(.+) に捕まった$/, (m, t) => `Caught by ${t(m[1])}`],
     [/^(.+) が逃げる役を倒しました！$/, (m, t) => `${t(m[1])} took down the runner!`],
     [/^(.+) の攻撃に倒れた…。$/, (m, t) => `You fell to ${t(m[1])}'s attack…`],
     [/^脱出成功: (.+)$/, m => `Escaped: ${m[1].replace(/、/g, ', ')}`],
-    [/^(.+) を生還！（鬼: (.+)）$/, (m, t) => `You survived ${m[1]}! (Hunter: ${t(m[2])})`],
-    [/^参加失敗: (.*)$/, m => `Could not join: ${m[1]}`], [/^承認失敗: (.*)$/, m => `Approval failed: ${m[1]}`],
-    [/^(.*) さんからフレンド申請！FRIENDSから承認できます$/, m => `Friend request from ${m[1]}! Accept it in FRIENDS`],
-    [/^(\d+)分前$/, m => `${m[1]} min ago`], [/^(\d+)時間前$/, m => `${m[1]} h ago`], [/^(\d+)日前$/, m => `${m[1]} d ago`],
-    [/^フレンドは(\d+)人までです。$/, m => `You can have up to ${m[1]} friends.`],
-    [/^(.*) を追加＆フレンド申請を送りました！$/, (m, t) => `Added ${t(m[1])} and sent a friend request!`],
-    [/^申請 · (.+)$/, (m, t) => `Request · ${t(m[1])}`],
-    [/^(.*) さんを承認しました！$/, m => `Accepted ${m[1]}!`],
-    [/^(.*) さんを追加し、フレンド申請を送りました！$/, m => `Added ${m[1]} and sent a friend request!`],
-    [/^フレンド (\d+) \/ (\d+)$/, m => `Friends ${m[1]} / ${m[2]}`],
-    [/^(フレンド専用|公開)ルーム (\d+)\/(\d+)人$/, (m, t) => `${t(m[1])} room ${m[2]}/${m[3]}`],
-    [/^（名前: (.*)）$/, m => `(Name: ${m[1]})`],
-    [/^(.*) を削除しました。$/, m => `Deleted ${m[1]}.`],
-    [/^(.*) を登録し、相手にも通知しました。$/, m => `Added ${m[1]} and notified them.`],
-    [/^(.*) さんを招待リンクから追加しました！$/, (m, t) => `Added ${t(m[1])} from the invite link!`],
-    [/^(.*)からフレンド招待$/, m => `Friend invite from ${m[1]}`]
+    [/^(.+) を生還！（鬼: (.+)）$/, (m, t) => `You survived ${m[1]}! (Hunter: ${t(m[2])})`]
   ];
 
   const LANGS = { ja: { label: '日本語' }, en: { label: 'English', dict, patterns: EN_PATTERNS } };
@@ -7716,7 +8811,6 @@ IDを長押しして選択し、コピーしてください。|Long-press the ID
     if (!JA.test(core)) return s;
     const key = norm(core);
     let out = L.dict.get(key);
-    // 「スキル名!」のような技名の演出
     if (out === undefined && key.endsWith('!') && L.dict.has(key.slice(0, -1))) out = L.dict.get(key.slice(0, -1)) + '!';
     if (out === undefined) for (const [re, fn] of L.patterns) { const g = core.match(re); if (g) { out = fn(g, tr); break; } }
     return out === undefined ? s : m[1] + out + m[3];
@@ -7726,7 +8820,6 @@ IDを長押しして選択し、コピーしてください。|Long-press the ID
   const ATTRS = ['placeholder', 'title', 'aria-label'];
   const texts = new WeakMap(), attrs = new WeakMap();
   const skipped = el => !el || el.closest('script,style,textarea,[data-noi18n]');
-  // 元の日本語を覚えておき、言語を切り替えたら戻せるようにする
   function swap(rec, current, write) {
     const ja = rec && current === rec.out ? rec.ja : current;
     if (!rec && !JA.test(ja)) return null;
