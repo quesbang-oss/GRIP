@@ -525,6 +525,7 @@
   #combo-hud i { display: block; height: 4px; margin-left: auto; width: 100%; background: #f5b942; box-shadow: 0 0 0 1px #000; }
   #combo-hud.pop b { animation: combo-pop 0.22s ease-out; }
   @keyframes combo-pop { from { transform: scale(1.55); } to { transform: scale(1); } }
+  #run-callout, #combo-hud { display:none !important; }
   #run-callout { position: absolute; left: 50%; top: 30%; transform: translateX(-50%); z-index: 13; pointer-events: none; white-space: nowrap; font: 900 clamp(18px, 4vw, 30px) Impact, 'Arial Black', sans-serif; text-shadow: 3px 3px 0 #000; }
   #counter-hint { position: absolute; left: 50%; bottom: 31%; transform: translateX(-50%); z-index: 13; pointer-events: none; background: rgba(14,10,20,0.9); border: 2px solid #ff2a40; border-radius: 6px; padding: 5px 12px; text-align: center; max-width: 82vw; }
   #counter-hint b { display: block; font-size: 11px; color: var(--amber); }
@@ -1096,7 +1097,6 @@
     </div>
   </div>
 </div>
-<!-- === PART 1/4 END === -->
 <script>
 (() => {
   'use strict';
@@ -2133,19 +2133,25 @@
     createArm(side, offX, offY) { return { side, shoulderOffX: offX, shoulderOffY: offY, hx: 0, hy: 0, ex: 0, ey: 0, gripping: false, gripX: 0, gripY: 0, maxLen: 132, l1: 66, l2: 66, pushForceX: 0, pushForceY: 0 }; }
     resetAt(x, y) {
       this.x = x; this.y = y; this.vx = 0; this.vy = 0; this.health = this.maxHealth;
+      this.grabResistance = 0; this.stumble = 0;
       this.grounded = false; this.coyoteTimer = 0; this.jumpCooldown = 0; this.jumpBuffer = 0; this.hitFlash = 0; this.invuln = 0;
       this.blindUntil = 0; this.hurtAt = undefined; this.surprisedAt = undefined;
       this.facing = 1; this.blast = 0; this.noiseLevel = 0; this.aiArmPhase = 0; this.slow = 0; this.combo = 0; this.airGrace = 0; this.groundTime = 0;
-      for (const side of ['left', 'right']) { const a = this.arms[side]; a.gripping = false; a.hx = x + a.shoulderOffX; a.hy = y + 25; }
+      for (const side of ['left', 'right']) { const a = this.arms[side]; a.gripping = false; a.playerTarget = null; a.hx = x + a.shoulderOffX; a.hy = y + 25; }
       this.solveArms();
     }
-    release() { this.arms.left.gripping = false; this.arms.right.gripping = false; }
+    release() { for (const a of Object.values(this.arms)) { a.gripping = false; a.playerTarget = null; } }
     tryJump(ctrl, fx) {
       if (this.jumpCooldown > 0) return false;
       const gripping = this.arms.left.gripping || this.arms.right.gripping;
-      if (!this.grounded && this.coyoteTimer <= 0 && !gripping) return false;
+      const heldByOther = GameState.netMode !== 'guest' && World.actors.some(actor => actor.body !== this && actor.body.arms && Object.values(actor.body.arms).some(arm => arm.playerTarget && arm.playerTarget.body === this));
+      if (!this.grounded && this.coyoteTimer <= 0 && !gripping && !heldByOther) return false;
       this.release();
-      this.vy = Math.min(this.vy - 280, -760);
+      if (GameState.netMode !== 'guest') {
+        for (const actor of World.actors) if (actor.body && actor.body !== this && actor.body.arms)
+          for (const arm of Object.values(actor.body.arms)) if (arm.playerTarget && arm.playerTarget.body === this) this.grabResistance = (this.grabResistance || 0) + 0.6;
+      }
+      this.vy = Math.min(this.vy - (heldByOther ? 110 : 280), heldByOther ? -410 : -760);
       if (Math.abs(ctrl.leanX) > 0.15) this.vx += Math.sign(ctrl.leanX) * 290;
       else if (Math.abs(ctrl.aimX - this.x) > 35) this.vx += Math.sign(ctrl.aimX - this.x) * 135;
       this.grounded = false; this.coyoteTimer = 0; this.jumpCooldown = 0.2;
@@ -2171,12 +2177,12 @@
       return { leftHold: Math.sin(this.aiArmPhase) > 0, rightHold: Math.sin(this.aiArmPhase) <= 0, aimX: this.x + moveX * 95, aimY: this.y + (highAim ? -95 : 85), leanX: moveX, leanY: highAim ? -0.85 : 0, jump: wantJump };
     }
     step(dt, ctrl, level, fx) {
-      if (ctrl.jump) this.jumpBuffer = 0.13;
+      if (ctrl.jump) this.jumpBuffer = 0.22;
       if (this.jumpBuffer > 0) { this.jumpBuffer -= dt; if (this.tryJump(ctrl, fx)) this.jumpBuffer = 0; }
       if (this.jumpCooldown > 0) this.jumpCooldown -= dt;
       if (this.hitFlash > 0) this.hitFlash -= dt;
       if (this.invuln > 0) this.invuln -= dt;
-      if (this.grounded) this.coyoteTimer = 0.16; else if (this.coyoteTimer > 0) this.coyoteTimer -= dt;
+      if (this.grounded) this.coyoteTimer = 0.22; else if (this.coyoteTimer > 0) this.coyoteTimer -= dt;
       if (this.airGrace > 0) this.airGrace -= dt;
       if (this.blast > 0) this.blast -= dt;
       this.groundTime = this.grounded ? this.groundTime + dt : 0;
@@ -2217,9 +2223,17 @@
       if (offDist > arm.maxLen) { offX = dirX * arm.maxLen; offY = dirY * arm.maxLen; }
       if (!holding) {
         if (arm.gripping) {
+          const wasPlayerGrip = !!arm.playerTarget;
+          if (arm.playerTarget) {
+            const other = arm.playerTarget.body;
+            if (other && GameState.netMode !== 'guest') { const speed = Math.hypot(this.vx, this.vy); const dx = (arm.hx - this.x) / (Math.hypot(arm.hx - this.x, arm.hy - this.y) || 1); const dy = (arm.hy - this.y) / (Math.hypot(arm.hx - this.x, arm.hy - this.y) || 1);
+              other.vx += clamp(this.vx * 0.28 + dx * Math.min(220, speed * 0.25), -280, 280);
+              other.vy += clamp(this.vy * 0.28 + dy * Math.min(220, speed * 0.25), -280, 280); }
+            arm.playerTarget = null;
+          }
           arm.gripping = false;
           const sp = Math.hypot(this.vx, this.vy);
-          if (sp > 220) { const b = 1.14 + Math.min(this.combo, 8) * 0.012; this.vx *= b; this.vy *= b; }
+          if (sp > 220 && !wasPlayerGrip) { const b = 1.14 + Math.min(this.combo, 8) * 0.012; this.vx *= b; this.vy *= b; }
           this.airGrace = 1.2; fx({ e: 'release', x: arm.hx, y: arm.hy, fast: sp > 450 ? 1 : 0 });
         }
         arm.pushForceX = 0; arm.pushForceY = 0;
@@ -2231,7 +2245,16 @@
         const targetX = sx + offX, targetY = sy + offY, k = Math.min(1, 34 * dt);
         arm.hx = lerp(arm.hx, targetX, k); arm.hy = lerp(arm.hy, targetY, k);
         const nearTarget = dist(arm.hx, arm.hy, targetX, targetY) < 46;
-        for (const r of level.rects) {
+        if (GameState.netMode === 'host' || GameState.netMode === 'local2p') {
+          const owner = World.actors.find(a => a.body === this);
+          for (const target of World.actors) {
+            if (!owner || target === owner || target.role !== 'runner' || target.status !== 'alive' || !target.body || target.body === this) continue;
+            if (Math.hypot(arm.hx - target.body.x, arm.hy - target.body.y) < target.body.radius + 13 && Math.hypot(target.body.x - sx, target.body.y - sy) < arm.maxLen + 25) {
+              arm.gripping = true; arm.holdAge = 0; arm.playerTarget = target; arm.gripX = target.body.x; arm.gripY = target.body.y; arm.hx = arm.gripX; arm.hy = arm.gripY; break;
+            }
+          }
+        }
+        if (!arm.gripping) for (const r of level.rects) {
           const cp = closestPointOnRect(arm.hx, arm.hy, r);
           if (Math.hypot(arm.hx - cp.x, arm.hy - cp.y) <= 15) {
             const tx = cp.x - sx, ty = cp.y - sy, td = Math.hypot(tx, ty) || 1;
@@ -2250,12 +2273,15 @@
           }
         }
       } else {
+        if (arm.playerTarget && arm.playerTarget.status === 'alive') { arm.gripX = arm.playerTarget.body.x; arm.gripY = arm.playerTarget.body.y; }
+        else if (arm.playerTarget) { arm.playerTarget = null; arm.gripping = false; return; }
         arm.hx = arm.gripX; arm.hy = arm.gripY;
-        const forceX = (arm.gripX - arm.shoulderOffX - offX - this.x) * 60, forceY = (arm.gripY - arm.shoulderOffY - offY - this.y) * 60;
+        const forceScale = arm.playerTarget ? 8 : 60;
+        const forceX = (arm.gripX - arm.shoulderOffX - offX - this.x) * forceScale, forceY = (arm.gripY - arm.shoulderOffY - offY - this.y) * forceScale;
         arm.pushForceX = forceX; arm.pushForceY = forceY;
         this.vx += forceX * dt; this.vy += forceY * dt;
         const dx = this.x - arm.gripX, dy = this.y - arm.gripY, d = Math.hypot(dx, dy), hardMax = arm.maxLen + 18;
-        if (d > hardMax) {
+        if (d > hardMax && !arm.playerTarget) {
           const nx = dx / d, ny = dy / d;
           this.x = arm.gripX + nx * hardMax; this.y = arm.gripY + ny * hardMax;
           const vDot = this.vx * nx + this.vy * ny;
@@ -2322,7 +2348,6 @@
       c.beginPath(); c.arc(arm.hx, arm.hy, arm.gripping ? 8 : 6.5, 0, Math.PI * 2); c.fill(); c.stroke();
     }
   }
-// === PART 2/5 END ===
 // =========================================================================
   // 10 HUNTERS (5 UPGRADED CLASSICS + 5 NEW HUNTERS)
   // =========================================================================
@@ -3625,7 +3650,6 @@
     }
   }
   const fxFor = actor => (ev, target) => emit(actor, ev, target);
-// === PART 3/5 END ===
 // =========================================================================
   // SIMULATION (authoritative)
   // =========================================================================
@@ -3684,6 +3708,47 @@
     }
   }
 
+  // Host-side two-way soft constraints. Players retain their own movement and wall grips.
+  function solvePlayerInteractions(dt, level) {
+    const actors = runnersOf().filter(a => a.status === 'alive');
+    for (let i = 0; i < actors.length; i++) for (let j = i + 1; j < actors.length; j++) {
+      const a = actors[i].body, b = actors[j].body, dx = b.x - a.x, dy = b.y - a.y;
+      const d = Math.hypot(dx, dy) || 0.001, overlap = a.radius + b.radius - d;
+      if (overlap > 0) {
+        const nx = dx / d, ny = dy / d, push = Math.min(overlap, 12) * 0.5;
+        a.x -= nx * push; a.y -= ny * push; b.x += nx * push; b.y += ny * push;
+        const closing = (a.vx - b.vx) * nx + (a.vy - b.vy) * ny;
+        if (closing > 0) { const impulse = Math.min(closing * 0.4, 240); a.vx -= nx * impulse; a.vy -= ny * impulse; b.vx += nx * impulse; b.vy += ny * impulse; }
+      }
+    }
+    for (const actor of actors) {
+      const a = actor.body;
+      a.grabResistance = Math.max(0, (a.grabResistance || 0) - dt * 0.12);
+      for (const arm of Object.values(a.arms)) {
+        if (!arm.gripping || !arm.playerTarget) continue;
+        const target = arm.playerTarget;
+        if (target.status !== 'alive' || !actors.includes(target)) { arm.playerTarget = null; arm.gripping = false; continue; }
+        const b = target.body, sx = a.x + arm.shoulderOffX, sy = a.y + arm.shoulderOffY;
+        const dx = b.x - sx, dy = b.y - sy, d = Math.hypot(dx, dy) || 1;
+        const desired = Math.min(86, arm.maxLen * 0.65), stretch = Math.max(0, d - desired);
+        const nx = dx / d, ny = dy / d, rel = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny;
+        const holdingCount = actors.reduce((n, other) => n + Object.values(other.body.arms).filter(q => q.gripping && q.playerTarget === target).length, 0);
+        const impulse = clamp((stretch * 22 + rel * 2.5) * dt / Math.sqrt(Math.max(1, holdingCount)), -18, 18);
+        a.vx += nx * impulse * 0.8; a.vy += ny * impulse * 0.8;
+        b.vx -= nx * impulse; b.vy -= ny * impulse;
+        // Struggling and anchoring to scenery weaken the grip, with a finite hold time.
+        arm.holdAge = (arm.holdAge || 0) + dt;
+        const anchored = Object.values(b.arms).some(q => q.gripping && !q.playerTarget);
+        b.grabResistance = Math.max(0, (b.grabResistance || 0) + (anchored ? 1.7 : 0.24) * dt + Math.max(0, stretch - 80) * dt * 0.003);
+        if (arm.holdAge > 3.5 || b.grabResistance > 1.5 || d > arm.maxLen + 85) {
+          arm.gripping = false; arm.playerTarget = null; arm.holdAge = 0; b.grabResistance = 0;
+        }
+      }
+      const wasGrounded = a.grounded;
+      a.collide(level.rects, () => {});
+      if (wasGrounded) a.grounded = true;
+    }
+  }
   function simStep(dt) {
     if (World.over) return;
     const lv = World.level, local = localControl(), p2 = GameState.netMode === 'local2p' ? p2Control() : null;
@@ -3692,6 +3757,7 @@
       const ctrl = a.status === 'alive' ? controlFor(a, local, p2) : idleFor(a.body);
       a.body.step(dt, ctrl, lv, fxFor(a));
     }
+    if (GameState.netMode !== 'guest') solvePlayerInteractions(dt, lv);
     updateCrumbs(dt);
     if (GameState.netMode === 'host') {
       World.histTimer += dt;
@@ -4270,6 +4336,8 @@
   };
 
   const round1 = v => Math.round(v * 10) / 10;
+  // Target references are serialized as actor ids, not object pointers.
+  // Legacy peers can ignore the extra trailing snapshot fields.
   function snapshotActors() {
     const t = nowS();
     return World.actors.map(a => {
@@ -4278,7 +4346,7 @@
       const base = [a.id, round1(b.x), round1(b.y), Math.round(b.vx), Math.round(b.vy), b.facing, a.seq, age];
       if (a.role === 'runner') {
         const L = b.arms.left, R = b.arms.right;
-        base.push(Math.round(b.health), a.status, round1(a.revive), Math.round(L.hx), Math.round(L.hy), L.gripping ? 1 : 0, Math.round(R.hx), Math.round(R.hy), R.gripping ? 1 : 0, b.combo);
+        base.push(Math.round(b.health), a.status, round1(a.revive), Math.round(L.hx), Math.round(L.hy), L.gripping ? 1 : 0, Math.round(R.hx), Math.round(R.hy), R.gripping ? 1 : 0, b.combo, L.playerTarget ? L.playerTarget.id : null, R.playerTarget ? R.playerTarget.id : null, round1(b.grabResistance || 0));
       } else {
         base.push(b.state, round1(b.slashActiveTimer), Math.round(b.slashAngle * 100) / 100, Math.round(b.arms[0].hx), Math.round(b.arms[0].hy), Math.round(b.arms[1].hx), Math.round(b.arms[1].hy), round1(b.stepPhase));
         base.push(b.rig && b.rig.arms.left.gripping ? 1 : 0, b.rig && b.rig.arms.right.gripping ? 1 : 0, round1(b.lungeTimer));
@@ -4458,6 +4526,10 @@
 
       if (d < 4) return;
       if (d > 220) {
+        if (a.role === 'runner' && World.actors.some(q => q.role === 'runner' && q.id !== a.id && q.body.arms && Object.values(q.body.arms).some(arm => arm.remoteTargetId === a.id))) {
+          const mag = Math.hypot(ex, ey) || 1; b.x += ex / mag * Math.min(35, d * 0.12); b.y += ey / mag * Math.min(35, d * 0.12);
+          b.vx = lerp(b.vx, s[3], 0.2); b.vy = lerp(b.vy, s[4], 0.2); return;
+        }
         b.x = s[1]; b.y = s[2]; b.vx = s[3]; b.vy = s[4]; b.release();
         if (a.role === 'hunter' && b.rig) { b.rig.x = b.x; b.rig.y = b.y; b.rig.vx = b.vx; b.rig.vy = b.vy; }
         this.hist = []; return;
@@ -4538,7 +4610,11 @@
       if (a.role === 'runner') {
         if (s.length > 11) {
           const l = b.arms.left, r = b.arms.right;
-          l.hx = L(11); l.hy = L(12); l.gripping = !!s[13]; r.hx = L(14); r.hy = L(15); r.gripping = !!s[16];
+          l.hx = L(11); l.hy = L(12); l.gripping = !!s[13]; r.hx = L(14); r.hy = L(15); r.gripping = !!s[16]; l.playerTarget = null; r.playerTarget = null;
+          if (s.length > 19) {
+            l.remoteTargetId = s[18]; r.remoteTargetId = s[19];
+            b.grabResistance = s[20] || 0;
+          }
           b.solveArms();
         }
       } else {
@@ -4627,11 +4703,20 @@
     if (e.button === 2) { Input.rightMouse = true; Input.lungeJustPressed = true; }
   });
   window.addEventListener('mouseup', e => { if (e.button === 0) Input.leftMouse = false; if (e.button === 2) Input.rightMouse = false; });
-  window.addEventListener('keydown', e => {
+  // Capture Space at document level (capture phase): buttons/canvas/overlays must not swallow jump input.
+  document.addEventListener('keydown', e => {
+    if ((e.code !== 'Space' && e.key !== ' ') || GameState.mode !== 'PLAYING') return;
     const el = document.activeElement;
     if (el && /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) && el.type !== 'range' && el.type !== 'checkbox') return;
+    e.preventDefault();
+    if (!e.repeat) Input.spaceJustPressed = true;
+  }, true);
+  window.addEventListener('keydown', e => {
+    const el = document.activeElement;
+    // Keep normal typing behavior inside text fields.
+    if (el && /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) && el.type !== 'range' && el.type !== 'checkbox') return;
+    if ((e.code === 'Space' || e.key === ' ') && GameState.mode === 'PLAYING') e.preventDefault();
     audio.init();
-    if (e.code === 'Space') { if (GameState.mode === 'PLAYING') e.preventDefault(); if (!e.repeat) Input.spaceJustPressed = true; }
     if (!e.repeat) {
       if (e.code === 'KeyF' || e.code === 'KeyQ') Input.slashJustPressed = true;
       if (e.code === 'KeyE') Input.lungeJustPressed = true;
@@ -4644,7 +4729,7 @@
     Input.keys[e.code] = true;
     if ((e.code === 'Escape' || e.code === 'KeyP') && !e.repeat && (GameState.mode === 'PLAYING' || GameState.mode === 'PAUSED')) togglePause();
   });
-  window.addEventListener('keyup', e => { Input.keys[e.code] = false; });
+  window.addEventListener('keyup', e => { if ((e.code === 'Space' || e.key === ' ') && GameState.mode === 'PLAYING') e.preventDefault(); Input.keys[e.code] = false; });
 
   canvas.addEventListener('touchstart', e => {
     if (GameState.mode !== 'PLAYING') return;
@@ -4710,21 +4795,27 @@
     else if (Input.touchArmHold) { Input.touchAimOffX = x * 135; Input.touchAimOffY = y * 135; }
   }, () => { Input.touchArmHold = false; Input.touchAimActive = false; Easy.down = false; });
   let slidOnJump = false;
+  const resetSlideJump = () => { slidOnJump = false; };
   $('touch-arm-pad').addEventListener('touchmove', e => {
     if (Settings.scheme !== 'easy') return;
     const t = e.changedTouches[0], r = $('touch-jump-btn').getBoundingClientRect();
-    const inside = t.clientX > r.left && t.clientY > r.top && t.clientY < r.bottom;
+    const inside = t.clientX >= r.left && t.clientX <= r.right && t.clientY >= r.top && t.clientY <= r.bottom;
     if (inside && !slidOnJump) { Input.spaceJustPressed = true; buzz(12); }
     slidOnJump = inside;
   }, { passive: true });
+  $('touch-arm-pad').addEventListener('touchend', resetSlideJump);
+  $('touch-arm-pad').addEventListener('touchcancel', resetSlideJump);
+  padResets.push(resetSlideJump);
   bindPad('touch-slash-pad', 'knob-slash', () => { Input.slashJustPressed = true; Input.atk = true; buzz(10); }, (x, y) => {
     if (Math.hypot(x, y) > 0.16) { Input.touchAimActive = true; Input.touchAimOffX = x * 180; Input.touchAimOffY = y * 180; }
   }, () => { Input.touchAimActive = false; });
   for (const [id, key] of [['touch-jump-btn', 'spaceJustPressed'], ['touch-lunge-btn', 'lungeJustPressed']]) {
     const el = $(id);
-    el.addEventListener('touchstart', e => { e.preventDefault(); audio.init(); Input[key] = true; if (id === 'touch-lunge-btn') Input.spc = true; el.classList.add('active-touch'); }, { passive: false });
+    const press = e => { e.preventDefault(); audio.init(); Input[key] = true; if (id === 'touch-lunge-btn') Input.spc = true; el.classList.add('active-touch'); };
+    el.addEventListener('touchstart', press, { passive: false });
+    el.addEventListener('mousedown', press);
     const up = () => el.classList.remove('active-touch');
-    el.addEventListener('touchend', up); el.addEventListener('touchcancel', up);
+    el.addEventListener('touchend', up); el.addEventListener('touchcancel', up); el.addEventListener('mouseup', up); el.addEventListener('mouseleave', up);
     padResets.push(up);
   }
 
@@ -4823,8 +4914,11 @@
     if (k.KeyD || (solo && k.ArrowRight)) leanX = 1;
     if (k.KeyW || (solo && k.ArrowUp)) leanY = -1;
     if (k.KeyS || (solo && k.ArrowDown)) leanY = 1;
+    // Runner gets the press edge (its own jump buffer handles landing timing).
+    // Non-rig Hunter has no jump buffer, so allow Space held while grounded to trigger reliably.
+    const hunterGroundJump = a.role === 'hunter' && !a.body.rig && Input.keys.Space && a.body.grounded;
     const c = { leftHold: Input.leftArmHold, rightHold: Input.rightArmHold, aimX: aim.x, aimY: aim.y, leanX, leanY,
-      jump: Input.spaceJustPressed, slash: Input.slashJustPressed, lunge: Input.lungeJustPressed };
+      jump: Input.spaceJustPressed || hunterGroundJump, slash: Input.slashJustPressed, lunge: Input.lungeJustPressed };
     Input.spaceJustPressed = Input.slashJustPressed = Input.lungeJustPressed = false;
     const rig = a.role === 'hunter' && a.body.rig;
     if (rig) { c.slash = Input.atk; c.lunge = Input.spc; }
@@ -4846,7 +4940,6 @@
     Input.p2Jump = Input.p2Slash = Input.p2Lunge = false;
     return c;
   }
-// === PART 4/5 END ===
 // =========================================================================
   // SCREENS / HUD / FPS BADGE / 10-HUNTER PICKER / PUBLIC NOTICE
   // =========================================================================
@@ -5909,7 +6002,7 @@
     function newRun() { return { time: 0, combo: 0, best: 0, score: 0, timer: 0, last: '', lastPos: null, lastGrip: null, idle: 0, dodges: 0, close: 0, hits: 0, respawns: 0, maxSpeed: 0, skills: 0, dealt: 0, closeAt: 0, chase: 0, windT: 0, beatT: 0, finished: false }; }
     const myBody = () => { const a = me(); return a && a.role === 'runner' && a.status === 'alive' ? a.body : null; };
     function breakCombo() { run.combo = 0; run.timer = 0; run.last = ''; run.lastPos = null; comboBox.classList.add('hidden'); }
-    const TIERS = { 3: ['NICE!', '#4ee47a'], 6: ['GREAT!', '#45c8ff'], 10: ['AWESOME!', '#f5b942'], 15: ['UNSTOPPABLE!', '#ff2a40'] };
+    const TIERS = {};
     function addCombo(type, pts) {
       const b = myBody(); if (!b) return;
       const moved = run.lastPos ? dist(b.x, b.y, run.lastPos.x, run.lastPos.y) : 999;
@@ -5918,7 +6011,7 @@
       run.combo++; run.best = Math.max(run.best, run.combo); run.last = type; run.lastPos = { x: b.x, y: b.y }; run.timer = 3;
       run.score += Math.round(pts * (1 + run.combo * 0.2));
       comboNum.textContent = 'x' + run.combo; comboScore.textContent = run.score;
-      comboBox.classList.toggle('hidden', run.combo < 2);
+      comboBox.classList.add('hidden');
       comboBox.classList.remove('pop'); void comboBox.offsetWidth; comboBox.classList.add('pop');
       const tier = TIERS[run.combo];
       if (tier) { say(tier[0], tier[1]); audio.playCombo(run.combo); particles.ring(b.x, b.y, tier[1], 60 + run.combo * 4, 0.35); if (Settings.fxLevel !== 'low') particles.burst(b.x, b.y, 10 + run.combo, tier[1], 260, 3.5, 0.45); }
