@@ -536,167 +536,147 @@
   };
 
   // ---------------------------------------------------------------------------
-  // ハンぺ（腕を封じられた高速・壁登り・隠密の影怪物）
+  // ハンぺ（朽ちた剣を持つ骸骨の侍）
   // ---------------------------------------------------------------------------
   designs.hanpe = (c, a) => {
     const { s, t, R, h } = a;
-    const run = Math.min(1, s.speed / 150);
-    const stealth = h.stealthTimer > 0 ? 1 : 0;
-    const attack = h.slashActiveTimer > 0 || h.slashWindup > 0 || h.state === 'WINDUP';
-    const climb = !h.grounded && Math.abs(h.vy) > 60 ? 1 : 0;
-    const bob = Math.sin(s.walk * 1.4) * 2 * run;
-    const by = -8 + bob + (h.spWindup > 0 ? 4 : 0);
-    const steel = '#8d96a8', silver = '#d7dfeb', darkSteel = '#485164';
-    const black = '#11131d', violet = '#a96cff';
-
-    // Narrow split armor streamers leave a sharp silhouette while sprinting.
-    for (let i = 0; i < 3; i++) {
-      const len = 30 + i * 9 + a.spd * 16;
-      const wave = Math.sin(t * 7 + i * 1.4) * (3 + run * 5);
-      a.shape(c, [-4, by - 20 + i * 4, -len * .52, by - 31 + wave, -len, by - 12 + wave, -len * .45, by - 4 + i * 4], i === 0 ? '#252333' : '#191b27', 1.2);
-      a.line(c, [-7, by - 18 + i * 4, -len + 2, by - 12 + wave], i === 0 ? 2 : 1, i === 0 ? violet : darkSteel);
-      a.shape(c, [3, by - 17 + i * 4, len * .5, by - 28 - wave, len * .78, by - 9 - wave, len * .35, by - 2 + i * 4], '#1b1d29', 1);
-      a.line(c, [6, by - 16 + i * 4, len * .76, by - 9 - wave], 1.2, i === 1 ? violet : darkSteel);
-    }
-
-    // Long, narrow legs with exposed dark actuators and beveled greaves.
+    const run = Math.min(1, s.speed / 150), bob = Math.sin(s.walk * 2) * 2.5 * run, by = -14 + bob;
+    const bone = a.arm, armor = a.body, dark = '#14101a', lace = '#8e2233', rust = '#8a5a34', steel = '#aab4b8';
+    const flow = Math.sin(t * 3) * 4, drag = run * 16;
+    // たなびく破れた陣羽織と襟巻き
+    a.shape(c, [-8, by - 18, -30 - drag, by - 10 + flow, -44 - drag, by + 20 - flow, -33 - drag * 0.7, by + 16, -36 - drag * 0.6, by + 32 + flow, -24 - drag * 0.4, by + 24, -18, by + 34, -10, by + 8], '#2a1a2c', 2.5);
+    a.shape(c, [-4, by - 24, -26 - drag, by - 32 + flow, -50 - drag * 1.4, by - 24 - flow, -34 - drag, by - 22, -44 - drag, by - 14 + flow, -20 - drag * 0.5, by - 18, -6, by - 17], lace, 2);
+    // 骨の脚と草鞋
     for (const i of [1, 0]) {
-      const ph = s.walk * 1.1 + i * Math.PI;
-      const swing = Math.sin(ph) * 12 * run;
-      const lift = Math.max(0, Math.cos(ph)) * 8 * run;
-      const side = i ? -1 : 1, footX = side * 8 + swing;
-      const footY = R - lift - (climb && i ? 6 : 0), kneeX = footX - side * 4;
-      const kneeY = by + 20;
-      a.limb(c, [side * 4, by + 7, kneeX, kneeY, footX, footY - 7], [5, 3.8], black);
-      a.shape(c, [side * 2, by + 9, side * 8, by + 10, kneeX + side * 5, kneeY - 1, kneeX, kneeY + 3], darkSteel, 1.5);
-      a.shape(c, [kneeX - 4, kneeY, kneeX + 5, kneeY - 1, footX + 4, footY - 8, footX - 4, footY - 7], steel, 1.8);
-      a.shape(c, [kneeX - 1, kneeY + 1, kneeX + 3, kneeY, footX + 1, footY - 9], silver, 0);
-      a.line(c, [kneeX - 3, kneeY + 4, footX + 3, footY - 7], 1.5, violet);
-      a.shape(c, [footX - 5, footY - 6, footX + 4, footY - 7, footX + 9, footY - 1, footX + 7, footY + 1, footX - 6, footY + 1], '#555e70', 1.8);
-      a.line(c, [footX - 3, footY - 3, footX + 6, footY - 4], 1.2, silver);
+      const sw = Math.sin(s.walk + i * Math.PI) * 15 * run, lift = Math.max(0, Math.cos(s.walk + i * Math.PI)) * 9 * run;
+      const x = (i ? -11 : 11) + sw, y = R - lift, kx = (i ? -12 : 13) + sw * 0.6;
+      a.limb(c, [i ? -6 : 6, by + 16, kx, (by + 16 + y) / 2, x, y - 4], [5.5, 4], i ? '#9d977f' : bone);
+      a.oval(c, kx, (by + 16 + y) / 2, 4.6, 4.6, i ? '#9d977f' : bone, 0, 2);
+      a.shape(c, [x - 8, y - 5, x + 12, y - 5, x + 13, y, x - 8, y], '#6e5630', 2);
     }
-
-    // Stacked waist and narrow torso plates over a visible black mechanical frame.
-    a.shape(c, [-7, by - 37, 6, by - 38, 9, by + 11, -8, by + 12], black, 2);
-    a.shape(c, [-7, by - 39, 6, by - 40, 9, by - 11, -8, by - 9], steel, 2);
-    a.shape(c, [-5, by - 36, 1, by - 38, 3, by - 15, -5, by - 13], silver, 0);
-    a.shape(c, [-8, by - 10, 9, by - 12, 8, by - 5, -7, by - 3], darkSteel, 1.8);
-    a.line(c, [-6, by - 8, 7, by - 10], 1.5, violet);
-    a.shape(c, [-7, by - 4, 7, by - 6, 10, by + 2, 4, by + 5, -9, by + 4], '#303646', 2);
-    a.shape(c, [-3, by - 3, 5, by - 4, 7, by + 1, -3, by + 2], '#c0cad8', 0);
-    a.oval(c, 1, by - 1, 1.5, 1.5, violet, 0, 0);
-    a.line(c, [-5, by + 8, 7, by + 6], 1.5, silver);
-
-    // Asymmetric shoulder guards, articulated arms, and a compact back-mounted sheath.
-    a.shape(c, [-8, by - 33, -16, by - 29, -18, by - 21, -12, by - 17, -7, by - 23], '#6b7486', 2);
-    a.shape(c, [-11, by - 29, -16, by - 27, -16, by - 23, -10, by - 21], silver, 0);
-    a.shape(c, [7, by - 33, 14, by - 30, 16, by - 23, 11, by - 18, 7, by - 23], '#465064', 2);
-    a.line(c, [9, by - 30, 14, by - 26, 12, by - 22], 1.5, silver);
-    a.limb(c, [11, by - 27, 16, by - 17, 14, by - 7], [5, 3.5], black);
-    a.shape(c, [12, by - 26, 17, by - 22, 18, by - 16, 14, by - 13], steel, 1.5);
-    a.shape(c, [12, by - 13, 17, by - 12, 16, by - 7, 13, by - 5], '#626b7e', 1.5);
-    a.oval(c, 15, by - 8, 2, 2, violet, 0, 0);
-    a.shape(c, [-13, by - 19, -17, by - 15, -15, by - 7, -11, by - 10], '#353b4b', 1.5);
-    a.line(c, [-14, by - 16, -12, by - 11], 1.2, silver);
-
-    // Long straight energy katana with a metallic spine and violet cutting edge.
-    const swordX = attack ? 25 : 22;
-    const swordY = by - 12 + (attack ? -5 : Math.sin(t * 2.5));
-    c.save();
-    c.shadowColor = violet; c.shadowBlur = stealth ? 22 : 10;
-    a.line(c, [swordX - 7, swordY + 16, swordX + 24, swordY - 43], 6, '#151722');
-    a.line(c, [swordX - 5, swordY + 13, swordX + 25, swordY - 41], 3.5, steel);
-    a.line(c, [swordX + 25, swordY - 41, swordX + 30, swordY - 49], 2.2, silver);
-    a.line(c, [swordX + 26, swordY - 40, swordX + 31, swordY - 48], 1.4, violet);
-    c.restore();
-    a.line(c, [swordX - 11, swordY + 20, swordX - 1, swordY + 10], 5, '#202431');
-    a.line(c, [swordX - 10, swordY + 19, swordX, swordY + 9], 1.2, silver);
-    a.shape(c, [swordX - 4, swordY + 12, swordX + 2, swordY + 8, swordX + 5, swordY + 11, swordX - 1, swordY + 15], '#8992a4', 1);
-
-    // Full angular kabuto helmet, black face recess, and a single luminous visor.
-    const hx = 2 + (attack ? 3 : 0);
-    const hy = by - 49;
-    a.shape(c, [hx - 11, hy + 5, hx - 10, hy - 9, hx - 6, hy - 18, hx + 5, hy - 20, hx + 12, hy - 12, hx + 11, hy + 4, hx + 5, hy + 11, hx - 7, hy + 10], '#303747', 2.5);
-    a.shape(c, [hx - 7, hy - 10, hx - 4, hy - 16, hx + 4, hy - 17, hx + 9, hy - 10, hx + 7, hy - 6, hx - 8, hy - 6], silver, 1.5);
-    a.shape(c, [hx - 4, hy - 14, hx + 3, hy - 15, hx + 7, hy - 10, hx - 7, hy - 10], '#edf1f8', 0);
-    a.shape(c, [hx - 8, hy - 5, hx + 8, hy - 6, hx + 7, hy + 5, hx + 2, hy + 10, hx - 6, hy + 7], '#10131d', 1.5);
-    a.shape(c, [hx - 7, hy - 3, hx + 7, hy - 4, hx + 5, hy - 1, hx - 6, hy], violet, 0);
-    c.save(); c.shadowColor = violet; c.shadowBlur = 12;
-    a.line(c, [hx - 6, hy - 2, hx + 6, hy - 3], 1, '#eadbff');
-    a.lamp(hx + 4, hy - 2, 1.5, '#e9d8ff');
-    c.restore();
-    a.shape(c, [hx - 4, hy + 4, hx + 4, hy + 3, hx + 1, hy + 8, hx - 3, hy + 7], darkSteel, 1);
-    a.shape(c, [hx - 12, hy - 9, hx - 17, hy - 14, hx - 15, hy - 5, hx - 10, hy - 2], '#596274', 1.5);
-    a.shape(c, [hx + 11, hy - 10, hx + 16, hy - 15, hx + 15, hy - 5, hx + 10, hy - 2], '#596274', 1.5);
-    a.line(c, [hx - 15, hy - 11, hx - 12, hy - 7], 1.3, silver);
-    a.line(c, [hx + 14, hy - 11, hx + 12, hy - 7], 1.3, silver);
-    a.shape(c, [hx - 3, hy - 18, hx, hy - 30, hx + 3, hy - 18, hx + 1, hy - 13], '#717b8e', 1.7);
-    a.line(c, [hx, hy - 27, hx + 1, hy - 19], 1.2, silver);
-
-    // Faint violet edge light remains visible as the armor phases into stealth.
-    if (stealth) {
-      c.save(); c.globalAlpha = .24 + Math.sin(t * 5) * .06;
-      c.strokeStyle = '#c4a0ff'; c.lineWidth = 1.5;
-      c.beginPath(); c.moveTo(hx - 14, hy - 12); c.lineTo(hx - 7, hy - 23); c.lineTo(hx + 1, hy - 31); c.lineTo(hx + 13, hy - 14); c.stroke();
-      c.restore();
+    // 裂けた袴と草摺
+    a.shape(c, [-15, by + 8, 15, by + 8, 22, by + 30, 14, by + 25, 9, by + 33, 2, by + 20, -6, by + 32, -13, by + 24, -23, by + 30], '#231b2e', 2.5);
+    for (const x of [-15, -3, 9]) {
+      a.shape(c, [x, by + 10, x + 10, by + 10, x + 11, by + 23, x - 1, by + 23], armor, 2);
+      a.line(c, [x + 1, by + 15, x + 9, by + 15], 1.6, lace); a.line(c, [x, by + 19, x + 10, by + 19], 1.6, lace);
     }
+    // 奥の腕と大袖
+    const [ox, oy] = a.hand(1, -18, by + 12);
+    a.limb(c, [-10, by - 12, -22, by + 1, ox, oy], [4, 3], '#9d977f'); a.oval(c, ox, oy, 4, 4, '#9d977f', 0, 2);
+    // 胴丸（割れて肋骨がのぞく）
+    a.shape(c, [-16, by - 17, 17, by - 17, 15, by + 10, -13, by + 10], armor, 3);
+    for (const y of [-9, -2, 5]) { a.line(c, [-14, by + y, 15, by + y], 1.6, '#000'); for (let x = -10; x < 14; x += 6) a.line(c, [x, by + y - 5, x + 1.5, by + y - 1], 1.8, lace); }
+    a.shape(c, [3, by - 13, 15, by - 11, 13, by + 5, 7, by + 1, 9, by - 5], dark, 2);
+    for (let i = 0; i < 4; i++) a.line(c, [6, by - 10 + i * 4, 13, by - 9 + i * 4], 2, bone);
+    a.lamp(9, by - 4, 1.6 + Math.sin(t * 4) * 0.5);
+    for (const side of [-1, 1]) {
+      const x = side * 19;
+      a.shape(c, [x - 9, by - 20, x + 9, by - 20, x + 11, by - 3 + side * 2, x - 11, by - 3 - side * 2], armor, 2.5);
+      a.line(c, [x - 9, by - 14, x + 9, by - 14], 2, lace); a.line(c, [x - 10, by - 8, x + 10, by - 8], 2, lace);
+    }
+    // 背の矢傷: 折れた矢
+    a.line(c, [-12, by - 8, -30, by - 30], 2.4, '#5b4326'); a.shape(c, [-30, by - 30, -36, by - 31, -31, by - 37], '#c9c2ae', 1.5);
+    // 頭: 髑髏と面頬、欠けた鍬形の兜
+    const hx = 5 + Math.sin(t * 1.6), hy = by - 31;
+    a.oval(c, hx, hy, 11.5, 12, bone);
+    a.oval(c, hx - 1, hy - 1, 3.6, 4.2, dark, 0.15, 1.5); a.oval(c, hx + 8, hy - 1, 3, 3.8, dark, -0.15, 1.5);
+    a.lamp(hx, hy - 1, 1.9); a.lamp(hx + 8, hy - 1, 1.6);
+    const jaw = s.mouth * 5;
+    a.shape(c, [hx - 7, hy + 5, hx + 12, hy + 4, hx + 9, hy + 12 + jaw, hx - 2, hy + 13 + jaw], '#57202c', 2);
+    for (let i = 0; i < 5; i++) a.line(c, [hx - 3 + i * 3, hy + 6, hx - 3 + i * 3, hy + 9 + jaw * 0.5], 1.4, '#f1ead2');
+    a.shape(c, [hx - 15, hy + 1, hx - 13, hy - 11, hx - 4, hy - 17, hx + 8, hy - 16, hx + 15, hy - 7, hx + 18, hy - 4, hx - 7, hy - 6, hx - 10, hy + 3], armor, 2.5);
+    a.shape(c, [hx - 15, hy + 1, hx - 23, hy + 11, hx - 12, hy + 10, hx - 8, hy + 1], armor, 2);
+    a.line(c, [hx - 20, hy + 8, hx - 11, hy + 7], 1.6, lace);
+    a.shape(c, [hx + 3, hy - 15, hx - 9, hy - 31, hx - 15, hy - 34, hx - 12, hy - 27, hx - 3, hy - 13], '#c8a24a', 2);
+    a.shape(c, [hx + 6, hy - 15, hx + 16, hy - 27, hx + 17, hy - 23, hx + 11, hy - 13], '#c8a24a', 2); // 片方は折れている
+    a.oval(c, hx + 4, hy - 13, 3.4, 3.4, lace, 0, 1.8);
+    // 朽ちた太刀: 手前の腕
+    const attacking = h.slashActiveTimer > 0 || h.slashWindup > 0 || h.state === 'WINDUP';
+    let gx = 24, gy = by + 8, dx = 0.86, dy = -0.5;
+    if (attacking) {
+      const [tx, ty] = a.hand(0, 50, by - 4), vx = tx - 8, vy = ty - (by - 10), d = Math.hypot(vx, vy) || 1, len = Math.min(d, 38);
+      dx = vx / d; dy = vy / d; gx = 8 + dx * len; gy = by - 10 + dy * len;
+    } else if (h.rig && h.rig.arms.right.gripping) { [gx, gy] = a.hand(0, gx, gy); }
+    else gy += Math.sin(t * 2) * 1.5;
+    a.limb(c, [10, by - 12, (10 + gx) / 2 - 2, (by - 12 + gy) / 2 + 9, gx, gy], [4.5, 3.5], bone);
+    const nx = -dy, ny = dx, P = (k, w) => [gx + dx * k + nx * w, gy + dy * k + ny * w];
+    const blade = [...P(5, -3.4), ...P(34, -4.6), ...P(39, -1.5), ...P(43, -4.8), ...P(66, -3.6), ...P(79, -6.5), ...P(68, 2.6), ...P(50, 3), ...P(47, 0.6), ...P(44, 3.2), ...P(5, 3)];
+    a.shape(c, blade, steel, 2.5);
+    for (const [k, w, r] of [[16, 0.5, 3], [29, -1.5, 2.2], [56, 0, 2.8], [65, -1, 1.8]]) { const [x, y] = P(k, w); a.oval(c, x, y, r * 1.5, r * 0.8, rust, Math.atan2(dy, dx), 0); }
+    a.line(c, [...P(8, -1.5), ...P(60, -1.8)], 1, '#eef6ff');
+    a.line(c, [...P(4, -8), ...P(4, 8)], 4, '#000'); a.line(c, [...P(4, -6.5), ...P(4, 6.5)], 2.2, '#c8a24a');
+    a.line(c, [...P(-13, 0), ...P(3, 0)], 6, '#000'); a.line(c, [...P(-12, 0), ...P(2, 0)], 3.4, lace);
+    a.oval(c, gx, gy, 4.6, 4.6, bone, 0, 2);
+    // 漂う青い鬼火
+    for (let i = 0; i < 3; i++) {
+      const g = t * 1.3 + i * TAU / 3;
+      blob(c, '127,232,255', Math.cos(g) * 34, by - 8 + Math.sin(g * 1.4) * 24, 6 + Math.sin(t * 5 + i) * 1.5, 0.55);
+    }
+    a.head(hx, hy - 4, 14);
   };
 
+  const ghostBlade = (h, angle) => ({ h: 'ghostblade', k: h.kind, x: Math.round(h.x + Math.cos(angle) * 40), y: Math.round(h.y - 8 + Math.sin(angle) * 40), vx: Math.round(Math.cos(angle) * 600), vy: Math.round(Math.sin(angle) * 600), life: 0.9, dmg: h.power(16) });
   behaviors.hanpe = {
-    prepRadius: () => 55,
-    cast(h, p) {
-      const dur = param(h, 'duration', 4.5, 2, 7) + (window.Frenzy && window.Frenzy.on() ? 1.2 : 0);
-      h.stealthTimer = dur;
-      h.footT = 0.06;
+    prepRadius: () => 50,
+    cast(h) {
+      const bonus = inEnv().frenzy() ? param(h, 'frenzyBonus', 1.5, 0, 3) : 0;
+      h.invisTimer = param(h, 'duration', 5, 2, 8) + bonus;
+      h.ghostCd = 0.8;
       return [];
     },
-    tick() {},
+    // 発狂中: 透明な間、斬るたびに霊気の刃が飛ぶ
+    onSlash(h, angle) { return h.invisTimer > 0 && inEnv().frenzy() ? [ghostBlade(h, angle)] : []; },
+    tick(h, m) {
+      // CPUの鬼は、発狂中の透明な間に自分から刃を飛ばす
+      if (!h.isAi || !m.auth || !(h.invisTimer > 0) || !inEnv().frenzy()) return;
+      h.ghostCd = (h.ghostCd || 0) - m.dt;
+      if (h.ghostCd > 0) return;
+      let target = null, best = 620;
+      for (const r of m.runners) { const d = Math.hypot(r.x - h.x, r.y - h.y); if (d < best) { best = d; target = r; } }
+      if (!target) return;
+      h.ghostCd = 1.4;
+      m.spawn([ghostBlade(h, Math.atan2(target.y - h.y + 8, target.x - h.x))]);
+    },
+    // 透明な間の大きな足音（各端末で、聞く人との距離に応じて鳴らす）
     ambient(h, dt, e) {
-      const sp = Math.hypot(h.vx, h.vy);
-      const lv = window.__grip && window.__grip.World && window.__grip.World.level;
-      const wall = lv && h.wallSide ? h.wallSide(lv, 20) : 0;
-      const moving = sp > 55 && (h.grounded || wall !== 0);
-      if (!moving) { h.footT = 0.04; return; }
-      const stealth = h.stealthTimer > 0;
-      h.footT = (h.footT || 0) - dt;
-      if (h.footT > 0) return;
-      h.footT = clamp(0.28 - sp * 0.00022, 0.12, 0.28);
+      if (!(h.invisTimer > 0)) { h.stepT = 0; return; }
+      h.stepT = (h.stepT || 0) - dt;
+      if (h.stepT > 0 || Math.hypot(h.vx, h.vy) < 50) return;
+      h.stepT = 0.34; h.stepSide = -(h.stepSide || 1);
+      const ear = e.focus() || h, d = Math.hypot(ear.x - h.x, ear.y - h.y), vol = clamp(1 - d / 1200, 0.05, 1);
+      const pitch = h.stepSide > 0 ? 1 : 0.86;
+      e.audio.tone('sine', 110 * pitch, 34, 0.18, 0.5 * vol);
+      e.audio.noise('lowpass', 900 * pitch, 90, 0.14, 0.34 * vol);
+      e.audio.noise('highpass', 3800, 2600, 0.05, 0.07 * vol, 0.03); // 具足の鳴る音
+      e.particles.burst(h.x + h.stepSide * 9, h.y + h.radius, e.lowFx() ? 3 : 6, '#8d8698', 80, 2.6, 0.32);
+    },
+    soundPrep(audio) { audio.noise('highpass', 5200, 1800, 0.34, 0.16); audio.tone('sine', 1200, 300, 0.34, 0.1); },
+    soundCast(audio) { audio.noise('bandpass', 900, 120, 0.8, 0.3, 0, 2); audio.tone('sine', 220, 55, 0.9, 0.2); },
+    soundImpact(audio) { audio.noise('highpass', 6000, 1500, 0.16, 0.32); audio.tone('triangle', 1900, 600, 0.22, 0.14); }
+  };
 
-      const f = e.focus();
-      const d = f ? Math.hypot(f.x - h.x, f.y - h.y) : 9999;
-      if (d < 960) {
-        const gain = clamp(1 - d / 960, 0, 1) * (stealth ? 1 : 0.45);
-        if (gain > 0.02) {
-          if (wall && !h.grounded) {
-            e.audio.noise('bandpass', 2200, 900, 0.07, 0.16 * gain, 0, 3);
-            e.audio.tone('triangle', 320, 140, 0.05, 0.1 * gain);
-          } else {
-            e.audio.tone('sine', 145, 52, 0.075, 0.22 * gain);
-            e.audio.noise('bandpass', 1100, 380, 0.06, 0.14 * gain, 0, 2);
-          }
+  hazards.ghostblade = {
+    update(z, dt, auth, e) {
+      if (z.delay > 0) { z.delay -= dt; return false; }
+      z.t += dt; z.x += z.vx * dt; z.y += z.vy * dt;
+      if (auth) {
+        z.got = z.got || [];
+        for (const a of e.runnersAlive()) {
+          const r = a.body;
+          if (z.got.includes(a.id) || r.invuln > 0 || Math.hypot(r.x - z.x, r.y - z.y) > r.radius + 24) continue;
+          z.got.push(a.id);
+          e.hurt(z.o, r, z.dmg, Math.sign(z.vx) * 380, -240, z.k);
         }
       }
-      if (stealth && (!e.lowFx() || Math.random() < 0.5)) {
-        const ry = wall && !h.grounded ? h.y : h.y + h.radius - 2;
-        const rx = wall && !h.grounded ? h.x + wall * h.radius : h.x;
-        e.particles.ring(rx, ry, 'rgba(155, 124, 255, 0.45)', 24, 0.28);
-        e.particles.emit(rx, ry, (Math.random() - 0.5) * 45, -25, '#8e6cff', 2.4, 0.25, 160);
+      return z.t >= z.life;
+    },
+    draw(c, z) {
+      const g = Math.atan2(z.vy, z.vx), fade = clamp((z.life - z.t) / 0.25, 0, 1);
+      c.translate(z.x, z.y); c.rotate(g); c.globalAlpha = fade; c.globalCompositeOperation = 'lighter';
+      for (const [back, col, w] of [[16, 'rgba(90,170,220,0.35)', 12], [8, 'rgba(127,232,255,0.6)', 8], [0, '#eaffff', 4]]) {
+        c.strokeStyle = col; c.lineWidth = w; c.lineCap = 'round';
+        c.beginPath(); c.arc(-back - 14, 0, 38, -0.95, 0.95); c.stroke();
       }
-    },
-    soundPrep(audio) {
-      audio.noise('bandpass', 1400, 320, 0.34, 0.18, 0, 3);
-      audio.tone('sine', 340, 120, 0.32, 0.14);
-    },
-    soundCast(audio) {
-      audio.noise('highpass', 1800, 420, 0.35, 0.22);
-      audio.tone('triangle', 620, 160, 0.25, 0.16);
-    },
-    soundImpact(audio) {
-      audio.tone('sawtooth', 260, 70, 0.16, 0.18);
-    },
-    onCastFx(ev, e) {
-      e.particles.ring(ev.x, ev.y, '#9b7cff', 95, 0.35);
-      e.particles.burst(ev.x, ev.y, 18, '#56478c', 220, 4, 0.4);
     }
   };
 
