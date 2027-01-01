@@ -601,62 +601,56 @@
     {
       "id": "hanpe",
       "behavior": "hanpe",
-      "noArmClimb": true,
       "name": "ハンぺ",
-      "roleTag": "紫電の機巧侍",
-      "desc": "磨かれたガンメタル装甲をまとう、細身で鋭角的な機巧侍。黒い機械関節と紫に光るバイザーを備え、長いエネルギー刀を操る。高い跳躍と壁登りで獲物を追い詰め、「隠密」で足音だけを残して姿を消す。",
-      "sp": "隠密",
-      "spCd": 10.5,
-      "prep": 0.35,
-      "tip": "姿が見えなくなったら足音と足元の波紋に耳を澄ませ、壁際から離れて高い足場へ逃げる。",
-      "speed": 1.12,
-      "move": 1.12,
-      "range": 205,
-      "dmg": 32,
-      "atkCd": 0.62,
+      "roleTag": "隠密・剣豪型",
+      "desc": "朽ちた剣を振るう骸骨の侍。技を使うと5秒間姿が消え、その間の斬撃は威力1.5倍。ただし足音が大きくなるので、近づいていることは分かる。",
+      "sp": "朧隠れ",
+      "spCd": 11,
+      "prep": 0.4,
+      "tip": "消えたら足音と足元の土ぼこりを頼りに距離を取る。斬る瞬間だけ姿が浮かぶ。姿が戻る前に仕掛けてくる。",
+      "speed": 1.05,
+      "move": 1.15,
+      "range": 230,
+      "dmg": 28,
+      "atkCd": 0.7,
       "stats": [
-        5,
         3,
-        4
+        4,
+        3
       ],
-      "body": "#303747",
-      "arm": "#8d96a8",
-      "eye": "#a96cff",
+      "body": "#4a3f4e",
+      "arm": "#d9d2bd",
+      "eye": "#7fe8ff",
       "appearance": {
         "design": "hanpe",
-        "scale": 1.42,
-        "height": 68,
-        "radius": 26
+        "scale": 1.45,
+        "height": 82,
+        "radius": 28
       },
       "ai": {
-        "useMin": 60,
-        "useMax": 580,
-        "needsGround": false,
-        "prepRadius": 55
+        "useMin": 180,
+        "useMax": 900,
+        "needsGround": false
       },
       "params": {
-        "duration": 4.5,
-        "speedMul": 1.22,
-        "dmgMul": 1.25,
-        "rangeMul": 1.15,
-        "atkCdMul": 0.82,
-        "jumpMul": 1.12,
-        "climbMul": 1.22
+        "duration": 5,
+        "ambush": 1.5,
+        "frenzyBonus": 1.5
       },
       "whiff": {
-        "wait": 4.8,
-        "stun": 0.9,
-        "text": "息が切れて姿が現れた！"
+        "wait": 1.0,
+        "stun": 0.5,
+        "text": "刃が空を斬った"
       },
-      "counter": "👂 足音と波紋を聞いて距離を取る",
+      "counter": "👣 足音を聞いて離れる",
       "en": {
         "name": "Hanpe",
-        "roleTag": "Violet Mecha Ronin",
-        "sp": "Stealth",
-        "desc": "A slender, sharp-edged mecha ronin clad in polished gunmetal armor. Black mechanical joints, a violet-lit visor, and a long energy katana give it a futuristic samurai silhouette. It leaps high, scales walls, and phases into stealth, leaving only its footsteps.",
-        "tip": "When it vanishes, listen for its footsteps and faint ripples, and keep moving to high ground.",
-        "text": "Out of breath, its shadow fades!",
-        "counter": "👂 Listen for footsteps and ripples"
+        "roleTag": "Stealth swordsman",
+        "sp": "Mist Veil",
+        "desc": "A skeletal samurai with a rotted blade. Its skill turns it invisible for 5s and its slashes hit 1.5x harder, but its footsteps grow loud enough to hear it coming.",
+        "tip": "When it vanishes, follow the footsteps and dust and keep your distance. It shows for an instant as it swings.",
+        "text": "The blade cut only air",
+        "counter": "👣 Listen and move away"
       }
     }
   ]
