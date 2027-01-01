@@ -405,7 +405,7 @@ window.VisualFx = (() => {
     grow(small, hw, hh);
     const sm = small.getContext('2d');
     sm.clearRect(0, 0, small.width, small.height); sm.drawImage(buf, 0, 0, w, h, 0, 0, hw, hh);
-    const t = tinted(small, hw, hh, th.accent);
+    const t = tinted(small, hw, hh, o.color || th.accent);
     grow(L.ring, hw, hh);
     const r = L.ring.getContext('2d'), d = 1.25 * k;
     r.globalCompositeOperation = 'source-over'; r.clearRect(0, 0, L.ring.width, L.ring.height);
@@ -427,7 +427,7 @@ window.VisualFx = (() => {
       const g = L.ghosts[L.next] || (L.ghosts[L.next] = { cv: mk() });
       L.next = (L.next + 1) % 5;
       g.cv.width = hw; g.cv.height = hh;
-      g.cv.getContext('2d').drawImage(tinted(small, hw, hh, th.accent), 0, 0, hw, hh, 0, 0, hw, hh);
+      g.cv.getContext('2d').drawImage(tinted(small, hw, hh, o.color || th.accent), 0, 0, hw, hh, 0, 0, hw, hh);
       Object.assign(g, { sw: hw, sh: hh, x: x0, y: y0, w: w / k, h: h / k, life: 0.22 });
     }
     c.save(); c.globalAlpha *= 0.7 * o.alpha; c.drawImage(L.ring, 0, 0, hw, hh, x0, y0, w / k, h / k); c.restore();
