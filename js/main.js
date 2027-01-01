@@ -3088,7 +3088,7 @@
       ext('ensureIdentity');
       const pref = prefRole === 'hunter' ? 'hunter' : 'runner';
       const eqMedals = window.ShopSystem ? window.ShopSystem.getEquippedMedals() : [];
-      this.lobby = { stage: GameState.stageIndex, aiKind: GameState.soloHunterKind, aiDiff: GameState.aiDiff || 'normal', players: [{ id: 'host', name: Profile.name, role: pref, kind: GameState.soloHunterKind, skins: Profile.skins, medals: eqMedals, ping: 0, fid: ext('fid') || null }], playing: false };
+      this.lobby = { stage: GameState.stageIndex, aiKind: GameState.soloHunterKind, aiDiff: GameState.aiDiff || 'normal', botFill: false, players: [{ id: 'host', name: Profile.name, role: pref, kind: GameState.soloHunterKind, skins: Profile.skins, medals: eqMedals, ping: 0, fid: ext('fid') || null }], playing: false };
       this.kind = kind;
       this.every(1000, () => this.hostHeartbeat());
       setOverlayState('LOBBY');
@@ -3146,6 +3146,10 @@
     startMatch(stage) {
       if (GameState.netMode !== 'host') return;
       const L = this.lobby;
+      if (L.players.length >= MAX_PLAYERS && !L.players.some(p => p.role === 'hunter')) {
+        showToast('6人で遊ぶには、誰かが鬼役を選んでください', 3);
+        return;
+      }
       L.stage = stage === undefined ? L.stage : stage; L.playing = true; this.countdown = 0;
       let hunters = 0;
       const roster = L.players.map(p => {
@@ -3154,6 +3158,18 @@
         const validatedMedals = window.ShopSystem ? window.ShopSystem.sanitizeMedalList(p.medals) : [];
         return { id: p.id, name: p.name, role, kind: role === 'hunter' ? p.kind : undefined, skins: p.skins, medals: validatedMedals };
       });
+      if (L.botFill) {
+        const botCount = Math.max(0, MAX_PLAYERS - roster.length);
+        for (let i = 0; i < botCount; i++) {
+          const role = hunters < MAX_HUNTERS ? 'hunter' : 'runner';
+          if (role === 'hunter') hunters++;
+          roster.push({
+            id: `bot-${i + 1}`, name: `BOT ${i + 1}`, role,
+            kind: role === 'hunter' ? L.aiKind : undefined,
+            diff: L.aiDiff || 'normal', ai: true, skins: cleanSkins(null), medals: []
+          });
+        }
+      }
       if (!roster.some(p => p.role === 'runner')) { roster[roster.length - 1].role = 'runner'; hunters--; }
       if (!hunters) roster.push({ id: 'ai', name: 'AI', role: 'hunter', kind: L.aiKind, diff: L.aiDiff || 'normal', ai: true, skins: cleanSkins(null), medals: [] });
       World.round++; this.roster = roster; this.events = []; this.relEvents = []; this.rtEvents = []; this.snapSeq = 0;
@@ -3262,7 +3278,7 @@ sendSnapshot(force) {
         if (!this.links.has(link.id)) return;
         const L = this.lobby;
         if (m.t === 'hello') {
-          if (L.players.length >= MAX_PLAYERS) { link.rel({ t: 'full' }); this.links.delete(link.id); setTimeout(() => link.close(), 200); return; }
+          if ((L.playing ? this.roster.length : L.players.length) >= MAX_PLAYERS) { link.rel({ t: 'full' }); this.links.delete(link.id); setTimeout(() => link.close(), 200); return; }
           if (L.players.some(p => p.id === link.id)) return;
           let role = m.role === 'hunter' || m.role === 'runner' ? m.role : (L.players.some(p => p.role === 'hunter') ? 'runner' : 'hunter');
           if (L.playing || (role === 'hunter' && L.players.some(p => p.role === 'hunter'))) role = 'runner';
@@ -4378,6 +4394,7 @@ sendSnapshot(force) {
   function renderLobby(cd) {
     const L = Net.lobby; if (!L) return;
     const isHost = GameState.netMode === 'host';
+    const botCount = L.botFill ? Math.max(0, MAX_PLAYERS - L.players.length) : 0;
     const list = $('lobby-list'); list.textContent = '';
     for (const p of L.players) {
       const row = document.createElement('div'); row.className = 'lobby-row';
@@ -4400,8 +4417,25 @@ sendSnapshot(force) {
       const ping = document.createElement('small'); ping.textContent = p.id === 'host' ? 'HOST' : (p.ping ? p.ping + 'ms' : '--');
       row.append(dot, nm, role, fCell, ping); list.appendChild(row);
     }
-    const hunters = L.players.filter(p => p.role === 'hunter').length;
-    $('lobby-count').textContent = `PLAYERS ${L.players.length} / ${MAX_PLAYERS}　` + (hunters ? '' : '鬼はAI（みんなで協力して脱出）');
+    let previewHunters = L.players.filter(p => p.role === 'hunter').length;
+    for (let i = 0; i < botCount; i++) {
+      const botRole = previewHunters < MAX_HUNTERS ? 'hunter' : 'runner';
+      if (botRole === 'hunter') previewHunters++;
+      const row = document.createElement('div'); row.className = 'lobby-row';
+      const dot = document.createElement('i'); dot.style.background = cleanSkins(null)[botRole].eye;
+      const nm = document.createElement('b'); nm.textContent = `BOT ${i + 1}（AI）`;
+      const role = document.createElement('span');
+      role.textContent = botRole === 'hunter' ? `鬼: ${validKind(L.aiKind) ? KINDS[L.aiKind].name : 'おまかせ'}` : '逃げる';
+      role.className = 'role-tag ' + botRole;
+      const empty = document.createElement('span'), status = document.createElement('small'); status.textContent = 'BOT';
+      row.append(dot, nm, role, empty, status); list.appendChild(row);
+    }
+    const hunters = L.players.some(p => p.role === 'hunter') || (botCount > 0 && !L.players.some(p => p.role === 'hunter'));
+    $('lobby-count').textContent = `PLAYERS ${L.players.length + botCount} / ${MAX_PLAYERS}　` + (hunters ? '' : '鬼はAI（みんなで協力して脱出）');
+    const botToggle = $('btn-lobby-bots');
+    botToggle.textContent = `ボット補充：${L.botFill ? 'ON' : 'OFF'}${L.botFill ? `（${botCount}人）` : ''}`;
+    botToggle.setAttribute('aria-pressed', String(!!L.botFill));
+    botToggle.disabled = !isHost || L.playing;
     const code = $('lobby-code'), show = (isHost || GameState.netMode === 'guest') && /^\d+$/.test(Net.roomCode || '');
     code.classList.toggle('hidden', !show); code.textContent = Net.roomCode || '';
     $('btn-share-room').classList.toggle('hidden', !show);
@@ -4423,7 +4457,8 @@ sendSnapshot(force) {
     $('lobby-kind-desc').textContent = (validKind(picked) ? '' : 'ステージ標準の鬼: ') + `${sk.name} [${sk.roleTag} / CD:${sk.spCd}s] — ${sk.desc}`;
     $('btn-lobby-hunters').disabled = !canPick;
 
-    const showAiDiff = !hunterP;
+    const showAiDiff = !hunterP || botCount > 0;
+    $('lobby-diff-lbl').textContent = botCount > 0 ? 'AI ボットの強さ（ホスト選択）' : 'AI 鬼の強さ（AIの鬼の時・ホスト選択）';
     $('lobby-diff-lbl').classList.toggle('hidden', !showAiDiff);
     const diffBox = $('lobby-diffs');
     diffBox.classList.toggle('hidden', !showAiDiff);
@@ -4442,8 +4477,10 @@ sendSnapshot(force) {
     $('lobby-hunter').disabled = !!hunterP && hunterP.id !== myId;
     document.querySelectorAll('.lobby-stage').forEach(b => { b.classList.toggle('active-opt', +b.dataset.stage === L.stage); b.disabled = !isHost; });
     const start = $('btn-lobby-start');
-    start.disabled = !isHost;
-    start.textContent = isHost ? (cd ? `START NOW（あと${cd}秒）` : 'START MATCH') : (cd ? `まもなく開始... ${cd}` : 'ホストの開始を待っています');
+    const needsHunter = L.players.length >= MAX_PLAYERS && !L.players.some(p => p.role === 'hunter');
+    start.disabled = !isHost || needsHunter;
+    start.textContent = isHost ? (needsHunter ? '鬼役を選んでください' : (cd ? `START NOW（あと${cd}秒）` : 'START MATCH')) : (cd ? `まもなく開始... ${cd}` : 'ホストの開始を待っています');
+    if (isHost && needsHunter) $('lobby-note').textContent = '6人で遊ぶには、誰かが鬼役を選んでください';
     if (!isHost) $('lobby-note').textContent = '役割を選んで待ってください';
     if (GameState.mode === 'HUNTERS' && hunterPickerMode === 'LOBBY') renderHunterPicker();
   }
@@ -4750,6 +4787,11 @@ sendSnapshot(force) {
   on('btn-tab-sync', () => Net.tabLink());
   on('lobby-runner', () => setMyRole('runner'));
   on('lobby-hunter', () => setMyRole('hunter'));
+  on('btn-lobby-bots', () => {
+    if (GameState.netMode !== 'host' || !Net.lobby || Net.lobby.playing) return;
+    Net.lobby.botFill = !Net.lobby.botFill;
+    Net.broadcastLobby();
+  });
   on('btn-lobby-start', () => Net.startMatch());
   on('btn-lobby-leave', () => { Net.leave(); World.level = null; setOverlayState('ONLINE'); setNetStatus('退出しました。'); });
   async function shareText(text) {
