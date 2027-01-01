@@ -25,6 +25,15 @@
     hard:   { label: 'HARD',   vision: 1120, hear: 850,  wake: 620, patrolSp: 255, investSp: 345, searchSp: 235, chaseSp: 430, climbSp: -395, leapSp: -635, windup: 0.78, recover: 0.26, atkCdMul: 0.85, spCdScale: 1.35, dmgMul: 1.15, lead: 0.45, searchTime: 6.2, runnerFlee: 440, runnerPhase: 0.05,  runnerJumpProb: 0.025 },
     extra:  { label: 'EXTRA',  vision: 1350, hear: 1050, wake: 780, patrolSp: 290, investSp: 390, searchSp: 265, chaseSp: 475, climbSp: -440, leapSp: -670, windup: 0.64, recover: 0.20, atkCdMul: 0.72, spCdScale: 1.05, dmgMul: 1.28, lead: 0.55, searchTime: 8.0, runnerFlee: 520, runnerPhase: 0.058, runnerJumpProb: 0.035 }
   };
+  const BOT_PERSONALITIES = [
+    { id: 'scout', name: 'ハヤテ', trait: '先行探索', flee: 0.92, jump: 1.15, jumpCooldown: 0.8, keyDanger: 0.35, exitBias: 0.12, armSpeed: 1.25, phase: 0, rescue: false, hunterSpeed: 1.08, hunterWindup: 0.9 },
+    { id: 'guardian', name: 'コハク', trait: '仲間思い', flee: 1.08, jump: 0.95, jumpCooldown: 1.05, keyDanger: 0.7, exitBias: 0.05, armSpeed: 0.9, phase: 1, rescue: true, hunterSpeed: 0.94, hunterWindup: 1.12 },
+    { id: 'cautious', name: 'ユキ', trait: '慎重派', flee: 1.38, jump: 0.8, jumpCooldown: 1.35, keyDanger: 1.35, exitBias: 0.08, armSpeed: 0.8, phase: 2, rescue: false, hunterSpeed: 0.9, hunterWindup: 1.2 },
+    { id: 'daredevil', name: 'レン', trait: '大胆不敵', flee: 0.72, jump: 1.55, jumpCooldown: 0.62, keyDanger: 0.2, exitBias: 0.02, armSpeed: 1.35, phase: 3, rescue: false, hunterSpeed: 1.18, hunterWindup: 0.78 },
+    { id: 'trickster', name: 'ミナト', trait: '変幻自在', flee: 1.02, jump: 1.1, jumpCooldown: 0.95, keyDanger: 0.55, exitBias: 0.04, armSpeed: 1.1, phase: 4, rescue: false, hunterSpeed: 1, hunterWindup: 1 }
+  ];
+  const botPersonality = id => BOT_PERSONALITIES.find(p => p.id === id) || null;
+  const botPersonalityAt = index => BOT_PERSONALITIES[index % BOT_PERSONALITIES.length];
   const validDiff = d => !!AI_DIFFS[d];
   const savedDiff = store.get('grip_ai_diff');
   const savedHK = store.get('grip_hunter_kind');
@@ -1116,7 +1125,7 @@
       this.grabResistance = 0; this.stumble = 0;
       this.grounded = false; this.coyoteTimer = 0; this.jumpCooldown = 0; this.jumpBuffer = 0; this.hitFlash = 0; this.invuln = 0;
       this.blindUntil = 0; this.smoked = 0; this.smokedMul = 1; this.reverse = 0; this.reverseImmune = 0; this.hurtAt = undefined; this.surprisedAt = undefined;
-      this.facing = 1; this.blast = 0; this.noiseLevel = 0; this.aiArmPhase = 0; this.slow = 0; this.combo = 0; this.airGrace = 0; this.groundTime = 0;
+      this.facing = 1; this.blast = 0; this.noiseLevel = 0; this.aiArmPhase = 0; this.aiJumpTimer = 0; this.slow = 0; this.combo = 0; this.airGrace = 0; this.groundTime = 0;
       for (const side of ['left', 'right']) { const a = this.arms[side]; a.gripping = false; a.playerTarget = null; a.hx = x + a.shoulderOffX; a.hy = y + 25; }
       this.solveArms();
     }
@@ -1140,23 +1149,53 @@
       fx({ e: 'jump', x: this.x, y: this.y + 16 });
       return true;
     }
-    computeAIControl(level, hunter, doorUnlocked) {
+    computeAIControl(level, hunter, doorUnlocked, dt) {
       const df = AI_DIFFS[this.aiDiff] || AI_DIFFS.normal;
+      const personality = botPersonality(this.aiPersonality) || { flee: 1, jump: 1, jumpCooldown: 1, keyDanger: 0.7, exitBias: 0, armSpeed: 1, phase: 0, rescue: false };
       let goalX = level.exitDoor.x + 35, goalY = level.exitDoor.y + 70;
       if (!doorUnlocked) {
         let bestD = Infinity;
-        for (const k of level.keys) if (!k.collected) { const d = dist(this.x, this.y, k.x, k.y); if (d < bestD) { bestD = d; goalX = k.x; goalY = k.y; } }
+        for (const k of level.keys) if (!k.collected) {
+          const d = dist(this.x, this.y, k.x, k.y);
+          const danger = Math.max(0, df.runnerFlee * personality.flee - dist(k.x, k.y, hunter.x, hunter.y));
+          const score = d + danger * personality.keyDanger + dist(k.x, k.y, level.exitDoor.x, level.exitDoor.y) * personality.exitBias;
+          if (score < bestD) { bestD = score; goalX = k.x; goalY = k.y; }
+        }
+      }
+      if (personality.rescue) {
+        const owner = World.actors.find(a => a.body === this);
+        let closest = null, closestD = 520;
+        for (const ally of runnersOf()) {
+          if (ally === owner || ally.status !== 'down') continue;
+          const d = dist(this.x, this.y, ally.body.x, ally.body.y);
+          if (d < closestD && dist(hunter.x, hunter.y, ally.body.x, ally.body.y) > df.runnerFlee * 0.6) {
+            closest = ally; closestD = d;
+          }
+        }
+        if (closest) { goalX = closest.body.x; goalY = closest.body.y; }
       }
       let dH = dist(this.x, this.y, hunter.x, hunter.y);
       if (this.blindUntil > GameState.time && dH > 170) dH = 9999;
       let moveX = Math.sign(goalX - this.x);
-      const fleeing = dH < df.runnerFlee;
+      const fleeRange = df.runnerFlee * personality.flee;
+      const fleeing = dH < fleeRange;
       if (fleeing) moveX = Math.sign(this.x - hunter.x) || 1;
+      if (personality.id === 'trickster' && fleeing && dH > fleeRange * 0.62 && Math.sin(GameState.time * 3.2 + personality.phase) > 0.55) moveX *= -1;
       if (this.reverse > 0) moveX = -moveX;
-      this.aiArmPhase += df.runnerPhase;
-      const highAim = goalY < this.y - 60 || (fleeing && hunter.y >= this.y - 30 && (this.aiDiff === 'hard' || this.aiDiff === 'extra'));
-      const wantJump = (this.grounded || this.arms.left.gripping) && (goalY < this.y - 70 || dH < df.runnerFlee * 0.72 || Math.random() < df.runnerJumpProb);
-      return { leftHold: Math.sin(this.aiArmPhase) > 0, rightHold: Math.sin(this.aiArmPhase) <= 0, aimX: this.x + moveX * 95, aimY: this.y + (highAim ? -95 : 85), leanX: moveX, leanY: highAim ? -0.85 : 0, jump: wantJump };
+      const wallAhead = moveX !== 0 && level.rects.some(r => {
+        const x = this.x + moveX * (this.radius + 22);
+        return x >= r.x && x <= r.x + r.w && this.y + this.radius > r.y && this.y - this.radius < r.y + r.h;
+      });
+      this.aiArmPhase += df.runnerPhase * personality.armSpeed;
+      const highAim = goalY < this.y - 60 || wallAhead || (fleeing && hunter.y >= this.y - 30 && (this.aiDiff === 'hard' || this.aiDiff === 'extra'));
+      this.aiJumpTimer = Math.max(0, this.aiJumpTimer - dt);
+      const jumpReady = this.grounded || this.arms.left.gripping || this.arms.right.gripping;
+      const jumpChance = dt * 120 * df.runnerJumpProb * personality.jump;
+      const wantJump = jumpReady && this.aiJumpTimer <= 0 && (wallAhead || goalY < this.y - 70 || dH < fleeRange * 0.72 || Math.random() < jumpChance);
+      if (wantJump) this.aiJumpTimer = personality.jumpCooldown;
+      const swing = Math.sin(this.aiArmPhase + personality.phase);
+      const feint = personality.id === 'trickster' ? Math.sin(GameState.time * 2.4 + personality.phase) * 28 : 0;
+      return { leftHold: swing > -0.25, rightHold: swing < 0.25, aimX: this.x + moveX * 95 + feint, aimY: this.y + (highAim ? -95 : 85), leanX: moveX, leanY: highAim ? -0.85 : 0, jump: wantJump };
     }
     step(dt, ctrl, level, fx) {
       if (ctrl.jump) this.jumpBuffer = 0.22;
@@ -2252,11 +2291,21 @@
     aiStep(dt, level, runners, fx) {
       this.tickTimers(dt);
       const df = AI_DIFFS[this.aiDiff] || AI_DIFFS.normal;
+      const personality = botPersonality(this.aiPersonality);
       let target = null, best = Infinity, canSee = false, heard = null;
       for (const r of runners) {
         const d = dist(this.x, this.y, r.x, r.y);
         const see = d < df.vision && hasLineOfSight(this.x, this.y - 14, r.x, r.y, level.rects);
-        const score = see ? d : d + 5000;
+        let score = see ? d : d + 5000;
+        if (see && personality) {
+          if (personality.id === 'scout') score -= r.noiseLevel * 150;
+          else if (personality.id === 'guardian') {
+            const nearby = runners.filter(other => other !== r && dist(r.x, r.y, other.x, other.y) < 210).length;
+            score += nearby * 125;
+          } else if (personality.id === 'cautious') score -= (1 - r.health / (r.maxHealth || 100)) * 120;
+          else if (personality.id === 'daredevil') score -= Math.min(120, Math.hypot(r.vx, r.vy) * 0.12);
+          else if (personality.id === 'trickster') score += Math.abs(Math.sin(GameState.time * 1.8 + r.x / 170)) * 85;
+        }
         if (score < best) { best = score; target = r; canSee = see; }
         if (d < df.hear && r.noiseLevel > (this.aiDiff === 'extra' ? 0.16 : 0.3)) heard = r;
       }
@@ -2298,7 +2347,7 @@
       else if (this.state === 'CHASE') {
         if (!canSee && dist(this.x, this.y, this.lastKnownX, this.lastKnownY) < 55) { this.state = 'SEARCH'; this.stateTimer = df.searchTime; }
         else if (d < this.type.range * (this.stealthTimer > 0 ? 1.15 : 1) - 10 && this.attackCooldown <= 0 && canSee && this.spWindup <= 0) {
-          this.state = 'WINDUP'; this.stateTimer = (this.beh === 'stein' || this.beh === 'titan' ? 0.38 : 0.24) * df.windup;
+          this.state = 'WINDUP'; this.stateTimer = (this.beh === 'stein' || this.beh === 'titan' ? 0.38 : 0.24) * df.windup * (personality ? personality.hunterWindup : 1);
         }
         if (this.state === 'CHASE' && canSee && this.lungeCooldown <= 0 && this.spWindup <= 0) {
           const ai = this.type.ai;
@@ -2313,11 +2362,11 @@
         tx = wp.x; ty = wp.y; sp = df.patrolSp;
         if (dist(this.x, this.y, wp.x, wp.y) < 75) this.patrolIndex = (this.patrolIndex + 1) % level.waypoints.length;
       } else if (this.state === 'INVESTIGATE') { tx = this.lastKnownX; ty = this.lastKnownY; sp = df.investSp; }
-      else if (this.state === 'SEARCH') { tx = this.lastKnownX + Math.sin(GameState.time * 2.2) * (this.aiDiff === 'extra' ? 210 : 140); ty = this.lastKnownY; sp = df.searchSp; }
+      else if (this.state === 'SEARCH') { tx = this.lastKnownX + Math.sin(GameState.time * 2.2) * (this.aiDiff === 'extra' ? 210 : 140) * (personality && personality.id === 'trickster' ? 1.6 : 1); ty = this.lastKnownY; sp = df.searchSp; }
       else if (this.state === 'CHASE') {
         if (canSee) { tx = target.x + clamp(target.vx * df.lead, -190, 190); ty = target.y + clamp(target.vy * (df.lead * 0.67), -120, 120); }
         else { const wp = this.bestWaypoint(level.waypoints, this.lastKnownX, this.lastKnownY); tx = wp.x; ty = wp.y; }
-        sp = df.chaseSp * (this.speedMul() / this.type.speed) * this.type.speed * (1 + 0.04 * Math.max(0, runners.length - 1));
+        sp = df.chaseSp * (this.speedMul() / this.type.speed) * this.type.speed * (1 + 0.04 * Math.max(0, runners.length - 1)) * (personality ? personality.hunterSpeed : 1);
       } else if (this.state === 'WINDUP' && target) { tx = target.x; ty = target.y; sp = this.aiDiff === 'extra' ? 180 : 110; }
       if (this.spWindup > 0 || this.recoverTimer > 0) sp *= 0.4;
       const mover = EnemySystem.behaviors[this.beh];
@@ -2456,11 +2505,13 @@
     const body = role === 'runner' ? new Runner(x, y, skin) : new Hunter(x, y, wait, skin, kind, playerHunterClimb);
     body.isAi = !!info.ai;
     body.aiDiff = validDiff(info.diff) ? info.diff : (GameState.aiDiff || 'normal');
+    const personality = botPersonality(info.personality);
+    body.aiPersonality = personality ? personality.id : null;
     if (!info.ai && window.ShopSystem && window.ShopSystem.ready) {
       const mods = window.ShopSystem.computeStatMods(info.medals, isOnline());
       body.applyMedals(mods);
     }
-    return { id: info.id, name: info.name || '', role, ai: !!info.ai, skins: info.skins, medals: Array.isArray(info.medals) ? info.medals.slice(0, 3) : [], body, status: 'alive', revive: 0,
+    return { id: info.id, name: info.name || '', role, ai: !!info.ai, personality: personality ? personality.id : null, personalityName: personality ? personality.trait : '', skins: info.skins, medals: Array.isArray(info.medals) ? info.medals.slice(0, 3) : [], body, status: 'alive', revive: 0,
       input: null, seq: 0, inAt: 0, jc: 0, sc: 0, lc: 0, pj: false, ps: false, pl: false, atkVt: undefined,
       buf: [], trailT: 0, visOffX: 0, visOffY: 0, poseReady: false };
   }
@@ -2793,9 +2844,9 @@
   const IDLE = { leftHold: false, rightHold: false, aimX: 0, aimY: 0, leanX: 0, leanY: 0, jump: false, slash: false, lunge: false };
   const idleFor = b => Object.assign({}, IDLE, { aimX: b.x, aimY: b.y + 60 });
 
-  function controlFor(a, local, p2) {
+  function controlFor(a, local, p2, dt) {
     const b = a.body;
-    if (a.ai) return a.role === 'runner' ? b.computeAIControl(World.level, huntersOf()[0].body, World.door) : null;
+    if (a.ai) return a.role === 'runner' ? b.computeAIControl(World.level, huntersOf()[0].body, World.door, dt) : null;
     if (a.id === myId) return local;
     if (a.id === 'p2') return p2;
     const i = a.input; if (!i) return idleFor(b);
@@ -2890,7 +2941,7 @@
     const lv = World.level, local = localControl(), p2 = GameState.netMode === 'local2p' ? p2Control() : null;
     for (const a of runnersOf()) {
       if (a.status === 'escaped') continue;
-      const ctrl = a.status === 'alive' ? controlFor(a, local, p2) : idleFor(a.body);
+      const ctrl = a.status === 'alive' ? controlFor(a, local, p2, dt) : idleFor(a.body);
       a.body.step(dt, ctrl, lv, fxFor(a));
     }
     if (GameState.netMode !== 'guest') solvePlayerInteractions(dt, lv);
@@ -2907,7 +2958,7 @@
     for (const h of huntersOf()) {
       if (h.ai) { if (!Feat.tut.freeze()) h.body.aiStep(dt, lv, targets, fxFor(h)); }
       else {
-        const ctrl = controlFor(h, local, p2);
+        const ctrl = controlFor(h, local, p2, dt);
         let posAt = r => r;
         if (h.id !== myId && (ctrl.slash || ctrl.lunge) && h.atkVt !== undefined) {
           const map = buildRewoundPosMap(h.atkVt);
@@ -3163,8 +3214,9 @@
         for (let i = 0; i < botCount; i++) {
           const role = hunters < MAX_HUNTERS ? 'hunter' : 'runner';
           if (role === 'hunter') hunters++;
+          const personality = botPersonalityAt(i);
           roster.push({
-            id: `bot-${i + 1}`, name: `BOT ${i + 1}`, role,
+            id: `bot-${i + 1}`, name: personality.name, personality: personality.id, role,
             kind: role === 'hunter' ? L.aiKind : undefined,
             diff: L.aiDiff || 'normal', ai: true, skins: cleanSkins(null), medals: []
           });
@@ -4419,15 +4471,16 @@ sendSnapshot(force) {
     }
     let previewHunters = L.players.filter(p => p.role === 'hunter').length;
     for (let i = 0; i < botCount; i++) {
+      const personality = botPersonalityAt(i);
       const botRole = previewHunters < MAX_HUNTERS ? 'hunter' : 'runner';
       if (botRole === 'hunter') previewHunters++;
       const row = document.createElement('div'); row.className = 'lobby-row';
       const dot = document.createElement('i'); dot.style.background = cleanSkins(null)[botRole].eye;
-      const nm = document.createElement('b'); nm.textContent = `BOT ${i + 1}（AI）`;
+      const nm = document.createElement('b'); nm.textContent = `${personality.name}（AI）`;
       const role = document.createElement('span');
       role.textContent = botRole === 'hunter' ? `鬼: ${validKind(L.aiKind) ? KINDS[L.aiKind].name : 'おまかせ'}` : '逃げる';
       role.className = 'role-tag ' + botRole;
-      const empty = document.createElement('span'), status = document.createElement('small'); status.textContent = 'BOT';
+      const empty = document.createElement('span'), status = document.createElement('small'); status.textContent = personality.trait;
       row.append(dot, nm, role, empty, status); list.appendChild(row);
     }
     const hunters = L.players.some(p => p.role === 'hunter') || (botCount > 0 && !L.players.some(p => p.role === 'hunter'));
@@ -4562,7 +4615,7 @@ sendSnapshot(force) {
       const box = $('hud-roster'); box.textContent = ''; box.classList.toggle('hidden', !roster.length);
       for (const a of roster) {
         const row = document.createElement('div');
-        const n = document.createElement('span'); n.textContent = a.name;
+        const n = document.createElement('span'); n.textContent = a.personalityName ? `${a.name} · ${a.personalityName}` : a.name;
         const s = document.createElement('b');
         s.textContent = a.status === 'alive' ? Math.round(a.body.health) + '%' : a.status === 'down' ? 'DOWN' : 'OUT';
         s.style.color = a.status === 'down' ? '#ff2a40' : '#4ee47a';
@@ -5063,7 +5116,7 @@ sendSnapshot(force) {
       ctx.strokeStyle = `rgba(255, 42, 64, ${(1 - pulse) * 0.7})`; ctx.lineWidth = 3;
       for (const r of aliveBodies()) { ctx.beginPath(); ctx.arc(r.x, r.y, 18 + pulse * 65, 0, Math.PI * 2); ctx.stroke(); }
     }
-    if (isOnline()) for (const a of World.actors) if (!a.ai && a.status !== 'escaped') drawTag(a);
+    if (isOnline()) for (const a of World.actors) if ((!a.ai || a.personalityName) && a.status !== 'escaped') drawTag(a);
     ctx.restore();
 
     if (isOnline()) drawOffscreen();
@@ -5096,6 +5149,11 @@ sendSnapshot(force) {
     ctx.font = 'bold 13px "Trebuchet MS", sans-serif'; ctx.textAlign = 'center';
     ctx.lineWidth = 3.5; ctx.strokeStyle = '#000'; ctx.strokeText(a.name, bx, y);
     ctx.fillStyle = a.id === myId ? '#4ee47a' : a.role === 'hunter' ? '#ff6b7a' : '#ede6f2'; ctx.fillText(a.name, bx, y);
+    if (a.personalityName) {
+      ctx.font = '9px "Trebuchet MS", sans-serif'; ctx.lineWidth = 2.5;
+      ctx.strokeText(a.personalityName, bx, y + 11);
+      ctx.fillStyle = '#b9aec8'; ctx.fillText(a.personalityName, bx, y + 11);
+    }
     if (a.status === 'down') {
       ctx.lineWidth = 5; ctx.strokeStyle = 'rgba(255,42,64,0.6)'; ctx.beginPath(); ctx.arc(bx, by, 34, 0, Math.PI * 2); ctx.stroke();
       ctx.strokeStyle = '#4ee47a'; ctx.beginPath(); ctx.arc(bx, by, 34, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * clamp(a.revive / 2, 0, 1)); ctx.stroke();
