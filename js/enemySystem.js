@@ -536,6 +536,132 @@
   };
 
   // ---------------------------------------------------------------------------
+  // ハンぺ（腕を封じられた高速・壁登り・隠密の影怪物）
+  // ---------------------------------------------------------------------------
+  designs.hanpe = (c, a) => {
+    const { s, t, R, h } = a;
+    const run = Math.min(1, s.speed / 130);
+    const stealth = h.stealthTimer > 0 ? 1 : 0;
+    const prep = h.spWindup > 0 ? 1 : 0;
+    const biting = h.slashActiveTimer > 0 || h.slashWindup > 0 || h.state === 'WINDUP';
+    const climb = !h.grounded && Math.abs(h.vy) > 60 ? 1 : 0;
+    const crouch = prep ? 9 : s.chase * 5;
+    const bob = Math.sin(s.walk * 1.4) * 3.5 * run;
+    const by = -10 + crouch + bob;
+
+    // 影のマフラー帯（後ろへなびく）
+    for (let i = 0; i < 2; i++) {
+      const len = 34 + a.spd * 26 + stealth * 14;
+      c.save();
+      c.strokeStyle = '#000'; c.lineWidth = 10 - i * 2;
+      c.beginPath(); c.moveTo(-4, by - 26);
+      c.quadraticCurveTo(-len * 0.5, by - 32 + Math.sin(t * 7 + i * 2) * 8, -len, by - 16 + i * 10 + Math.cos(t * 6 + i) * 7);
+      c.stroke();
+      c.strokeStyle = i ? '#56478c' : '#8e6cff'; c.lineWidth = 5.5 - i * 1.5;
+      c.stroke();
+      c.restore();
+    }
+
+    // 強靭な逆関節の脚（壁を蹴り登る鉤爪足）
+    for (const i of [1, 0]) {
+      const ph = s.walk * 1.15 + i * Math.PI;
+      const sw = Math.sin(ph) * 16 * run;
+      const lift = Math.max(0, Math.cos(ph)) * 10 * run;
+      const fx = (i ? -11 : 10) + sw;
+      const fy = R - lift - (climb ? (i ? 8 : 0) : 0);
+      const kx = fx - (i ? 14 : 6) + sw * 0.2;
+      const ky = by + 16;
+      a.limb(c, [i ? -7 : 5, by + 4, kx, ky, fx, fy - 4], [10, 7], i ? '#2a2442' : a.arm);
+      for (const tx of [-5, 4, 12]) {
+        a.line(c, [fx, fy - 3, fx + tx, fy + 1], 4, '#000');
+        a.line(c, [fx, fy - 3, fx + tx, fy + 1], 2, '#d8d0ec');
+      }
+    }
+
+    // 胴体（細身でしなやか、包帯と縄で封じられた腕）
+    a.shape(c, [-14, by - 26, 15, by - 27, 13, by + 6, -12, by + 7], a.body, 3.5);
+    a.oval(c, -2, by - 11, 13, 8, '#2d2742', -0.2, 2.5);
+    for (const yOff of [-19, -12, -5]) {
+      a.line(c, [-13, by + yOff, 14, by + yOff + 4], 5, '#000');
+      a.line(c, [-13, by + yOff, 14, by + yOff + 4], 2.5, '#cfc8e2');
+    }
+    a.shape(c, [4, by - 10, 14, by - 6, 8, by + 2], a.arm, 2);
+
+    // 頭と不気味な仮面（尖った耳と裂けた顎）
+    const hx = 6 + (biting ? 8 : 0) + crouch * 0.5, hy = by - 36;
+    for (const [ex, ey] of [[-12, -16], [2, -19]]) {
+      a.shape(c, [hx + ex - 4, hy + 2, hx + ex - 10 - a.spd * 8, hy + ey, hx + ex + 4, hy - 3], a.arm, 2.5);
+    }
+    a.oval(c, hx, hy, 14, 15, '#e8e2f0', 0.1, 3.2);
+    a.line(c, [hx - 7, hy - 11, hx + 1, hy - 2, hx - 4, hy + 9], 2, '#1b1829');
+    a.line(c, [hx + 4, hy - 13, hx + 7, hy - 6], 1.8, '#8e6cff');
+    const open = 2 + s.mouth * 7 + (biting ? 6 : 0);
+    a.oval(c, hx + 5, hy + 7, 8, open * 0.5, '#120518', 0, 2);
+    a.slit(hx + 7, hy - 3, 6.5, 2.6);
+    a.lamp(hx - 2, hy - 4, 1.5);
+    if (stealth || prep) a.lamp(hx + 5, hy - 12, 2.2, '#b8a8ff');
+    a.head(hx, hy - 2, 14);
+  };
+
+  behaviors.hanpe = {
+    prepRadius: () => 55,
+    cast(h, p) {
+      const dur = param(h, 'duration', 4.5, 2, 7) + (window.Frenzy && window.Frenzy.on() ? 1.2 : 0);
+      h.stealthTimer = dur;
+      h.footT = 0.06;
+      return [];
+    },
+    tick() {},
+    ambient(h, dt, e) {
+      const sp = Math.hypot(h.vx, h.vy);
+      const lv = window.__grip && window.__grip.World && window.__grip.World.level;
+      const wall = lv && h.wallSide ? h.wallSide(lv, 20) : 0;
+      const moving = sp > 55 && (h.grounded || wall !== 0);
+      if (!moving) { h.footT = 0.04; return; }
+      const stealth = h.stealthTimer > 0;
+      h.footT = (h.footT || 0) - dt;
+      if (h.footT > 0) return;
+      h.footT = clamp(0.28 - sp * 0.00022, 0.12, 0.28);
+
+      const f = e.focus();
+      const d = f ? Math.hypot(f.x - h.x, f.y - h.y) : 9999;
+      if (d < 960) {
+        const gain = clamp(1 - d / 960, 0, 1) * (stealth ? 1 : 0.45);
+        if (gain > 0.02) {
+          if (wall && !h.grounded) {
+            e.audio.noise('bandpass', 2200, 900, 0.07, 0.16 * gain, 0, 3);
+            e.audio.tone('triangle', 320, 140, 0.05, 0.1 * gain);
+          } else {
+            e.audio.tone('sine', 145, 52, 0.075, 0.22 * gain);
+            e.audio.noise('bandpass', 1100, 380, 0.06, 0.14 * gain, 0, 2);
+          }
+        }
+      }
+      if (stealth && (!e.lowFx() || Math.random() < 0.5)) {
+        const ry = wall && !h.grounded ? h.y : h.y + h.radius - 2;
+        const rx = wall && !h.grounded ? h.x + wall * h.radius : h.x;
+        e.particles.ring(rx, ry, 'rgba(155, 124, 255, 0.45)', 24, 0.28);
+        e.particles.emit(rx, ry, (Math.random() - 0.5) * 45, -25, '#8e6cff', 2.4, 0.25, 160);
+      }
+    },
+    soundPrep(audio) {
+      audio.noise('bandpass', 1400, 320, 0.34, 0.18, 0, 3);
+      audio.tone('sine', 340, 120, 0.32, 0.14);
+    },
+    soundCast(audio) {
+      audio.noise('highpass', 1800, 420, 0.35, 0.22);
+      audio.tone('triangle', 620, 160, 0.25, 0.16);
+    },
+    soundImpact(audio) {
+      audio.tone('sawtooth', 260, 70, 0.16, 0.18);
+    },
+    onCastFx(ev, e) {
+      e.particles.ring(ev.x, ev.y, '#9b7cff', 95, 0.35);
+      e.particles.burst(ev.x, ev.y, 18, '#56478c', 220, 4, 0.4);
+    }
+  };
+
+  // ---------------------------------------------------------------------------
   // 状態異常の画面表示（自分が受けている時）
   // ---------------------------------------------------------------------------
   let banner = null, veil = null, warble = 0;
