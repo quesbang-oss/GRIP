@@ -103,10 +103,27 @@
       this.droneGain.gain.setTargetAtTime(targetDrone, this.ctx.currentTime, 0.1);
       this.droneFilter.frequency.setTargetAtTime(85 + threatLevel * 310, this.ctx.currentTime, 0.1);
       this.droneOsc2.frequency.setTargetAtTime(43.5 + threatLevel * 4.5, this.ctx.currentTime, 0.15);
+      if (isPlaying && World.frenzyOn) this.frenzyBeat(dt);
       if (isPlaying && threatLevel > 0.16) {
         this.heartbeatTimer -= dt * (0.95 + threatLevel * 2.4);
         if (this.heartbeatTimer <= 0) { this.playHeartbeat(threatLevel); this.heartbeatTimer = 0.85; }
       }
+    }
+    // 発狂モード中の曲（合成音）: 低音の連打と不協和音
+    frenzyBeat(dt) {
+      this.fzTime = (this.fzTime || 0) - dt;
+      if (this.fzTime > 0) return;
+      this.fzTime = 0.2;
+      const n = this.fzStep = ((this.fzStep || 0) + 1) % 32;
+      if (n % 2 === 0) this.tone('sine', 120, 38, 0.16, 0.3);
+      const bass = [55, 55, 58, 55, 55, 65, 58, 52][Math.floor(n / 2) % 8];
+      this.tone('sawtooth', bass * (n % 2 ? 2 : 1), bass, 0.17, 0.09);
+      if (n % 8 === 4) { this.tone('square', 622, 587, 0.22, 0.05); this.tone('square', 659, 622, 0.22, 0.05); }
+      if (n >= 24 && n % 2) this.tone('triangle', 740 + (n - 24) * 55, 700 + (n - 24) * 55, 0.14, 0.07);
+    }
+    playFrenzy() {
+      this.fzTime = 0.7; this.fzStep = -1;
+      this.tone('sawtooth', 220, 880, 0.6, 0.22); this.tone('square', 233, 932, 0.6, 0.12); this.tone('sine', 90, 28, 0.9, 0.35);
     }
     playHeartbeat(intensity) {
       if (!this.initialized) return;
@@ -1707,7 +1724,8 @@
       const glow = [], eye = h.col('eye');
       const angry = h.state === 'WINDUP' || h.slashActiveTimer > 0 || h.enrageTimer > 0 || h.spWindup > 0 || h.slashWindup > 0;
       const acting = h.slashActiveTimer > 0 || h.state === 'WINDUP' || h.slashWindup > 0 || (h.spWindup > 0 && (k === 'stein' || k === 'titan'));
-      const color = (h.state === 'CHASE' || angry) && k !== 'polly' && k !== 'blink' && k !== 'speedDemon' && k !== 'numimesunoru' && k !== 'thinking' ? '#ff1f38' : eye;
+      const frenzy = !!World.frenzyOn && World.actors.some(q => q.body === h);
+      const color = frenzy ? '#ff1f38' : (h.state === 'CHASE' || angry) && k !== 'polly' && k !== 'blink' && k !== 'speedDemon' && k !== 'numimesunoru' && k !== 'thinking' ? '#ff1f38' : eye;
       let head = [0, -30, 14];
       const a = {
         path, shape, line, oval, limb, jointed, fingers,
@@ -1747,6 +1765,13 @@
         }
         c.restore();
       };
+      if (frenzy) {
+        const rad = h.radius * (4.2 + Math.sin(GameState.time * 11) * 0.5) * h.type.appearance.scale;
+        const g = c.createRadialGradient(h.x, h.y, 4, h.x, h.y, rad);
+        g.addColorStop(0, 'rgba(255,20,40,0.55)'); g.addColorStop(0.55, 'rgba(255,20,40,0.22)'); g.addColorStop(1, 'rgba(255,20,40,0)');
+        c.fillStyle = g; c.beginPath(); c.arc(h.x, h.y, rad, 0, TAU); c.fill();
+      }
+      s.frenzy = frenzy;
       if (lowFx) body(c, false);
       else {
         // 描画範囲：体の周囲＋実際の手の位置
@@ -1757,13 +1782,14 @@
         for (const i of [0, 1]) { box[i] = Math.max(box[i], (i ? h.y : h.x) - 420); box[i + 2] = Math.min(box[i + 2], (i ? h.y : h.x) + 420); }
         const th = FX.theme(k);
         const ghost = Settings.fxLevel !== 'low' && (Math.abs(h.vx) > th.trail || h.boostTimer > 0 || h.lungeTimer > 0 || p.turn > 0.1);
-        FX.compose(c, s.layers, box, k, { dt: s.dt, ghost, alpha }, b => body(b, true));
+        FX.compose(c, s.layers, box, k, { dt: s.dt, ghost, alpha, color: frenzy ? '#ff1428' : null }, b => body(b, true));
       }
       s.glow = glow; s.rot = rot; s.mo = { h, a, k, R };
     }
     function drawGlow(c, h) {
       const s = states.get(h); if (!s) return;
-      if (!lowFx) FX.outline(c, s.layers, 0.2);
+      if (!lowFx) FX.outline(c, s.layers, s.frenzy ? 0.85 : 0.2);
+      if (s.frenzy) { c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = 0.5 + Math.sin(GameState.time * 11) * 0.15; const q = h.radius * 7; c.drawImage(glowSprite('#ff1428'), h.x - q / 2, h.y - q / 2, q, q); c.restore(); }
       c.save(); place(c, h, s.pose); c.rotate(s.rot || 0);
       if (s.mo) motion(c, h, s.mo.a, s.mo.k, s.mo.R);
       c.globalCompositeOperation = 'lighter';
@@ -1854,6 +1880,7 @@
       this.spWindup = 0; this.spAngle = 0; this.spWx = x; this.spWy = y; this.spPending = null;
       this.slashWindup = 0; this.slashPending = null;
       this.boostTimer = 0; this.fatigueTimer = 0; this.enrageTimer = 0; this.senseTimer = 0; this.recoverTimer = 0; this.mouthOpenTimer = 0;
+      this.fzChain = 0; this.fzWait = null; this.fzTrail = 0;
       this.tackleHitAt = new Map(); this.fxCastAt = undefined; this.slam = 0; this.boom = false; this.dashDir = 0;
       this.lastKnownX = x; this.lastKnownY = y;
       for (const a of this.arms) { a.hx = x; a.hy = y; a.tx = x; a.ty = y; }
@@ -1866,6 +1893,7 @@
       if (this.fatigueTimer > 0) m *= 0.68;
       if (this.enrageTimer > 0) m *= 1.18;
       if (this.senseTimer > 0) m *= 1.16;
+      if (Frenzy.on()) m *= Frenzy.SPEED;
       if (this.spWindup > 0 || this.recoverTimer > 0 || this.slashWindup > 0) m *= 0.45;
       return m;
     }
@@ -1977,7 +2005,7 @@
     special(angle, level, runners, fx, cooldownScale = 1, posAt = r => r) {
       if (this.lungeCooldown > 0 || this.spWindup > 0) return;
       const recScale = 1 / (1 + (!this.isAi ? (this.mods.stamina_recovery || 0) * 0.45 : 0));
-      this.lungeCooldown = this.type.spCd * cooldownScale * recScale;
+      this.lungeCooldown = this.type.spCd * cooldownScale * recScale * (Frenzy.on() ? Frenzy.COOLDOWN : 1);
       const ox = this.x, oy = this.y;
       this.facing = Math.cos(angle) >= 0 ? 1 : -1;
       const dur = this.type.prep;
@@ -2062,7 +2090,9 @@
         if (this.rig) { this.rig.grounded = false; this.rig.coyoteTimer = 0; }
       }
       const custom = EnemySystem.behaviors[this.beh];
-      if (custom && custom.cast) spawn(custom.cast(this, p) || []);
+      const made = custom && custom.cast ? custom.cast(this, p) || [] : null;
+      Frenzy.evolve(this, p, { spawn, ox, oy, addTrap, auth, custom: made });
+      if (made) spawn(made);
       fx({ e: 'special', kind: this.kind, x: ox, y: oy, x2, y2 });
     }
     skillTick(dt, level, runners, fx) {
@@ -2070,6 +2100,7 @@
       const spawn = list => { if (auth) fx({ e: 'hz', list }); };
       const ticker = EnemySystem.behaviors[this.beh];
       if (ticker && ticker.tick) ticker.tick(this, { dt, level, runners, fx, auth, spawn });
+      Frenzy.tick(this, { dt, level, runners, fx, auth, spawn });
       const touch = (pad, cd, dmg, ky) => {
         for (const r of runners) {
           if (r.invuln > 0 || now - (this.tackleHitAt.get(r) || -9) < cd) continue;
@@ -2117,6 +2148,7 @@
             if (fy !== null) rocks.push({ h: 'rock', k: this.kind, x: Math.round(x), y: fy, r: 48, delay: 0.25 + (i % 2) * 0.18, life: 0.5, dmg: this.power(16) });
           });
           if (rocks.length) spawn(rocks);
+          Frenzy.slam(this, { level, spawn });
         }
       }
     }
@@ -2127,6 +2159,7 @@
       if (this.fatigueTimer > 0) k *= 0.68;
       if (this.enrageTimer > 0) k *= 1.18;
       if (this.senseTimer > 0) k *= 1.16;
+      if (Frenzy.on()) k *= Frenzy.SPEED;
       if (this.spWindup > 0 || this.recoverTimer > 0 || this.slashWindup > 0) k *= 0.45;
       g.x = this.x; g.y = this.y; g.vx = this.vx; g.vy = this.vy;
       if (this.beh === 'polly' && !g.grounded && g.vy > 0) g.vy -= 260 * dt;
@@ -2398,6 +2431,17 @@
     return lv;
   }
 
+  Frenzy.install({
+    World, GameState,
+    inTutorial: () => !!Feat.tut.active,
+    debris: (x, y, w) => particles.debris(x, y, Math.min(24, Math.round(w / 12)), '#8a7a8a', 280),
+    announce() {
+      showToast('発狂モード！ 鬼が凶暴化し、足場が崩れ始めた', 3.2);
+      audio.playFrenzy(); addCameraShake(20); buzz(120);
+      GameState.scareFlash = 0.35; GameState.glitchTimer = 0.35;
+      for (const a of huntersOf()) { particles.ring(a.body.x, a.body.y, '#ff1428', 320, 0.7); particles.text(a.body.x, a.body.y - 110, '発狂!!', '#ff1428', 44); }
+    }
+  });
   function loadStage(index, roster) {
     GameState.stageIndex = clamp(index, 0, StageSystem.count - 1);
     World.level = Feat.tut.takeLevel() || addRoutes(StageSystem.build(GameState.stageIndex));
@@ -2405,7 +2449,7 @@
     World.actors = roster.map(p => makeActor(p, p.role === 'runner' ? ri++ : hi++));
     World.keys = 0; World.door = false; World.over = null;
     World.cp = { x: World.level.spawn.x, y: World.level.spawn.y };
-    World.hist = []; World.histTimer = 0; World.traps = []; World.trapSeq = 1; World.crumbs = []; World.crumbTimer = 0; World.hz = []; VisualFx.reset();
+    World.hist = []; World.histTimer = 0; World.traps = []; World.trapSeq = 1; World.crumbs = []; World.crumbTimer = 0; World.hz = []; VisualFx.reset(); World.frenzyOn = false; World.frenzyT = 0;
     particles.clear(); acc = 0;
     GameState.scareFlash = 0; GameState.glitchTimer = 0; GameState.hitstop = 0; GameState.slowmo = 0;
     const f = focusActor().body;
@@ -2444,6 +2488,7 @@
   function updateHazards(dt, auth) {
     const lv = World.level, src = huntersOf()[0];
     if (!lv || !src) return;
+    Frenzy.step(dt);
     const solid = (x, y) => lv.rects.some(q => x > q.x && x < q.x + q.w && y > q.y && y < q.y + q.h);
     const runners = runnersOf().filter(a => a.status === 'alive');
     for (let i = World.hz.length - 1; i >= 0; i--) {
@@ -2521,7 +2566,13 @@
         if (z.h === 'hand' || z.h === 'rock') {
           c.globalAlpha = 0.85; c.setLineDash([7, 6]); circle(z.x, z.y, z.r, z.h === 'hand' ? '#d838ff' : '#e6b431', 3); c.setLineDash([]);
           c.globalAlpha = 0.22; c.fillStyle = z.h === 'hand' ? '#d838ff' : '#e6b431'; c.beginPath(); c.arc(z.x, z.y, z.r * clamp(1 - z.delay, 0.15, 1), 0, TAU); c.fill();
+        } else if (z.h === 'ring') { c.globalAlpha = 0.75; c.setLineDash([10, 8]); circle(z.x, z.y, 46 + Math.sin(GameState.time * 14) * 6, '#ff7a22', 4); c.setLineDash([]);
+        } else if (z.h === 'wave') { c.globalAlpha = 0.8; line([z.x - 16, z.y - 3, z.x + 16, z.y - 3], 5, '#ff7a22'); line([z.x, z.y - 22, z.x, z.y - 10], 4, '#ff2a40');
+        } else if (z.h === 'dart') { c.globalAlpha = 0.4; c.setLineDash([10, 9]); line([z.x, z.y, z.x + z.vx * 0.6, z.y + z.vy * 0.6], 2.5, '#d8f25a'); c.setLineDash([]);
+        } else if (z.h === 'thread') { c.globalAlpha = 0.45; c.setLineDash([8, 8]); line([z.x, z.y, z.tx, z.ty], 2, '#ff4fd8'); c.setLineDash([]);
         } else if (z.h === 'spin' || z.h === 'burst') { c.globalAlpha = 0.7; c.setLineDash([7, 6]); circle(z.x, z.y, z.r, col, 3); }
+      } else if (z.h === 'thread') {
+        c.globalAlpha = 1 - k; line([z.x, z.y, z.tx, z.ty], 4, '#eef0ff'); line([z.x, z.y, z.tx, z.ty], 1.5, '#ff4fd8');
       } else if (z.h === 'wave') {
         const d = Math.sign(z.vx);
         c.fillStyle = '#c9bfa8'; c.strokeStyle = '#000'; c.lineWidth = 2.5;
@@ -2640,7 +2691,8 @@
         const beh = KINDS[k] && KINDS[k].behavior;
         if (near) audio.skill(beh, 'cast');
         if (ev.by === myId) { addCameraShake(beh === 'stein' || beh === 'titan' ? 16 : 8); buzz(20); }
-        particles.text(ev.x, ev.y - 70, KINDS[k].sp + '!', col, 26);
+        if (Frenzy.on() && Frenzy.SKILLS[beh]) particles.text(ev.x, ev.y - 70, Frenzy.SKILLS[beh] + '!!', '#ff2a40', 34);
+        else particles.text(ev.x, ev.y - 70, KINDS[k].sp + '!', col, 26);
         if (beh === 'tackle') { particles.ring(ev.x, ev.y, '#ff2a40', 120, 0.38); particles.debris(ev.x, ev.y + 30, 16, '#2a1d33', 300); }
         else if (beh === 'stein') { particles.ring(ev.x, ev.y, '#b6ff3b', 225, 0.42); particles.burst(ev.x, ev.y + 30, 30, '#a89bb8', 400, 5, 0.6); particles.debris(ev.x, ev.y + 30, 34, '#6e6a58', 520); if (near) addCameraShake(20); }
         else if (beh === 'spidey') { const n = 34; for (let i = 0; i <= n; i++) particles.emit(lerp(ev.x, ev.x2, i / n), lerp(ev.y, ev.y2, i / n), 0, 0, '#eef0ff', 2.6, 0.35, 0); particles.ring(ev.x2, ev.y2, '#eef0ff', 50, 0.3); }
@@ -3088,6 +3140,7 @@
         t: 's', st: t, sn: ++this.snapSeq, round: World.round,
         k: World.level.keys.map(k => k.collected ? 1 : 0),
         d: World.door ? 1 : 0,
+        fz: Math.round((World.frenzyT || 0) * 100) / 100,
         c: World.level.checkpoints.map(c => c.activated ? 1 : 0),
         tr: World.traps.map(tr => [tr.id, tr.kind === 'web' ? 1 : 2, tr.x, tr.y]),
         a: snapshotActors()
@@ -3520,6 +3573,8 @@
       World.level.keys.forEach((k, i) => { k.collected = !!m.k[i]; });
       World.level.checkpoints.forEach((c, i) => { c.activated = !!m.c[i]; });
       World.keys = m.k.filter(Boolean).length; World.door = !!m.d;
+      // 足場の崩れるタイミングをホストに合わせる
+      if (m.fz > 0 && Math.abs((World.frenzyT || 0) - m.fz) > 0.25) World.frenzyT = m.fz;
       if (Array.isArray(m.tr)) World.traps = m.tr.map(tr => ({ id: tr[0], kind: tr[1] === 1 ? 'web' : 'trap', x: tr[2], y: tr[3], ttl: 1 }));
 
       for (const s of m.a) {
@@ -4393,11 +4448,12 @@
       else if (hb.fatigueTimer > 0) { st = `疲労 ${hb.fatigueTimer.toFixed(1)}s`; spCol = '#9b8fa8'; }
       else if (hb.senseTimer > 0) { st = `追跡中 ${hb.senseTimer.toFixed(1)}s`; spCol = '#4ee47a'; }
       else if (hb.lungeCooldown > 0) { st = `${hb.lungeCooldown.toFixed(1)}s`; spCol = '#f5b942'; }
-      setText('hud-sp-pill', `能力: ${hb.type.sp} [${st}]`);
+      const spName = Frenzy.on() ? Frenzy.SKILLS[hb.beh] || hb.type.sp : hb.type.sp;
+      setText('hud-sp-pill', `能力: ${spName} [${st}]`);
       spPill.style.color = spCol;
       const tb = $('touch-lunge-btn');
       tb.style.opacity = hb.lungeCooldown > 0 ? 0.48 : 1;
-      tb.innerHTML = hb.lungeCooldown > 0 ? `${hb.type.sp}<br>${hb.lungeCooldown.toFixed(1)}s` : hb.type.sp;
+      tb.innerHTML = hb.lungeCooldown > 0 ? `${spName}<br>${hb.lungeCooldown.toFixed(1)}s` : spName;
     } else spPill.classList.add('hidden');
 
     setText('hud-tip-text', GameState.netMode === 'local2p' ? '1P: WASD + Mouse + Space | 2P: Arrows + Enter/Slash + R-Shift'
@@ -4865,7 +4921,8 @@
     drawExitDoor(lv.exitDoor);
     for (const k of lv.keys) if (!k.collected) drawKey(k);
     const hw = VIEW_W / 2 / Camera.zoom + 40, hh = VIEW_H / 2 / Camera.zoom + 40, cx = Camera.x + VIEW_W / 2, cy = Camera.y + VIEW_H / 2;
-    for (const r of lv.rects) if (r.x < cx + hw && r.x + r.w > cx - hw && r.y < cy + hh && r.y + r.h > cy - hh) drawBlock(r);
+    for (const r of lv.rects) if (r.x < cx + hw && r.x + r.w > cx - hw && r.y < cy + hh && r.y + r.h > cy - hh && !Frenzy.drawBlock(ctx, r, GameState.time, drawBlock)) drawBlock(r);
+    Frenzy.drawGone(ctx);
     drawTraps();
     for (const a of huntersOf()) {
       ctx.save(); if (a.visOffX || a.visOffY) ctx.translate(a.visOffX, a.visOffY);
@@ -4914,6 +4971,12 @@
       ctx.fillRect(0, Math.random() * VIEW_H, VIEW_W, 6 + Math.random() * 20);
     }
     if (GameState.scareFlash > 0) { ctx.fillStyle = `rgba(200, 10, 28, ${GameState.scareFlash * (Settings.fxLevel === 'low' ? 0.25 : 0.65)})`; ctx.fillRect(0, 0, VIEW_W, VIEW_H); }
+    if (World.frenzyOn) {
+      const beat = Math.pow(Math.max(0, Math.sin(GameState.time * Math.PI * 2.5)), 4);
+      const g = ctx.createRadialGradient(VIEW_W / 2, VIEW_H / 2, VIEW_H * 0.34, VIEW_W / 2, VIEW_H / 2, Math.max(VIEW_W, VIEW_H) * 0.7);
+      g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, `rgba(190, 0, 24, ${0.18 + (Settings.fxLevel === 'low' ? 0 : beat * 0.16)})`);
+      ctx.fillStyle = g; ctx.fillRect(0, 0, VIEW_W, VIEW_H);
+    }
     VisualFx.drawScreen(ctx, VIEW_W, VIEW_H, lowFx || Settings.fxLevel === 'low');
     const hp = f.role === 'runner' ? f.body.health : 100, hpMax = f.role === 'runner' ? (f.body.maxHealth || 100) : 100;
     const tackleClose = f.role === 'runner' && huntersOf().some(h => h.body.beh === 'tackle' && (h.body.lungeTimer > 0 || dist(f.body.x, f.body.y, h.body.x, h.body.y) < 420));
