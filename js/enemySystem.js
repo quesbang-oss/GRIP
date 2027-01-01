@@ -540,129 +540,104 @@
   // ---------------------------------------------------------------------------
   designs.hanpe = (c, a) => {
     const { s, t, R, h } = a;
-    const run = Math.min(1, s.speed / 130);
+    const run = Math.min(1, s.speed / 150);
     const stealth = h.stealthTimer > 0 ? 1 : 0;
-    const prep = h.spWindup > 0 ? 1 : 0;
-    const biting = h.slashActiveTimer > 0 || h.slashWindup > 0 || h.state === 'WINDUP';
+    const attack = h.slashActiveTimer > 0 || h.slashWindup > 0 || h.state === 'WINDUP';
     const climb = !h.grounded && Math.abs(h.vy) > 60 ? 1 : 0;
-    const crouch = prep ? 6 : s.chase * 3;
-    const bob = Math.sin(s.walk * 1.35) * 2.2 * run;
-    const by = -9 + crouch + bob;
-    const pulse = 0.72 + Math.sin(t * 5) * 0.18;
+    const bob = Math.sin(s.walk * 1.4) * 2 * run;
+    const by = -8 + bob + (h.spWindup > 0 ? 4 : 0);
+    const steel = '#8d96a8', silver = '#d7dfeb', darkSteel = '#485164';
+    const black = '#11131d', violet = '#a96cff';
 
-    // 黒い忍装束から長くしなやかに伸びる侍の裾。細いシルエットを強調する。
-    for (let i = 0; i < 4; i++) {
-      const len = 24 + i * 7 + a.spd * 22 + stealth * 13;
-      const side = i % 2 ? -1 : 1;
-      const wave = Math.sin(t * 8 + i * 1.25) * (4 + run * 4);
-      c.save();
-      c.strokeStyle = i === 0 ? '#090711' : i === 1 ? '#151020' : '#21142f';
-      c.lineWidth = 8 - i;
-      c.beginPath(); c.moveTo(-5, by - 22 + i * 5);
-      c.quadraticCurveTo(side * -len * .42, by - 40 + wave, side * -len, by - 13 + wave);
-      c.stroke();
-      c.strokeStyle = i === 0 ? '#a66cff' : i === 2 ? '#70439e' : '#4b2d70';
-      c.lineWidth = i === 0 ? 2 : 1.4;
-      c.stroke();
-      c.restore();
+    // Narrow split armor streamers leave a sharp silhouette while sprinting.
+    for (let i = 0; i < 3; i++) {
+      const len = 30 + i * 9 + a.spd * 16;
+      const wave = Math.sin(t * 7 + i * 1.4) * (3 + run * 5);
+      a.shape(c, [-4, by - 20 + i * 4, -len * .52, by - 31 + wave, -len, by - 12 + wave, -len * .45, by - 4 + i * 4], i === 0 ? '#252333' : '#191b27', 1.2);
+      a.line(c, [-7, by - 18 + i * 4, -len + 2, by - 12 + wave], i === 0 ? 2 : 1, i === 0 ? violet : darkSteel);
+      a.shape(c, [3, by - 17 + i * 4, len * .5, by - 28 - wave, len * .78, by - 9 - wave, len * .35, by - 2 + i * 4], '#1b1d29', 1);
+      a.line(c, [6, by - 16 + i * 4, len * .76, by - 9 - wave], 1.2, i === 1 ? violet : darkSteel);
     }
 
-    // 細い脚と紫紐を巻いた侍の脛当て。
+    // Long, narrow legs with exposed dark actuators and beveled greaves.
     for (const i of [1, 0]) {
-      const ph = s.walk * 1.15 + i * Math.PI;
-      const sw = Math.sin(ph) * 12 * run;
-      const lift = Math.max(0, Math.cos(ph)) * 7 * run;
-      const fx = (i ? -8 : 8) + sw;
-      const fy = R - lift - (climb ? (i ? 7 : 0) : 0);
-      const kx = fx - (i ? 9 : 4) + sw * .18;
-      const ky = by + 15;
-      a.limb(c, [i ? -5 : 4, by + 5, kx, ky, fx, fy - 4], [5.5, 4], '#15101f');
-      a.shape(c, [kx - 4, ky - 2, kx + 4, ky - 1, fx + 3, fy - 4, fx - 4, fy - 2], '#2d1d40', 2);
-      for (let band = 0; band < 3; band++) {
-        const bx = fx - 4 + band * 3;
-        a.line(c, [bx, fy - 6 + band * 2, bx + 8, fy - 3 + band * 2], 2.1, band === 1 ? '#b58aff' : '#090711');
-      }
-      a.line(c, [fx - 5, fy - 1, fx + 7, fy + 1], 2.5, '#090711');
+      const ph = s.walk * 1.1 + i * Math.PI;
+      const swing = Math.sin(ph) * 12 * run;
+      const lift = Math.max(0, Math.cos(ph)) * 8 * run;
+      const side = i ? -1 : 1, footX = side * 8 + swing;
+      const footY = R - lift - (climb && i ? 6 : 0), kneeX = footX - side * 4;
+      const kneeY = by + 20;
+      a.limb(c, [side * 4, by + 7, kneeX, kneeY, footX, footY - 7], [5, 3.8], black);
+      a.shape(c, [side * 2, by + 9, side * 8, by + 10, kneeX + side * 5, kneeY - 1, kneeX, kneeY + 3], darkSteel, 1.5);
+      a.shape(c, [kneeX - 4, kneeY, kneeX + 5, kneeY - 1, footX + 4, footY - 8, footX - 4, footY - 7], steel, 1.8);
+      a.shape(c, [kneeX - 1, kneeY + 1, kneeX + 3, kneeY, footX + 1, footY - 9], silver, 0);
+      a.line(c, [kneeX - 3, kneeY + 4, footX + 3, footY - 7], 1.5, violet);
+      a.shape(c, [footX - 5, footY - 6, footX + 4, footY - 7, footX + 9, footY - 1, footX + 7, footY + 1, footX - 6, footY + 1], '#555e70', 1.8);
+      a.line(c, [footX - 3, footY - 3, footX + 6, footY - 4], 1.2, silver);
     }
 
-    // 縦に長く細くした胴丸。肩は控えめにし、忍装束のシルエットを保つ。
-    a.shape(c, [-8, by - 34, 7, by - 35, 10, by + 11, -8, by + 12], '#100d1b', 2.8);
-    a.shape(c, [-10, by - 32, -3, by - 36, 7, by - 32, 10, by - 11, 5, by - 5, -9, by - 9], '#261738', 2);
-    a.line(c, [-8, by - 23, 9, by - 19], 2.3, '#090711');
-    a.line(c, [-8, by - 16, 8, by - 12], 1.8, '#9c64dc');
-    a.line(c, [-7, by - 8, 7, by - 5], 1.8, '#5c398d');
-    a.shape(c, [-9, by + 6, 9, by + 5, 7, by + 13, -7, by + 13], '#0b0912', 2);
-    a.line(c, [-8, by + 8, 8, by + 8], 1.8, '#7045a8');
+    // Stacked waist and narrow torso plates over a visible black mechanical frame.
+    a.shape(c, [-7, by - 37, 6, by - 38, 9, by + 11, -8, by + 12], black, 2);
+    a.shape(c, [-7, by - 39, 6, by - 40, 9, by - 11, -8, by - 9], steel, 2);
+    a.shape(c, [-5, by - 36, 1, by - 38, 3, by - 15, -5, by - 13], silver, 0);
+    a.shape(c, [-8, by - 10, 9, by - 12, 8, by - 5, -7, by - 3], darkSteel, 1.8);
+    a.line(c, [-6, by - 8, 7, by - 10], 1.5, violet);
+    a.shape(c, [-7, by - 4, 7, by - 6, 10, by + 2, 4, by + 5, -9, by + 4], '#303646', 2);
+    a.shape(c, [-3, by - 3, 5, by - 4, 7, by + 1, -3, by + 2], '#c0cad8', 0);
+    a.oval(c, 1, by - 1, 1.5, 1.5, violet, 0, 0);
+    a.line(c, [-5, by + 8, 7, by + 6], 1.5, silver);
 
-    // 片側は肩甲、片側は忍者袖。帯は細い紫の角帯。
-    a.shape(c, [-10, by - 26, -18, by - 20, -16, by - 10, -8, by - 16], '#1b1427', 2);
-    a.shape(c, [8, by - 26, 16, by - 20, 15, by - 10, 8, by - 15], '#1b1427', 2);
-    a.line(c, [-17, by - 19, -10, by - 16], 2, '#9b69ff');
-    a.line(c, [9, by - 16, 15, by - 19], 2, '#9b69ff');
+    // Asymmetric shoulder guards, articulated arms, and a compact back-mounted sheath.
+    a.shape(c, [-8, by - 33, -16, by - 29, -18, by - 21, -12, by - 17, -7, by - 23], '#6b7486', 2);
+    a.shape(c, [-11, by - 29, -16, by - 27, -16, by - 23, -10, by - 21], silver, 0);
+    a.shape(c, [7, by - 33, 14, by - 30, 16, by - 23, 11, by - 18, 7, by - 23], '#465064', 2);
+    a.line(c, [9, by - 30, 14, by - 26, 12, by - 22], 1.5, silver);
+    a.limb(c, [11, by - 27, 16, by - 17, 14, by - 7], [5, 3.5], black);
+    a.shape(c, [12, by - 26, 17, by - 22, 18, by - 16, 14, by - 13], steel, 1.5);
+    a.shape(c, [12, by - 13, 17, by - 12, 16, by - 7, 13, by - 5], '#626b7e', 1.5);
+    a.oval(c, 15, by - 8, 2, 2, violet, 0, 0);
+    a.shape(c, [-13, by - 19, -17, by - 15, -15, by - 7, -11, by - 10], '#353b4b', 1.5);
+    a.line(c, [-14, by - 16, -12, by - 11], 1.2, silver);
 
-    // 片腕に刀の柄を持つ。腕と刀をより縦長に見せる。
-    a.limb(c, [9, by - 22, 15, by - 13, 14, by - 2], [6, 4.5], '#171020');
-    a.shape(c, [10, by - 20, 17, by - 16, 16, by - 8, 8, by - 12], '#39244f', 1.8);
-    a.line(c, [11, by - 17, 16, by - 12], 1.8, '#a36aff');
-    a.oval(c, 15, by - 2, 3.2, 4.2, '#d9c9ff', 0, 1.2);
-
-    const swordX = biting ? 29 : 25;
-    const swordY = by - 9 + (biting ? -6 : Math.sin(t * 3) * 1.8);
+    // Long straight energy katana with a metallic spine and violet cutting edge.
+    const swordX = attack ? 25 : 22;
+    const swordY = by - 12 + (attack ? -5 : Math.sin(t * 2.5));
     c.save();
-    c.shadowColor = '#a45aff'; c.shadowBlur = stealth ? 22 : 12;
-    a.line(c, [swordX - 7, swordY + 12, swordX + 27, swordY - 38], 6, '#090711');
-    a.line(c, [swordX - 7, swordY + 12, swordX + 27, swordY - 38], 2.4, '#b98aff');
-    a.line(c, [swordX + 1, swordY + 3, swordX + 33, swordY - 46], 4.2, '#21152f');
-    a.line(c, [swordX + 3, swordY + 1, swordX + 34, swordY - 46], 1.4, '#eadcff');
+    c.shadowColor = violet; c.shadowBlur = stealth ? 22 : 10;
+    a.line(c, [swordX - 7, swordY + 16, swordX + 24, swordY - 43], 6, '#151722');
+    a.line(c, [swordX - 5, swordY + 13, swordX + 25, swordY - 41], 3.5, steel);
+    a.line(c, [swordX + 25, swordY - 41, swordX + 30, swordY - 49], 2.2, silver);
+    a.line(c, [swordX + 26, swordY - 40, swordX + 31, swordY - 48], 1.4, violet);
     c.restore();
-    a.oval(c, swordX - 7, swordY + 12, 6.2, 3.5, '#21152f', -.75, 1.8);
-    a.line(c, [swordX - 12, swordY + 19, swordX - 1, swordY + 7], 3.5, '#090711');
-    a.line(c, [swordX - 12, swordY + 19, swordX - 1, swordY + 7], 1.2, '#9b69ff');
+    a.line(c, [swordX - 11, swordY + 20, swordX - 1, swordY + 10], 5, '#202431');
+    a.line(c, [swordX - 10, swordY + 19, swordX, swordY + 9], 1.2, silver);
+    a.shape(c, [swordX - 4, swordY + 12, swordX + 2, swordY + 8, swordX + 5, swordY + 11, swordX - 1, swordY + 15], '#8992a4', 1);
 
-    // 長い顎と狭い眼窩を持つ侍忍者の頭。丸い骸骨顔は避ける。
-    const hx = 3 + (biting ? 4 : 0) + crouch * .25;
-    const hy = by - 45;
-    a.shape(c, [hx - 6, hy - 8, hx + 5, hy - 8, hx + 7, hy - 1, hx + 3, hy + 8, hx - 3, hy + 9, hx - 7, hy + 1], '#d3cadd', 2);
-    a.shape(c, [hx - 7, hy - 4, hx - 5, hy - 10, hx - 1, hy - 8, hx - 1, hy - 2], '#d3cadd', 1.2);
-    a.shape(c, [hx + 1, hy - 8, hx + 6, hy - 10, hx + 7, hy - 3, hx + 3, hy - 1], '#d3cadd', 1.2);
-    a.shape(c, [hx - 6, hy - 5, hx - 1, hy - 7, hx - 2, hy - 2, hx - 6, hy - 1], '#080511', 1);
-    a.shape(c, [hx + 1, hy - 7, hx + 6, hy - 5, hx + 6, hy - 1, hx + 2, hy - 2], '#080511', 1);
-    c.save(); c.shadowColor = '#a45aff'; c.shadowBlur = 12;
-    a.line(c, [hx - 6, hy - 4, hx - 2, hy - 6], 1.5, '#c28aff');
-    a.line(c, [hx + 2, hy - 6, hx + 6, hy - 4], 1.5, '#c28aff');
-    a.lamp(hx - 4, hy - 4, 1.4, '#a45aff');
-    a.lamp(hx + 4, hy - 4, 1.4, '#a45aff');
+    // Full angular kabuto helmet, black face recess, and a single luminous visor.
+    const hx = 2 + (attack ? 3 : 0);
+    const hy = by - 49;
+    a.shape(c, [hx - 11, hy + 5, hx - 10, hy - 9, hx - 6, hy - 18, hx + 5, hy - 20, hx + 12, hy - 12, hx + 11, hy + 4, hx + 5, hy + 11, hx - 7, hy + 10], '#303747', 2.5);
+    a.shape(c, [hx - 7, hy - 10, hx - 4, hy - 16, hx + 4, hy - 17, hx + 9, hy - 10, hx + 7, hy - 6, hx - 8, hy - 6], silver, 1.5);
+    a.shape(c, [hx - 4, hy - 14, hx + 3, hy - 15, hx + 7, hy - 10, hx - 7, hy - 10], '#edf1f8', 0);
+    a.shape(c, [hx - 8, hy - 5, hx + 8, hy - 6, hx + 7, hy + 5, hx + 2, hy + 10, hx - 6, hy + 7], '#10131d', 1.5);
+    a.shape(c, [hx - 7, hy - 3, hx + 7, hy - 4, hx + 5, hy - 1, hx - 6, hy], violet, 0);
+    c.save(); c.shadowColor = violet; c.shadowBlur = 12;
+    a.line(c, [hx - 6, hy - 2, hx + 6, hy - 3], 1, '#eadbff');
+    a.lamp(hx + 4, hy - 2, 1.5, '#e9d8ff');
     c.restore();
-    a.shape(c, [hx - 2, hy + 1, hx + 2, hy + 1, hx, hy + 4], '#59436c', 1);
-    a.line(c, [hx - 4, hy + 7, hx + 4, hy + 7], 1.4, '#30243b');
+    a.shape(c, [hx - 4, hy + 4, hx + 4, hy + 3, hx + 1, hy + 8, hx - 3, hy + 7], darkSteel, 1);
+    a.shape(c, [hx - 12, hy - 9, hx - 17, hy - 14, hx - 15, hy - 5, hx - 10, hy - 2], '#596274', 1.5);
+    a.shape(c, [hx + 11, hy - 10, hx + 16, hy - 15, hx + 15, hy - 5, hx + 10, hy - 2], '#596274', 1.5);
+    a.line(c, [hx - 15, hy - 11, hx - 12, hy - 7], 1.3, silver);
+    a.line(c, [hx + 14, hy - 11, hx + 12, hy - 7], 1.3, silver);
+    a.shape(c, [hx - 3, hy - 18, hx, hy - 30, hx + 3, hy - 18, hx + 1, hy - 13], '#717b8e', 1.7);
+    a.line(c, [hx, hy - 27, hx + 1, hy - 19], 1.2, silver);
 
-    // 細身の兜と忍の頭巾。編み笠ではなく、角が尖った侍忍の輪郭にする。
-    c.save();
-    c.fillStyle = '#080610'; c.strokeStyle = '#21152f'; c.lineWidth = 3;
-    c.beginPath();
-    c.moveTo(hx - 15, hy - 8);
-    c.quadraticCurveTo(hx - 13, hy - 23, hx - 3, hy - 25);
-    c.quadraticCurveTo(hx + 11, hy - 23, hx + 15, hy - 7);
-    c.quadraticCurveTo(hx + 8, hy - 12, hx - 15, hy - 8);
-    c.closePath(); c.fill(); c.stroke();
-    c.fillStyle = '#251638';
-    c.beginPath(); c.moveTo(hx - 4, hy - 24); c.lineTo(hx - 1, hy - 35); c.lineTo(hx + 4, hy - 24); c.closePath(); c.fill(); c.stroke();
-    c.strokeStyle = '#a45aff'; c.lineWidth = 2.2;
-    c.beginPath(); c.moveTo(hx - 14, hy - 9); c.quadraticCurveTo(hx + 1, hy - 13, hx + 14, hy - 8); c.stroke();
-    c.strokeStyle = '#6d4699'; c.lineWidth = 1.2;
-    c.beginPath(); c.moveTo(hx - 10, hy - 16); c.quadraticCurveTo(hx - 1, hy - 20, hx + 9, hy - 16); c.stroke();
-    c.restore();
-
-    // 顎元の黒い面頬と紫の仕立て紐。
-    a.shape(c, [hx - 5, hy + 6, hx + 5, hy + 6, hx + 3, hy + 13, hx - 3, hy + 13], '#15101f', 1.8);
-    a.line(c, [hx - 4, hy + 8, hx + 4, hy + 11], 1.2, '#8f5bc4');
-    a.line(c, [hx - 4, hy + 11, hx + 4, hy + 8], 1.2, '#4b2d70');
-
-    // 隠密発動時は輪郭が薄れ、紫の残光だけが強く残る。
+    // Faint violet edge light remains visible as the armor phases into stealth.
     if (stealth) {
-      c.save(); c.globalAlpha = .22 + pulse * .12;
-      c.strokeStyle = '#b58aff'; c.lineWidth = 2;
-      c.beginPath(); c.ellipse(hx, hy - 10, 37, 30, 0, Math.PI, TAU); c.stroke();
+      c.save(); c.globalAlpha = .24 + Math.sin(t * 5) * .06;
+      c.strokeStyle = '#c4a0ff'; c.lineWidth = 1.5;
+      c.beginPath(); c.moveTo(hx - 14, hy - 12); c.lineTo(hx - 7, hy - 23); c.lineTo(hx + 1, hy - 31); c.lineTo(hx + 13, hy - 14); c.stroke();
       c.restore();
     }
   };
