@@ -787,3 +787,28 @@ body.eye-editing #touch-controls #touch-look-btn.bad-spot { outline-color: #ff2a
 }
 .stage-side .grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; }
 .stage-side .grid-4 .btn { padding-left: 2px; padding-right: 2px; min-width: 0; }
+
+  /* ===== V.Visual_Horror：見た目のみ（配置・サイズ・操作は変更しない） ===== */
+  .menu-panel {
+    background:
+      radial-gradient(120% 60% at 50% 0%, rgba(201, 24, 43, 0.16), transparent 60%),
+      radial-gradient(90% 50% at 100% 100%, rgba(110, 60, 190, 0.14), transparent 70%),
+      var(--panel-bg);
+    box-shadow: 0 0 0 2px #4a2130, 0 0 34px rgba(201, 24, 43, 0.22), 8px 10px 0 rgba(0,0,0,0.9);
+  }
+  .panel-title { text-shadow: 2px 2px 0 #000, 0 0 16px rgba(255, 42, 64, 0.55); }
+  .btn:hover:not(:disabled) { box-shadow: 6px 6px 0 #000, 0 0 16px rgba(255, 42, 64, 0.55); }
+  .btn.primary { background: linear-gradient(180deg, #d81f34, #8e0f1e); }
+  .btn.primary:hover { background: linear-gradient(180deg, #ff3a50, #b31428); }
+  .hud-box {
+    background: linear-gradient(160deg, rgba(28, 12, 22, 0.9), rgba(8, 5, 12, 0.88));
+    box-shadow: 0 0 0 1px rgba(201, 24, 43, 0.5), 4px 4px 0 #000;
+  }
+  .meter-fill { box-shadow: 0 0 8px rgba(255, 42, 64, 0.9) inset; }
+  .role-pill { box-shadow: 0 0 0 1px rgba(245, 185, 66, 0.35), 2px 2px 0 #000; }
+  .hunter-portrait, #stage-hunter-pic {
+    background: radial-gradient(70% 70% at 50% 60%, rgba(120, 40, 70, 0.28), transparent 75%);
+  }
+  /* 捕獲演出を見せてから結果画面を浮かび上がらせる（ボタン操作はそのまま） */
+  #screen-caught:not(.hidden) { animation: grip-result-in 0.45s ease-in 0.55s backwards; }
+  @keyframes grip-result-in { from { opacity: 0; } to { opacity: 1; } }
