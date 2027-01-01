@@ -13,7 +13,7 @@ window.Frenzy = (() => {
   const SKILLS = {
     tackle: '双連タックル', stein: '連鎖震撃', spidey: '蜘蛛の巣結界', polly: '三連の渦', shout: '三重咆哮',
     blink: '千手', tracker: '追尾乱射', trapMaster: '爆裂トラップ', speedDemon: '業火ドライブ', titan: '地殻崩壊',
-    thinking: '爆煙', numimesunoru: '絶叫衝撃波', tori: '産卵ラッシュ', hanpe: '無音影襲'
+    thinking: '爆煙', numimesunoru: '絶叫衝撃波', tori: '産卵ラッシュ', hanpe: '亡霊の太刀'
   };
 
   let env = null;
@@ -139,10 +139,6 @@ window.Frenzy = (() => {
       }
       case 'numimesunoru': list = [ring(h, ox, oy - 24, 380, 0.35, 12), ring(h, ox, oy - 24, 500, 1.0, 12)]; break;
       case 'tori': h.fzTrail = 0; break;
-      case 'hanpe':
-        list = [burst(h, ox, oy, 110, 0.12, 12)];
-        h.fzTrail = 0.45;
-        break;
     }
     if (list.length) spawn(list);
   }
@@ -167,16 +163,13 @@ window.Frenzy = (() => {
       }
       return;
     }
-    const firing = h.beh === 'speedDemon' ? h.boostTimer > 0
-      : h.beh === 'tori' ? h.lungeTimer > 0.1 && h.lungeTimer <= 0.65
-      : h.beh === 'hanpe' ? h.stealthTimer > 0
-      : false;
+    const firing = h.beh === 'speedDemon' ? h.boostTimer > 0 : h.beh === 'tori' ? h.lungeTimer > 0.1 && h.lungeTimer <= 0.65 : false;
     if (!firing || !auth) return;
     h.fzTrail = (h.fzTrail || 0) - dt;
     if (h.fzTrail > 0) return;
-    h.fzTrail = h.beh === 'tori' ? 0.14 : h.beh === 'hanpe' ? 0.65 : 0.24;
+    h.fzTrail = h.beh === 'tori' ? 0.14 : 0.24;
     const fy = h.floorAt(level, h.x, h.y);
-    spawn([burst(h, h.x, fy === null ? h.y : fy - 14, h.beh === 'tori' ? 66 : h.beh === 'hanpe' ? 84 : 70, h.beh === 'tori' ? 0.85 : h.beh === 'hanpe' ? 0.65 : 0.55, 9)]);
+    spawn([burst(h, h.x, fy === null ? h.y : fy - 14, h.beh === 'tori' ? 66 : 70, h.beh === 'tori' ? 0.85 : 0.55, 9)]);
   }
 
   /** タイタンの着地 */
