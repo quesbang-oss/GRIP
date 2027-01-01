@@ -1008,7 +1008,11 @@
           const dir = Math.sign(r.hurtKx || -r.facing) || 1;
           s.av += dir * 11; s.spin = Math.abs(r.hurtKx || 0) > 250 ? 0.45 : 0; s.spinDir = dir;
         }
-        let target = clamp(-r.vx / 2200, -0.45, 0.45);
+        const ax = clamp((r.vx - (s.pvx === undefined ? r.vx : s.pvx)) / dt, -3000, 3000); s.pvx = r.vx;
+        // 走行中は前傾、急停止では体が前へ流れる。空中は従来どおりのスイング。
+        let target = r.grounded ? clamp(r.vx / 2400, -0.22, 0.22) : clamp(-r.vx / 2200, -0.45, 0.45);
+        if (r.grounded) s.av += (ax * r.vx < 0 || Math.abs(r.vx) < 40 ? -ax : ax) * dt * 0.0022;
+        s.turn = clamp((s.turn === undefined ? 1 : s.turn) + (r.facing < 0 ? -1 : 1) * dt / 0.065, -1, 1);
         if (grip && !r.grounded) target = clamp(Math.atan2(grip.x - r.x, Math.max(40, r.y - grip.y)) * 0.6 - r.vx / 5000, -0.6, 0.6);
         s.av += (target - s.ang) * 130 * dt; s.av *= Math.pow(0.002, dt); s.ang = clamp(s.ang + s.av * dt, -1, 1);
         const k = Math.min(1, 7 * dt);
@@ -1044,7 +1048,8 @@
         else { fx += s.lx + i * (r.vy < -200 ? -3 : 1); fy += s.ly + (r.vy < -250 ? 3 : 0); bend = i * (r.vy > 100 ? 7 : 2) - f * 2; }
         leg(c, i * 5 - s.ang * 8, 7, fx, fy - 3, bend, legCol); foot(c, fx, fy, f);
       }
-      c.translate(0, 8); c.rotate(s.ang + Math.sin(s.run * 2) * 0.05 * run); c.scale(1 / Math.sqrt(sy), sy); c.translate(0, -8);
+      const turnW = s.turn === undefined ? 1 : Math.max(0.5, Math.abs(s.turn));
+      c.translate(0, 8); c.rotate(s.ang + Math.sin(s.run * 2) * 0.05 * run); c.scale(turnW / Math.sqrt(sy), sy); c.translate(0, -8);
       if (shopAcc && shopAcc.slot === 'back') drawShopAccessory(c, shopAcc.id, 0, -2, 13, f, t);
       c.save(); if (s.down > 0) c.translate(0, s.down * 0.25); body(c, skin, t, hurt, torsoPath); c.restore();
       const bob = Math.abs(Math.sin(s.run)) * 2 * run;
@@ -1341,11 +1346,19 @@
   const HunterArt = (() => {
     const states = new WeakMap();
     const TAU = Math.PI * 2;
-    const place = (c, h, f) => { const z = h.type.appearance.scale; c.translate(h.x, h.y + h.radius); c.scale(f * z, z); c.translate(0, -h.radius); };
+    const FX = window.VisualFx;
+    // 見た目だけの姿勢（傾き・伸縮・振り向き）。足元を支点にする。
+    const place = (c, h, p) => {
+      const z = h.type.appearance.scale;
+      c.translate(h.x + p.drift, h.y + h.radius + p.bob);
+      c.transform(1, 0, -p.lean, 1, 0, 0);
+      c.scale(p.sx * z, p.sy * z); c.translate(0, -h.radius);
+    };
     function anim(h) {
       let s = states.get(h);
-      if (!s) { s = { t: GameState.time, walk: 0, speed: 0, stop: 0, lag: 0, slump: 0, attacking: false, chase: 0, trail: [], trailT: 0, glow: [], mouth: 0 }; states.set(h, s); }
-      const dt = clamp(GameState.time - s.t, 0, 0.05); s.t = GameState.time;
+      if (!s) { s = { t: GameState.time, walk: 0, speed: 0, stop: 0, lag: 0, slump: 0, attacking: false, chase: 0, trail: [], trailT: 0, glow: [], mouth: 0, pose: FX.newPose(h.facing < 0 ? -1 : 1), layers: FX.newLayers(), dt: 0, head: [0, -30, 14], mo: null }; states.set(h, s); }
+      const dt = clamp(GameState.time - s.t, 0, 0.05); s.t = GameState.time; s.dt = dt;
+      FX.updatePose(s.pose, h, dt, GameState.time, h.type.behavior, s.walk);
       if (dt > 0) {
         const sp = Math.abs(h.vx);
         if (s.speed > 210 && sp < 110) s.stop = 0.5;
@@ -1360,12 +1373,6 @@
         s.chase = lerp(s.chase, chasing ? 1 : 0, Math.min(1, 6 * dt));
         const open = h.mouthOpenTimer > 0 || h.state === 'WINDUP' || h.spWindup > 0 || h.slashWindup > 0 || h.slashActiveTimer > 0;
         s.mouth = lerp(s.mouth, open ? 1 : h.enrageTimer > 0 ? 0.7 : 0, Math.min(1, 16 * dt));
-        s.trailT -= dt;
-        if (s.trailT <= 0) {
-          s.trailT = 0.045;
-          if (h.boostTimer > 0 || Math.abs(h.vx) > 520) s.trail.push([h.x, h.y]); else s.trail.shift();
-          if (s.trail.length > 5) s.trail.shift();
-        }
       }
       return s;
     }
@@ -1696,7 +1703,7 @@
       return 0;
     }
     function draw(c, h) {
-      const s = anim(h), k = h.type.behavior, f = h.facing < 0 ? -1 : 1, R = h.radius;
+      const s = anim(h), k = h.type.behavior, R = h.radius, p = s.pose, f = p.sx < 0 ? -1 : 1;
       const glow = [], eye = h.col('eye');
       const angry = h.state === 'WINDUP' || h.slashActiveTimer > 0 || h.enrageTimer > 0 || h.spWindup > 0 || h.slashWindup > 0;
       const acting = h.slashActiveTimer > 0 || h.state === 'WINDUP' || h.slashWindup > 0 || (h.spWindup > 0 && (k === 'stein' || k === 'titan'));
@@ -1704,11 +1711,15 @@
       let head = [0, -30, 14];
       const a = {
         path, shape, line, oval, limb, jointed, fingers,
-        h, s, f, R, t: GameState.time, body: h.col('body'), arm: h.col('arm'), angry,
+        h, s, f, R, t: GameState.time, body: h.col('body'), arm: h.col('arm'), angry, anchor: s.head,
+        spd: clamp(Math.abs(h.vx) / 520, 0, 1),
         cast: h.fxCastAt === undefined ? 99 : Math.max(0, GameState.time - h.fxCastAt),
         hand(i, rx, ry) {
           const g = h.rig && h.rig.arms[i === 0 ? 'right' : 'left'].gripping;
-          return acting || g ? [(h.arms[i].hx - h.x) * f / h.type.appearance.scale, (h.arms[i].hy - h.y - R) / h.type.appearance.scale + R] : [rx, ry];
+          if (!acting && !g) return [rx, ry];
+          // 手が実際の位置に届くように、見た目の姿勢変形を打ち消す
+          const z = h.type.appearance.scale, dx = h.arms[i].hx - h.x - p.drift, dy = h.arms[i].hy - h.y - R - p.bob;
+          return [(dx + p.lean * dy) / (p.sx * z), dy / (p.sy * z) + R];
         },
         lamp(x, y, r, col) { glow.push({ x, y, r, c: col || color }); },
         slit(x, y, w, ht, col) { glow.push({ x, y, w, h: ht, r: Math.max(w, ht) * 0.45, c: col || color }); },
@@ -1716,32 +1727,48 @@
       };
       const side = k === 'spidey' ? wallSide(h) : 0, rot = side ? -side * f * 1.15 : 0;
       const shopAcc = h.skin && h.skin.shopAcc && window.ShopSystem ? window.ShopSystem.getAccessory(h.skin.shopAcc) : null;
-      c.save(); c.lineCap = 'round'; c.lineJoin = 'round';
-      if (k === 'speedDemon') for (let i = 0; i < s.trail.length; i++) {
-        const [tx, ty] = s.trail[i];
-        c.save(); c.globalAlpha = 0.07 + i * 0.06; place(c, { type: h.type, x: tx, y: ty, radius: R }, f);
-        shape(c, [-30, 2, -6, -12, 40, -8, 8, 2, 16, 24, -2, 8, -16, 26], '#ff2a40', 0); c.restore();
+      const alpha = k === 'tackle' && h.lungeTimer > 0 ? 0.55 : k === 'polly' ? 0.93 : 1;
+      const body = (c, detailed) => {
+        c.save(); c.lineCap = 'round'; c.lineJoin = 'round';
+        place(c, h, p); c.rotate(rot);
+        motion(c, h, a, k, R);
+        c.globalAlpha *= alpha;
+        a.body = FX.bodyFill(c, h.col('body'), k, R); a.arm = FX.bodyFill(c, h.col('arm'), k, R);
+        if (shopAcc && shopAcc.slot === 'back') drawShopAccessory(c, shopAcc.id, -4, -10, 15, 1, GameState.time);
+        FX.parts('under', c, a, k);
+        c.save(); DESIGNS[h.type.appearance.design](c, a); c.restore();
+        s.head = a.anchor = head;
+        FX.parts('over', c, a, k, head);
+        if (detailed) FX.surface(c, k, R);
+        drawAccessory(c, h.skin.acc, h.skin.accColor, head[0], head[1], head[2], 1);
+        if (shopAcc && shopAcc.slot !== 'back') {
+          const yOff = shopAcc.slot === 'overhead' ? head[1] - head[2] * 1.1 : shopAcc.slot === 'eyes' ? head[1] - 2 : shopAcc.slot === 'face' ? head[1] + 4 : head[1] - head[2] * 0.35;
+          drawShopAccessory(c, shopAcc.id, head[0] + (shopAcc.slot === 'eyes' || shopAcc.slot === 'face' ? 3 : 0), yOff, head[2] * 1.05, 1, GameState.time);
+        }
+        c.restore();
+      };
+      if (lowFx) body(c, false);
+      else {
+        // 描画範囲：体の周囲＋実際の手の位置
+        const z = h.type.appearance.scale, fy = h.y + R;
+        const wide = k === 'titan' ? 150 : 125;
+        const box = [h.x - wide * z, fy - (k === 'titan' ? 165 : 145) * z, h.x + wide * z, fy + 30 * z];
+        for (const arm of h.arms) { box[0] = Math.min(box[0], arm.hx - 50); box[1] = Math.min(box[1], arm.hy - 50); box[2] = Math.max(box[2], arm.hx + 50); box[3] = Math.max(box[3], arm.hy + 50); }
+        for (const i of [0, 1]) { box[i] = Math.max(box[i], (i ? h.y : h.x) - 420); box[i + 2] = Math.min(box[i + 2], (i ? h.y : h.x) + 420); }
+        const th = FX.theme(k);
+        const ghost = Settings.fxLevel !== 'low' && (Math.abs(h.vx) > th.trail || h.boostTimer > 0 || h.lungeTimer > 0 || p.turn > 0.1);
+        FX.compose(c, s.layers, box, k, { dt: s.dt, ghost, alpha }, b => body(b, true));
       }
-      place(c, h, f); c.rotate(rot);
-      motion(c, h, a, k, R);
-      if (k === 'tackle' && h.lungeTimer > 0) c.globalAlpha *= 0.55;
-      if (k === 'polly') c.globalAlpha *= 0.93;
-      if (shopAcc && shopAcc.slot === 'back') drawShopAccessory(c, shopAcc.id, -4, -10, 15, 1, GameState.time);
-      DESIGNS[h.type.appearance.design](c, a);
-      drawAccessory(c, h.skin.acc, h.skin.accColor, head[0], head[1], head[2], 1);
-      if (shopAcc && shopAcc.slot !== 'back') {
-        const yOff = shopAcc.slot === 'overhead' ? head[1] - head[2] * 1.1 : shopAcc.slot === 'eyes' ? head[1] - 2 : shopAcc.slot === 'face' ? head[1] + 4 : head[1] - head[2] * 0.35;
-        drawShopAccessory(c, shopAcc.id, head[0] + (shopAcc.slot === 'eyes' || shopAcc.slot === 'face' ? 3 : 0), yOff, head[2] * 1.05, 1, GameState.time);
-      }
-      c.restore();
-      s.glow = glow; s.rot = rot;
+      s.glow = glow; s.rot = rot; s.mo = { h, a, k, R };
     }
     function drawGlow(c, h) {
       const s = states.get(h); if (!s) return;
-      const f = h.facing < 0 ? -1 : 1;
-      c.save(); place(c, h, f); c.rotate(s.rot || 0);
+      if (!lowFx) FX.outline(c, s.layers, 0.2);
+      c.save(); place(c, h, s.pose); c.rotate(s.rot || 0);
+      if (s.mo) motion(c, h, s.mo.a, s.mo.k, s.mo.R);
       c.globalCompositeOperation = 'lighter';
-      for (const g of s.glow) c.drawImage(glowSprite(g.c), g.x - g.r * 2.6, g.y - g.r * 2.6, g.r * 5.2, g.r * 5.2);
+      const boost = 1 + clamp(Math.abs(s.pose.ax) / 2500, 0, 0.5) + (h.boostTimer > 0 || h.enrageTimer > 0 ? 0.4 : 0);
+      for (const g of s.glow) c.drawImage(glowSprite(g.c), g.x - g.r * 2.6 * boost, g.y - g.r * 2.6 * boost, g.r * 5.2 * boost, g.r * 5.2 * boost);
       for (const g of s.glow) {
         c.fillStyle = g.c; c.beginPath();
         if (g.w) c.ellipse(g.x, g.y, g.w / 2, g.h / 2, 0, 0, TAU); else c.arc(g.x, g.y, g.r, 0, TAU);
@@ -1770,10 +1797,19 @@
     function portrait(cv, kind) {
       const h = new Hunter(0, 0, false, DEFAULT_SKIN.hunter, kind);
       h.facing = 1; h.vx = 0; h.vy = 0;
+      // 大きめのキャンバスに描いてから、絵の範囲に合わせて枠へ収める（追加パーツが切れないように）
+      const tmp = document.createElement('canvas'); tmp.width = 640; tmp.height = 520;
+      const t = tmp.getContext('2d', { willReadFrequently: true });
+      t.translate(320, 360); draw(t, h); drawGlow(t, h);
+      const d = t.getImageData(0, 0, 640, 520).data;
+      let x0 = 640, y0 = 520, x1 = 0, y1 = 0;
+      for (let y = 0; y < 520; y += 2) for (let x = 0; x < 640; x += 2) if (d[(y * 640 + x) * 4 + 3] > 60) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
       const c = cv.getContext('2d');
       c.clearRect(0, 0, cv.width, cv.height);
-      c.save(); const z = Math.min(cv.width / 240, cv.height / 160); c.translate(cv.width / 2 - 6, cv.height - 8 - h.radius * z); c.scale(z, z);
-      draw(c, h); drawGlow(c, h); c.restore();
+      if (x1 <= x0 || y1 <= y0) return;
+      const bw = x1 - x0 + 4, bh = y1 - y0 + 4;
+      const z = Math.min((cv.width - 8) / bw, (cv.height - 8) / bh, Math.max(1, cv.height / 160) * 1.15);
+      c.drawImage(tmp, x0 - 1, y0 - 1, bw, bh, (cv.width - bw * z) / 2, cv.height - 4 - bh * z, bw * z, bh * z);
     }
     const height = h => (h.type.appearance.height + h.radius) * h.type.appearance.scale - h.radius;
     return { draw, drawGlow, portrait, height };
@@ -2369,7 +2405,7 @@
     World.actors = roster.map(p => makeActor(p, p.role === 'runner' ? ri++ : hi++));
     World.keys = 0; World.door = false; World.over = null;
     World.cp = { x: World.level.spawn.x, y: World.level.spawn.y };
-    World.hist = []; World.histTimer = 0; World.traps = []; World.trapSeq = 1; World.crumbs = []; World.crumbTimer = 0; World.hz = [];
+    World.hist = []; World.histTimer = 0; World.traps = []; World.trapSeq = 1; World.crumbs = []; World.crumbTimer = 0; World.hz = []; VisualFx.reset();
     particles.clear(); acc = 0;
     GameState.scareFlash = 0; GameState.glitchTimer = 0; GameState.hitstop = 0; GameState.slowmo = 0;
     const f = focusActor().body;
@@ -2530,7 +2566,15 @@
     const who = World.actors.find(a => a.id === ev.id);
     const f = focusActor(); if (!f) return;
     const mine = ev.by === myId || ev.id === myId;
-    if (ev.e === 'special') { const by = World.actors.find(a => a.id === ev.by); if (by) by.body.fxCastAt = GameState.time; }
+    if (ev.e === 'special') { const by = World.actors.find(a => a.id === ev.by); if (by) { by.body.fxCastAt = GameState.time; if (by.role === 'hunter') VisualFx.ability(by.body.x, by.body.y, by.body.beh); } }
+    if (ev.e === 'hurt' || ev.e === 'down') {
+      // 一番近い鬼のテーマで命中／捕獲の演出を出す（表示のみ）
+      let src = null, best = Infinity;
+      for (const a of huntersOf()) { const q = dist(a.body.x, a.body.y, ev.x, ev.y); if (q < best) { best = q; src = a.body; } }
+      const focus = focusActor();
+      const local = !!focus && (focus.id === ev.id || focus.body === src);
+      if (src) VisualFx.strike(ev.x, ev.y, src.beh, ev.e === 'down', local);
+    }
     if (ev.e === 'hz') {
       for (const z of ev.list) {
         const custom = EnemySystem.behaviors[KINDS[z.k] && KINDS[z.k].behavior];
@@ -4835,6 +4879,8 @@
       ctx.restore();
     }
     particles.draw(ctx);
+    VisualFx.update(GameState.time);
+    VisualFx.drawWorld(ctx);
     if (GameState.mode === 'PLAYING') drawReticle();
     ctx.restore();
 
@@ -4868,6 +4914,7 @@
       ctx.fillRect(0, Math.random() * VIEW_H, VIEW_W, 6 + Math.random() * 20);
     }
     if (GameState.scareFlash > 0) { ctx.fillStyle = `rgba(200, 10, 28, ${GameState.scareFlash * (Settings.fxLevel === 'low' ? 0.25 : 0.65)})`; ctx.fillRect(0, 0, VIEW_W, VIEW_H); }
+    VisualFx.drawScreen(ctx, VIEW_W, VIEW_H, lowFx || Settings.fxLevel === 'low');
     const hp = f.role === 'runner' ? f.body.health : 100, hpMax = f.role === 'runner' ? (f.body.maxHealth || 100) : 100;
     const tackleClose = f.role === 'runner' && huntersOf().some(h => h.body.beh === 'tackle' && (h.body.lungeTimer > 0 || dist(f.body.x, f.body.y, h.body.x, h.body.y) < 420));
     const threat = Math.max(f.role === 'runner' ? clamp((550 - (World.near || 9999)) / 550, 0, 0.25) : 0, clamp((hpMax - hp) / 140, 0, 0.45), tackleClose ? 0.2 : 0);
