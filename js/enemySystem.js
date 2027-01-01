@@ -588,9 +588,10 @@
     a.line(c, [-14, by - 19, 13, by - 15], 4, '#080610');
     a.line(c, [-13, by - 13, 14, by - 9], 3, '#9b59ff');
     a.line(c, [-12, by - 6, 13, by - 3], 3, '#5c398d');
-    // 肩の小札と腰布
-    a.shape(c, [-22, by - 28, -8, by - 34, 2, by - 26, -7, by - 17], '#171020', 3);
-    a.line(c, [-20, by - 26, -8, by - 20], 3, '#a36aff');
+    // 肩当ては胴体に密着した分割装甲にし、札のような垂れ下がる形を避ける。
+    a.shape(c, [-20, by - 25, -12, by - 32, -2, by - 29, 3, by - 23, -7, by - 18], '#171020', 3);
+    a.line(c, [-18, by - 25, -11, by - 29, -3, by - 26], 2.5, '#7045a8');
+    a.line(c, [-16, by - 21, -8, by - 25, 0, by - 22], 2, '#a36aff');
     a.shape(c, [-15, by + 3, 15, by + 1, 12, by + 14, -13, by + 13], '#0b0912', 2.5);
     a.line(c, [-13, by + 5, 13, by + 5], 2.5, '#7045a8');
 
@@ -614,35 +615,39 @@
     a.line(c, [swordX - 14, swordY + 19, swordX - 2, swordY + 7], 4, '#090711');
     a.line(c, [swordX - 14, swordY + 19, swordX - 2, swordY + 7], 1.5, '#9b69ff');
 
-    // 頭蓋骨の顔。眼窩の奥で紫の目が光る。
+    // 小さく引き締まった頭蓋骨。眉骨を深くし、細い斜めの眼窩で威圧感を出す。
     const hx = 5 + (biting ? 5 : 0) + crouch * .35;
-    const hy = by - 39;
-    a.oval(c, hx, hy, 13, 14, '#d9d1e7', .08, 3);
-    a.shape(c, [hx - 10, hy - 5, hx - 7, hy - 14, hx - 2, hy - 9], '#d9d1e7', 1.5);
-    a.shape(c, [hx + 4, hy - 9, hx + 10, hy - 13, hx + 10, hy - 4], '#d9d1e7', 1.5);
-    a.oval(c, hx - 5, hy - 3, 4.5, 5.5, '#090511', 0, 1.5);
-    a.oval(c, hx + 5, hy - 3, 4.5, 5.5, '#090511', 0, 1.5);
-    c.save(); c.shadowColor = '#a45aff'; c.shadowBlur = 13;
-    a.lamp(hx - 5, hy - 3, 2.8, '#a45aff');
-    a.lamp(hx + 5, hy - 3, 2.8, '#a45aff');
+    const hy = by - 37;
+    a.oval(c, hx, hy, 10, 11, '#d9d1e7', .08, 3);
+    // 頬骨とこめかみを角張らせ、丸いマスコット顔に見えない輪郭にする。
+    a.shape(c, [hx - 8, hy - 3, hx - 7, hy - 10, hx - 2, hy - 8, hx - 1, hy - 2], '#d9d1e7', 1.4);
+    a.shape(c, [hx + 2, hy - 8, hx + 8, hy - 10, hx + 8, hy - 2, hx + 4, hy + 1], '#d9d1e7', 1.4);
+    // 目は丸くせず、内側へ鋭く傾いた細い三角形の暗い眼窩にする。
+    a.shape(c, [hx - 8, hy - 5, hx - 1, hy - 7, hx - 3, hy - 2, hx - 8, hy - 1], '#090511', 1.2);
+    a.shape(c, [hx + 1, hy - 7, hx + 8, hy - 5, hx + 8, hy - 1, hx + 3, hy - 2], '#090511', 1.2);
+    c.save(); c.shadowColor = '#a45aff'; c.shadowBlur = 15;
+    a.line(c, [hx - 7, hy - 3, hx - 2, hy - 5], 1.8, '#c28aff');
+    a.line(c, [hx + 2, hy - 5, hx + 7, hy - 3], 1.8, '#c28aff');
+    a.lamp(hx - 4, hy - 3.5, 1.5, '#a45aff');
+    a.lamp(hx + 4, hy - 3.5, 1.5, '#a45aff');
     c.restore();
-    a.shape(c, [hx - 2, hy + 3, hx + 2, hy + 3, hx, hy + 7], '#5b476d', 1);
-    a.line(c, [hx - 7, hy + 8, hx + 7, hy + 8], 2, '#30243b');
-    for (let q = -5; q <= 5; q += 3) a.line(c, [hx + q, hy + 7, hx + q, hy + 10], 1.3, '#51405f');
+    a.shape(c, [hx - 1.5, hy + 1, hx + 1.5, hy + 1, hx, hy + 4], '#5b476d', 1);
+    a.line(c, [hx - 5, hy + 6, hx + 5, hy + 6], 1.7, '#30243b');
+    for (let q = -4; q <= 4; q += 2.5) a.line(c, [hx + q, hy + 5, hx + q, hy + 8], 1.1, '#51405f');
 
-    // 大きな黒い編み笠。紫の縁取りで遠景でも識別できる。
+    // 黒い編み笠。頭蓋骨より十分に広く、深い影で目元を覆う。
     c.save();
     c.fillStyle = '#080610'; c.strokeStyle = '#21152f'; c.lineWidth = 3;
     c.beginPath();
-    c.moveTo(hx - 31, hy - 12);
-    c.quadraticCurveTo(hx - 18, hy - 30, hx + 2, hy - 29);
-    c.quadraticCurveTo(hx + 25, hy - 27, hx + 34, hy - 10);
-    c.quadraticCurveTo(hx + 4, hy - 14, hx - 31, hy - 12);
+    c.moveTo(hx - 29, hy - 9);
+    c.quadraticCurveTo(hx - 17, hy - 25, hx + 1, hy - 25);
+    c.quadraticCurveTo(hx + 22, hy - 24, hx + 31, hy - 8);
+    c.quadraticCurveTo(hx + 3, hy - 12, hx - 29, hy - 9);
     c.closePath(); c.fill(); c.stroke();
-    c.strokeStyle = '#a45aff'; c.lineWidth = 2.5;
-    c.beginPath(); c.moveTo(hx - 29, hy - 12); c.quadraticCurveTo(hx + 3, hy - 18, hx + 32, hy - 10); c.stroke();
+    c.strokeStyle = '#a45aff'; c.lineWidth = 2.2;
+    c.beginPath(); c.moveTo(hx - 28, hy - 9); c.quadraticCurveTo(hx + 2, hy - 15, hx + 30, hy - 8); c.stroke();
     c.strokeStyle = '#49306f'; c.lineWidth = 1;
-    c.beginPath(); c.moveTo(hx - 14, hy - 21); c.lineTo(hx + 1, hy - 15); c.lineTo(hx + 16, hy - 22); c.stroke();
+    c.beginPath(); c.moveTo(hx - 13, hy - 19); c.lineTo(hx + 1, hy - 13); c.lineTo(hx + 15, hy - 20); c.stroke();
     c.restore();
 
     // 隠密発動時は輪郭が薄れ、紫の残光だけが強く残る。
@@ -742,3 +747,5 @@
     get env() { return env; }
   };
 })();
+
+----- END js/enemySystem.js -----
