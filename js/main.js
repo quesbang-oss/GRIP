@@ -1,7 +1,7 @@
 (() => {
   'use strict';
 
-  const APP_VERSION = 'v2.2.3-beta';
+  const APP_VERSION = 'v2.2.4-beta';
   const $ = id => document.getElementById(id);
   const Ext = {};
   const ext = (name, ...args) => { try { return Ext[name] ? Ext[name](...args) : undefined; } catch (e) { console.warn('community', e); } };
@@ -1054,7 +1054,7 @@
       const skin = r.skin, speed = Math.hypot(r.vx, r.vy);
       const hurt = r.hitFlash > 0 || (r.hurtAt !== undefined && t - r.hurtAt < 0.4);
       let near = r.surprisedAt !== undefined && t - r.surprisedAt < 0.8;
-      if (!near && World.level) near = huntersOf().some(h => !isStealthHidden(h.body) && dist(h.body.x, h.body.y, r.x, r.y) < 200);
+      if (!near && World.level) near = huntersOf().some(h => !(h.body.invisTimer > 0) && dist(h.body.x, h.body.y, r.x, r.y) < 200);
       const mood = downed ? 'shiver' : hurt ? 'hurt' : near ? 'surprised' : 'calm';
       let sy = 1 + Math.sin(t * 2.2) * 0.022;
       if (Math.abs(r.vy) > 140 && !r.grounded) sy += clamp(Math.abs(r.vy) / 2600, 0, 0.22);
@@ -1205,6 +1205,7 @@
       }
       let dH = dist(this.x, this.y, hunter.x, hunter.y);
       if (this.blindUntil > GameState.time && dH > 170) dH = 9999;
+      if (hunter.invisTimer > 0 && dH > 260) dH = 9999; // 透明な鬼は近くの足音でしか気づけない
       let moveX = Math.sign(goalX - this.x);
       const fleeRange = df.runnerFlee * personality.flee;
       const fleeing = dH < fleeRange * (this.aiFleeing ? 1.25 : 1);
@@ -1448,14 +1449,6 @@
   const stageKind = i => kindOfId(StageSystem.info(clamp(i, 0, StageSystem.count - 1)).enemy);
   const validKind = k => Number.isInteger(k) && k >= 0 && k < KINDS.length;
 
-  function isStealthHidden(hunterBody) {
-    if (!hunterBody || !(hunterBody.stealthTimer > 0)) return false;
-    if (GameState.netMode === 'local2p') return false;
-    const m = me();
-    if (!m || m.role === 'hunter' || m.status === 'escaped') return false;
-    return true;
-  }
-
   // =========================================================================
   // HUNTER ART
   // =========================================================================
@@ -1485,7 +1478,7 @@
         const atk = h.slashActiveTimer > 0;
         if (s.attacking && !atk) s.slump = 0.5;
         s.attacking = atk;
-        const chasing = h.state === 'CHASE' || h.state === 'WINDUP' || h.lungeTimer > 0 || h.boostTimer > 0 || h.enrageTimer > 0 || h.stealthTimer > 0;
+        const chasing = h.state === 'CHASE' || h.state === 'WINDUP' || h.lungeTimer > 0 || h.boostTimer > 0 || h.enrageTimer > 0;
         s.chase = lerp(s.chase, chasing ? 1 : 0, Math.min(1, 6 * dt));
         const open = h.mouthOpenTimer > 0 || h.state === 'WINDUP' || h.spWindup > 0 || h.slashWindup > 0 || h.slashActiveTimer > 0;
         s.mouth = lerp(s.mouth, open ? 1 : h.enrageTimer > 0 ? 0.7 : 0, Math.min(1, 16 * dt));
@@ -1818,9 +1811,18 @@
       }
       return 0;
     }
+    // 透明化(ハンぺ)中の見え方。1=普通、0=見えない。見る人の立場で変わる
+    function cloakOf(h) {
+      if (!(h.invisTimer > 0) || World.over) return 1;
+      const a = World.actors.find(q => q.body === h);
+      let v = GameState.netMode === 'local2p' ? 0.1 : a && a.id === myId ? 0.42 : 0;
+      if (h.slashActiveTimer > 0) v = Math.max(v, 0.6); // 斬る瞬間は姿が浮かぶ
+      const P = h.type.params || {}, full = (Number(P.duration) || 5) + (World.frenzyOn ? Number(P.frenzyBonus) || 0 : 0);
+      return clamp(Math.max(v, 1 - (full - h.invisTimer) / 0.35, 1 - h.invisTimer / 0.45), 0, 1);
+    }
+    let cloakCanvas = null;
     function draw(c, h) {
       const s = anim(h), k = h.type.behavior, R = h.radius, p = s.pose, f = p.sx < 0 ? -1 : 1;
-      if (isStealthHidden(h)) { s.glow = []; s.mo = null; return; }
       const glow = [], eye = h.col('eye');
       const angry = h.state === 'WINDUP' || h.slashActiveTimer > 0 || h.enrageTimer > 0 || h.spWindup > 0 || h.slashWindup > 0;
       const acting = h.slashActiveTimer > 0 || h.state === 'WINDUP' || h.slashWindup > 0 || (h.spWindup > 0 && (k === 'stein' || k === 'titan'));
@@ -1845,7 +1847,7 @@
       };
       const side = k === 'spidey' ? wallSide(h) : 0, rot = side ? -side * f * 1.15 : 0;
       const shopAcc = h.skin && h.skin.shopAcc && window.ShopSystem ? window.ShopSystem.getAccessory(h.skin.shopAcc) : null;
-      const alpha = h.stealthTimer > 0 ? 0.28 : k === 'tackle' && h.lungeTimer > 0 ? 0.55 : k === 'polly' ? 0.93 : 1;
+      const alpha = k === 'tackle' && h.lungeTimer > 0 ? 0.55 : k === 'polly' ? 0.93 : 1;
       const body = (c, detailed) => {
         c.save(); c.lineCap = 'round'; c.lineJoin = 'round';
         place(c, h, p); c.rotate(rot);
@@ -1865,13 +1867,27 @@
         }
         c.restore();
       };
-      if (frenzy && !(h.stealthTimer > 0)) {
+      if (frenzy && cloakOf(h) >= 1) {
         const rad = h.radius * (4.2 + Math.sin(GameState.time * 11) * 0.5) * h.type.appearance.scale;
         const g = c.createRadialGradient(h.x, h.y, 4, h.x, h.y, rad);
         g.addColorStop(0, 'rgba(255,20,40,0.55)'); g.addColorStop(0.55, 'rgba(255,20,40,0.22)'); g.addColorStop(1, 'rgba(255,20,40,0)');
         c.fillStyle = g; c.beginPath(); c.arc(h.x, h.y, rad, 0, TAU); c.fill();
       }
       s.frenzy = frenzy;
+      const cloak = cloakOf(h);
+      s.cloak = cloak;
+      if (cloak < 1) {
+        // 半透明のときは一度別のキャンバスに描いてから、まとめて薄く重ねる
+        s.glow = glow; s.rot = rot; s.mo = { h, a, k, R };
+        if (cloak <= 0.01) return;
+        const w = 520, ht = 420, x = h.x - w / 2, y = h.y - 250, m = c.getTransform(), q = Math.min(2, Math.hypot(m.a, m.b)) || 1;
+        cloakCanvas = cloakCanvas || document.createElement('canvas');
+        cloakCanvas.width = Math.round(w * q); cloakCanvas.height = Math.round(ht * q);
+        const g = cloakCanvas.getContext('2d'); g.setTransform(q, 0, 0, q, -x * q, -y * q);
+        body(g, false);
+        c.save(); c.globalAlpha *= cloak; c.drawImage(cloakCanvas, x, y, w, ht); c.restore();
+        return;
+      }
       if (lowFx) body(c, false);
       else {
         // 描画範囲：体の周囲＋実際の手の位置
@@ -1881,21 +1897,20 @@
         for (const arm of h.arms) { box[0] = Math.min(box[0], arm.hx - 50); box[1] = Math.min(box[1], arm.hy - 50); box[2] = Math.max(box[2], arm.hx + 50); box[3] = Math.max(box[3], arm.hy + 50); }
         for (const i of [0, 1]) { box[i] = Math.max(box[i], (i ? h.y : h.x) - 420); box[i + 2] = Math.min(box[i + 2], (i ? h.y : h.x) + 420); }
         const th = FX.theme(k);
-        const ghost = Settings.fxLevel !== 'low' && !(h.stealthTimer > 0) && (Math.abs(h.vx) > th.trail || h.boostTimer > 0 || h.lungeTimer > 0 || p.turn > 0.1);
+        const ghost = Settings.fxLevel !== 'low' && (Math.abs(h.vx) > th.trail || h.boostTimer > 0 || h.lungeTimer > 0 || p.turn > 0.1);
         FX.compose(c, s.layers, box, k, { dt: s.dt, ghost, alpha, color: frenzy ? '#ff1428' : null }, b => body(b, true));
       }
       s.glow = glow; s.rot = rot; s.mo = { h, a, k, R };
     }
     function drawGlow(c, h) {
-      if (isStealthHidden(h)) return;
-      const s = states.get(h); if (!s) return;
-      const selfStealth = h.stealthTimer > 0;
-      if (!lowFx) FX.outline(c, s.layers, selfStealth ? 0.12 : s.frenzy ? 0.85 : 0.2);
-      if (s.frenzy && !selfStealth) { c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = 0.5 + Math.sin(GameState.time * 11) * 0.15; const q = h.radius * 7; c.drawImage(glowSprite('#ff1428'), h.x - q / 2, h.y - q / 2, q, q); c.restore(); }
+      const s = states.get(h); if (!s || s.cloak <= 0.01) return;
+      if (s.cloak < 1) { s.frenzy = false; }
+      if (!lowFx && !(s.cloak < 1)) FX.outline(c, s.layers, s.frenzy ? 0.85 : 0.2);
+      if (s.frenzy) { c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = 0.5 + Math.sin(GameState.time * 11) * 0.15; const q = h.radius * 7; c.drawImage(glowSprite('#ff1428'), h.x - q / 2, h.y - q / 2, q, q); c.restore(); }
       c.save(); place(c, h, s.pose); c.rotate(s.rot || 0);
       if (s.mo) motion(c, h, s.mo.a, s.mo.k, s.mo.R);
-      if (selfStealth) c.globalAlpha *= 0.35;
       c.globalCompositeOperation = 'lighter';
+      if (s.cloak < 1) c.globalAlpha *= s.cloak;
       const boost = 1 + clamp(Math.abs(s.pose.ax) / 2500, 0, 0.5) + (h.boostTimer > 0 || h.enrageTimer > 0 ? 0.4 : 0);
       for (const g of s.glow) c.drawImage(glowSprite(g.c), g.x - g.r * 2.6 * boost, g.y - g.r * 2.6 * boost, g.r * 5.2 * boost, g.r * 5.2 * boost);
       for (const g of s.glow) {
@@ -1921,7 +1936,6 @@
       else if (k === 'trapMaster') { sy = 1 - w * 0.24; rot = w * 0.3 - go * 0.34; }
       else if (k === 'speedDemon') { rot = w * 0.3 + go * 0.2; dx = Math.sin(t * 80) * w * 2.5 - w * 7; sy = 1 - w * 0.12; }
       else if (k === 'titan') { if (air) { sy = 1.14; sx = 0.92; rot = h.vy > 0 ? 0.26 : -0.14; } else { sy = 1 - w * 0.28; sx = 1 + w * 0.2; } }
-      else if (k === 'hanpe') { sy = 1 - w * 0.34 + go * 0.16; sx = 1 + w * 0.22 - go * 0.1; rot = go * 0.22; dx = go * 10; }
       c.translate(dx, R); c.rotate(rot); c.scale(sx, sy); c.translate(0, -R);
     }
     function portrait(cv, kind) {
@@ -1950,9 +1964,13 @@
       this.skin = skin || DEFAULT_SKIN.hunter;
       this.mods = { max_hp: 0, hp_regen: 0, arm_reach: 0, arm_power: 0, grip_stability: 0, stamina_recovery: 0, fall_resist: 0, jump_boost: 0, move_speed: 0, escape_resist: 0 };
       this.arms = [{}, {}];
-      this.allowClimb = climb;
-      this.rig = null;
       this.setKind(kind);
+      this.rig = null;
+      if (climb) {
+        this.rig = new Runner(x, y);
+        this.rig.radius = this.radius;
+        for (const [side, off] of [['left', -14], ['right', 14]]) Object.assign(this.rig.arms[side], { shoulderOffX: off, shoulderOffY: -6, maxLen: 170, l1: 85, l2: 85 });
+      }
       this.reset(x, y, waitInitially);
     }
     applyMedals(mods) {
@@ -1969,12 +1987,6 @@
       this.type = KINDS[this.kind];
       this.beh = this.type.behavior;
       this.radius = this.type.appearance.radius || 28;
-      if (this.type.noArmClimb) {
-        this.rig = null;
-      } else if (this.allowClimb && !this.rig) {
-        this.rig = new Runner(this.x || 0, this.y || 0);
-        for (const [side, off] of [['left', -14], ['right', 14]]) Object.assign(this.rig.arms[side], { shoulderOffX: off, shoulderOffY: -6, maxLen: 170, l1: 85, l2: 85 });
-      }
       if (this.rig) this.rig.radius = this.radius;
     }
     col(part) { const v = this.skin[part]; return v === DEFAULT_SKIN.hunter[part] ? this.type[part] : v; }
@@ -1986,8 +1998,7 @@
       this.spWindup = 0; this.spAngle = 0; this.spWx = x; this.spWy = y; this.spPending = null;
       this.slashWindup = 0; this.slashPending = null;
       this.boostTimer = 0; this.fatigueTimer = 0; this.enrageTimer = 0; this.senseTimer = 0; this.recoverTimer = 0; this.mouthOpenTimer = 0;
-      this.stealthTimer = 0; this.wallJumpCd = 0; this.footT = 0;
-      this.fzChain = 0; this.fzWait = null; this.fzTrail = 0;
+      this.fzChain = 0; this.fzWait = null; this.fzTrail = 0; this.invisTimer = 0;
       this.tackleHitAt = new Map(); this.fxCastAt = undefined; this.slam = 0; this.boom = false; this.dashDir = 0;
       this.lastKnownX = x; this.lastKnownY = y;
       for (const a of this.arms) { a.hx = x; a.hy = y; a.tx = x; a.ty = y; }
@@ -2000,7 +2011,6 @@
       if (this.fatigueTimer > 0) m *= 0.68;
       if (this.enrageTimer > 0) m *= 1.18;
       if (this.senseTimer > 0) m *= 1.16;
-      if (this.stealthTimer > 0) m *= (this.type.params && this.type.params.speedMul) || 1.22;
       if (Frenzy.on()) m *= Frenzy.SPEED;
       if (this.spWindup > 0 || this.recoverTimer > 0 || this.slashWindup > 0) m *= 0.45;
       return m;
@@ -2019,7 +2029,7 @@
         this.enrageTimer -= dt;
         if (this.enrageTimer <= 0) { this.enrageTimer = 0; this.recoverTimer = 0.5; }
       }
-      for (const k of ['attackCooldown', 'lungeCooldown', 'lungeTimer', 'slashActiveTimer', 'screechCooldown', 'fatigueTimer', 'senseTimer', 'recoverTimer', 'mouthOpenTimer', 'stealthTimer', 'wallJumpCd']) {
+      for (const k of ['attackCooldown', 'lungeCooldown', 'lungeTimer', 'slashActiveTimer', 'screechCooldown', 'fatigueTimer', 'senseTimer', 'recoverTimer', 'mouthOpenTimer', 'invisTimer']) {
         if (this[k] > 0) this[k] = Math.max(0, this[k] - dt);
       }
       if (this.spWindup > 0) {
@@ -2041,8 +2051,7 @@
     slash(angle, runners, fx, posAt = r => r) {
       if (this.attackCooldown > 0 || this.slashWindup > 0 || this.spWindup > 0) return;
       const T = this.type, df = this.isAi ? (AI_DIFFS[this.aiDiff] || AI_DIFFS.normal) : AI_DIFFS.normal;
-      const stAtkCd = this.stealthTimer > 0 ? ((T.params && T.params.atkCdMul) || 0.82) : 1;
-      const cdMul = (this.enrageTimer > 0 ? 0.8 : 1) * df.atkCdMul * stAtkCd / (1 + (!this.isAi ? (this.mods.stamina_recovery || 0) * 0.5 : 0));
+      const cdMul = (this.enrageTimer > 0 ? 0.8 : 1) * df.atkCdMul / (1 + (!this.isAi ? (this.mods.stamina_recovery || 0) * 0.5 : 0));
       this.attackCooldown = T.atkCd * cdMul;
       if (this.beh === 'titan' && !this.isAi) {
         this.slashWindup = 0.20; this.slashAngle = angle;
@@ -2055,13 +2064,10 @@
     }
     executeSlash(angle, runners, fx, posAt = r => r) {
       const T = this.type, df = this.isAi ? (AI_DIFFS[this.aiDiff] || AI_DIFFS.normal) : AI_DIFFS.normal;
-      const stRange = this.stealthTimer > 0 ? ((T.params && T.params.rangeMul) || 1.15) : 1;
-      const stDmg = this.stealthTimer > 0 ? ((T.params && T.params.dmgMul) || 1.25) : 1;
-      const reach = T.range * stRange;
       this.slashActiveTimer = 0.22; this.slashAngle = angle;
       this.facing = Math.cos(angle) >= 0 ? 1 : -1;
-      this.vx += Math.cos(angle) * (this.beh === 'titan' ? 170 : this.stealthTimer > 0 ? 280 : 230); this.vy += Math.sin(angle) * 140;
-      const tx = this.x + Math.cos(angle) * reach, ty = this.y + Math.sin(angle) * reach;
+      this.vx += Math.cos(angle) * (this.beh === 'titan' ? 170 : 230); this.vy += Math.sin(angle) * 140;
+      const tx = this.x + Math.cos(angle) * T.range, ty = this.y + Math.sin(angle) * T.range;
       this.arms[0].hx = tx; this.arms[0].hy = ty;
       let hit = 0; const near = [];
       for (const r of runners) {
@@ -2070,8 +2076,12 @@
         if (d <= r.radius + (this.beh === 'titan' ? 42 : 36) && r.invuln <= 0) { hit++; near.push([r, true]); }
         else if (d <= r.radius + 115) near.push([r, false]);
       }
-      fx({ e: 'slash', x: this.x, y: this.y, a: angle, hit, reach });
-      const dmg = Math.round(T.dmg * df.dmgMul * stDmg);
+      fx({ e: 'slash', x: this.x, y: this.y, a: angle, hit, reach: T.range });
+      const behavior = EnemySystem.behaviors[this.beh];
+      if (behavior && behavior.onSlash && GameState.netMode !== 'guest') { const list = behavior.onSlash(this, angle); if (list.length) fx({ e: 'hz', list }); }
+      // 透明中の斬撃は威力が上がる
+      const ambush = this.invisTimer > 0 ? Number(T.params && T.params.ambush) || 1.5 : 1;
+      const dmg = Math.round(T.dmg * df.dmgMul * ambush);
       for (const [r, isHit] of near) {
         if (isHit) this.damage(r, dmg, Math.cos(angle) * (this.beh === 'stein' || this.beh === 'titan' ? 520 : 430), Math.sin(angle) * 260 - 180, fx);
         else fx({ e: 'dodge', x: r.x, y: r.y - 40 }, r);
@@ -2271,7 +2281,6 @@
       if (this.fatigueTimer > 0) k *= 0.68;
       if (this.enrageTimer > 0) k *= 1.18;
       if (this.senseTimer > 0) k *= 1.16;
-      if (this.stealthTimer > 0) k *= (this.type.params && this.type.params.speedMul) || 1.22;
       if (Frenzy.on()) k *= Frenzy.SPEED;
       if (this.spWindup > 0 || this.recoverTimer > 0 || this.slashWindup > 0) k *= 0.45;
       g.x = this.x; g.y = this.y; g.vx = this.vx; g.vy = this.vy;
@@ -2288,7 +2297,7 @@
     }
     humanStep(dt, ctrl, level, runners, fx, posAt = r => r) {
       this.tickTimers(dt);
-      this.state = (this.lungeTimer > 0 || this.boostTimer > 0 || this.enrageTimer > 0 || this.stealthTimer > 0) ? 'CHASE' : (this.spWindup > 0 || this.slashWindup > 0) ? 'WINDUP' : 'PATROL';
+      this.state = (this.lungeTimer > 0 || this.boostTimer > 0 || this.enrageTimer > 0) ? 'CHASE' : (this.spWindup > 0 || this.slashWindup > 0) ? 'WINDUP' : 'PATROL';
       const atk = () => Math.atan2((ctrl.atkY ?? ctrl.aimY) - this.y, (ctrl.atkX ?? ctrl.aimX) - this.x);
       if (this.rig) {
         this.climbStep(dt, ctrl, level, fx);
@@ -2307,28 +2316,9 @@
       if (this.slam > 0) { }
       else if (Math.abs(ctrl.leanX) > 0.1) { this.facing = Math.sign(ctrl.leanX); this.vx = lerp(this.vx, ctrl.leanX * top, Math.min(1, turnAccel * dt)); }
       else this.vx *= Math.pow(this.boostTimer > 0 ? 0.35 : 0.08, dt);
-
-      const jumpMul = (this.beh === 'hanpe' ? 1.2 : 1) * (this.stealthTimer > 0 ? ((this.type.params && this.type.params.jumpMul) || 1.12) : 1);
-      const climbMul = (this.beh === 'hanpe' ? 1.22 : 1) * (this.stealthTimer > 0 ? ((this.type.params && this.type.params.climbMul) || 1.22) : 1);
-      const ws = this.beh === 'hanpe' ? this.wallSide(level, 18) : (this.wallAhead(level, 20) ? this.facing : 0);
-
-      if (this.slam <= 0) {
-        if (this.beh === 'hanpe' && ws && !this.grounded && ctrl.jump && this.wallJumpCd <= 0) {
-          this.vy = -660 * jumpMul;
-          this.vx = -ws * 430;
-          this.facing = -ws;
-          this.wallJumpCd = 0.18;
-          fx({ e: 'jump', x: this.x + ws * this.radius, y: this.y });
-        } else if ((ctrl.jump || ctrl.leanY < -0.35) && ws) {
-          this.vy = lerp(this.vy, -390 * climbMul, Math.min(1, 12 * dt));
-          if (this.beh === 'hanpe' && (!ctrl.leanX || Math.sign(ctrl.leanX) === ws)) this.vx += ws * 160 * dt;
-        } else if ((ctrl.jump || ctrl.leanY < -0.35) && this.grounded) {
-          this.vy = -660 * jumpMul * (1 + (!this.isAi ? (this.mods.jump_boost || 0) * 0.65 : 0));
-          this.grounded = false;
-          fx({ e: 'jump', x: this.x, y: this.y + 30 });
-        } else if (this.beh === 'hanpe' && ws && !this.grounded && Math.sign(ctrl.leanX) === ws && this.vy > 130) {
-          this.vy = 130;
-        }
+      if (this.slam <= 0 && (ctrl.jump || ctrl.leanY < -0.35)) {
+        if (this.wallAhead(level, 20)) this.vy = lerp(this.vy, -390, Math.min(1, 10 * dt));
+        else if (this.grounded) { this.vy = -660 * (1 + (!this.isAi ? (this.mods.jump_boost || 0) * 0.65 : 0)); this.grounded = false; fx({ e: 'jump', x: this.x, y: this.y + 30 }); }
       }
       const custom = EnemySystem.behaviors[this.beh];
       if (custom && custom.autoHop) custom.autoHop(this, this, ctrl);
@@ -2398,7 +2388,7 @@
       }
       else if (this.state === 'CHASE') {
         if (!canSee && dist(this.x, this.y, this.lastKnownX, this.lastKnownY) < 55) { this.state = 'SEARCH'; this.stateTimer = df.searchTime; }
-        else if (d < this.type.range * (this.stealthTimer > 0 ? 1.15 : 1) - 10 && this.attackCooldown <= 0 && canSee && this.spWindup <= 0) {
+        else if (d < this.type.range - 10 && this.attackCooldown <= 0 && canSee && this.spWindup <= 0) {
           this.state = 'WINDUP'; this.stateTimer = (this.beh === 'stein' || this.beh === 'titan' ? 0.38 : 0.24) * df.windup * (personality ? personality.hunterWindup : 1);
         }
         if (this.state === 'CHASE' && canSee && this.lungeCooldown <= 0 && this.spWindup <= 0) {
@@ -2434,13 +2424,12 @@
       if (this.slam > 0) { }
       else if (sp > 0) this.vx = lerp(this.vx, Math.sign(dx) * Math.min(sp, Math.abs(dx) * 4), Math.min(1, accel * dt));
       else this.vx *= Math.pow(0.15, dt);
-      const climbBoost = this.beh === 'spidey' ? 1.25 : this.beh === 'hanpe' ? (1.3 * (this.stealthTimer > 0 ? 1.2 : 1)) : 1;
-      const aiLeapMul = this.beh === 'hanpe' ? (1.22 * (this.stealthTimer > 0 ? 1.1 : 1)) : 1;
+      const climbBoost = this.beh === 'spidey' ? 1.25 : 1;
       if (this.slam > 0) this.vy += 880 * dt;
       // トリ: 突進中でなければ、行く手をふさぐ低い柵は跳び越える
       else if (this.beh === 'tori' && this.grounded && this.lungeTimer <= 0 && sp > 0 && this.wallAhead(level, 18)) { this.vy = df.leapSp; this.grounded = false; }
       else if ((this.wallAhead(level, 18) || Math.abs(dy) > 75) && dy < -30 && sp > 0) this.vy = lerp(this.vy, df.climbSp * climbBoost, Math.min(1, 8 * dt));
-      else if (this.grounded && dy < -95 && sp > 0) { this.vy = df.leapSp * aiLeapMul; this.grounded = false; }
+      else if (this.grounded && dy < -95 && sp > 0) { this.vy = df.leapSp; this.grounded = false; }
       else this.vy += (this.beh === 'polly' ? 680 : 880) * dt;
       this.collide(dt, level);
       this.animateArms(dt, target, d);
@@ -2448,14 +2437,6 @@
     wallAhead(level, pad) {
       const px = this.x + this.facing * (this.radius + pad);
       return level.rects.some(r => px >= r.x && px <= r.x + r.w && this.y >= r.y && this.y <= r.y + r.h);
-    }
-    wallSide(level, pad = 20) {
-      if (!level) return 0;
-      for (const side of [-1, 1]) {
-        const px = this.x + side * (this.radius + pad);
-        if (level.rects.some(r => px >= r.x && px <= r.x + r.w && this.y + this.radius * 0.4 >= r.y && this.y - this.radius * 0.4 <= r.y + r.h)) return side;
-      }
-      return 0;
     }
     bestWaypoint(wps, tx, ty) {
       let best = wps[0], score = Infinity;
@@ -2553,7 +2534,7 @@
     const y = info.y !== undefined ? info.y : spawn.y;
     const kind = validKind(info.kind) ? info.kind : stageKind(GameState.stageIndex);
     const wait = !!info.ai && GameState.netMode === 'solo' && GameState.soloRole === 'runner' && lv.hunterStartWait;
-    const playerHunterClimb = role === 'hunter' && !info.ai && (isOnline() || GameState.netMode === 'solo') && !KINDS[kind].noArmClimb;
+    const playerHunterClimb = role === 'hunter' && !info.ai && (isOnline() || GameState.netMode === 'solo');
     const body = role === 'runner' ? new Runner(x, y, skin) : new Hunter(x, y, wait, skin, kind, playerHunterClimb);
     body.isAi = !!info.ai;
     body.aiDiff = validDiff(info.diff) ? info.diff : (GameState.aiDiff || 'normal');
@@ -3649,7 +3630,7 @@ sendSnapshot(force) {
       } else {
         base.push(b.state, round1(b.slashActiveTimer), Math.round(b.slashAngle * 100) / 100, Math.round(b.arms[0].hx), Math.round(b.arms[0].hy), Math.round(b.arms[1].hx), Math.round(b.arms[1].hy), round1(b.stepPhase));
         base.push(b.rig && b.rig.arms.left.gripping ? 1 : 0, b.rig && b.rig.arms.right.gripping ? 1 : 0, round1(b.lungeTimer));
-        base.push(round1(b.boostTimer), round1(b.fatigueTimer), round1(b.enrageTimer), round1(b.senseTimer), round1(b.spWindup), round1(b.mouthOpenTimer), round1(b.stealthTimer));
+        base.push(round1(b.boostTimer), round1(b.fatigueTimer), round1(b.enrageTimer), round1(b.senseTimer), round1(b.spWindup), round1(b.mouthOpenTimer), round1(b.invisTimer));
       }
       return base;
     });
@@ -3782,8 +3763,7 @@ sendSnapshot(force) {
       if (a.role === 'runner' && a.status !== 'alive') return;
       if (a.role === 'hunter' && s.length > 22) {
         b.lungeTimer = s[18] || 0; b.boostTimer = s[19] || 0; b.fatigueTimer = s[20] || 0;
-        b.enrageTimer = s[21] || 0; b.senseTimer = s[22] || 0;
-        if (s.length > 25) b.stealthTimer = s[25] || 0;
+        b.enrageTimer = s[21] || 0; b.senseTimer = s[22] || 0; b.invisTimer = s[25] || 0;
       }
       if (!sent || !this.hist.length) {
         if (Math.hypot(s[1] - b.x, s[2] - b.y) > 240) { b.x = s[1]; b.y = s[2]; b.vx = s[3]; b.vy = s[4]; b.release(); this.hist = []; }
@@ -3881,7 +3861,7 @@ sendSnapshot(force) {
           this.pose(a, q.s, i => q.s[i], clamp(rt - q.st, 0, 0.12));
         }
 
-        if (a.role === 'hunter') b.headTwitch = Math.sin(GameState.time * 25) * (b.state === 'CHASE' || b.enrageTimer > 0 || b.stealthTimer > 0 ? 0.22 : 0.06);
+        if (a.role === 'hunter') b.headTwitch = Math.sin(GameState.time * 25) * (b.state === 'CHASE' || b.enrageTimer > 0 ? 0.22 : 0.06);
 
         if (a.poseReady) {
           const snap = Math.hypot((b.x - prevX) - prevVx * dt, (b.y - prevY) - prevVy * dt);
@@ -3926,8 +3906,7 @@ sendSnapshot(force) {
         if (s.length > 18) b.lungeTimer = s[18] || 0;
         if (s.length > 24) {
           b.boostTimer = s[19] || 0; b.fatigueTimer = s[20] || 0; b.enrageTimer = s[21] || 0;
-          b.senseTimer = s[22] || 0; b.spWindup = s[23] || 0; b.mouthOpenTimer = s[24] || 0;
-          if (s.length > 25) b.stealthTimer = s[25] || 0;
+          b.senseTimer = s[22] || 0; b.spWindup = s[23] || 0; b.mouthOpenTimer = s[24] || 0; b.invisTimer = s[25] || 0;
         }
       }
     },
@@ -4300,7 +4279,6 @@ sendSnapshot(force) {
     const reversed = a.role === 'runner' && a.body.reverse > 0;
     if (reversed) { leanX = -leanX; aim.x = a.body.x * 2 - aim.x; }
     const hunterGroundJump = a.role === 'hunter' && !a.body.rig && Input.keys.Space && a.body.grounded;
-    if (a.role === 'hunter' && a.body.beh === 'hanpe' && !a.body.grounded && Input.keys.Space && a.body.wallSide(World.level, 22)) leanY = -1;
     const c = { leftHold: Input.leftArmHold, rightHold: Input.rightArmHold, aimX: aim.x, aimY: aim.y, leanX, leanY,
       jump: Input.spaceJustPressed || hunterGroundJump, slash: Input.slashJustPressed, lunge: Input.lungeJustPressed };
     Input.spaceJustPressed = Input.slashJustPressed = Input.lungeJustPressed = false;
@@ -4627,11 +4605,11 @@ sendSnapshot(force) {
     let danger = 'CLEAR', color = '#4ee47a';
     for (const h of huntersOf()) {
       const hb = h.body;
-      if (hb.slashActiveTimer > 0 || hb.state === 'WINDUP' || hb.spWindup > 0) { danger = 'DANGER!'; color = '#ff2a40'; break; }
-      if (isStealthHidden(hb)) {
-        if (danger === 'CLEAR' && dist(f.body.x, f.body.y, hb.x, hb.y) < 340) { danger = 'NEAR'; color = '#f5b942'; }
+      if (hb.invisTimer > 0 && mine.role === 'runner') {
+        if (danger === 'CLEAR' && dist(f.body.x, f.body.y, hb.x, hb.y) < 700) { danger = 'FOOTSTEPS'; color = '#7fe8ff'; }
         continue;
       }
+      if (hb.slashActiveTimer > 0 || hb.state === 'WINDUP' || hb.spWindup > 0) { danger = 'DANGER!'; color = '#ff2a40'; break; }
       if (hb.beh === 'tackle' && hb.lungeTimer > 0 && dist(f.body.x, f.body.y, hb.x, hb.y) < 760) { danger = 'TACKLE!'; color = '#ff2a40'; break; }
       if (hb.beh === 'tori' && hb.lungeTimer > 0 && dist(f.body.x, f.body.y, hb.x, hb.y) < 620) { danger = 'DASH!'; color = '#ff2a40'; break; }
       if (hb.state === 'CHASE' || hb.enrageTimer > 0 || hb.boostTimer > 0) { danger = 'HUNTED'; color = '#ff2a40'; }
@@ -4654,7 +4632,6 @@ sendSnapshot(force) {
       else if (hb.boostTimer > 0) { st = `超高速 ${hb.boostTimer.toFixed(1)}s`; spCol = '#45e6ff'; }
       else if (hb.fatigueTimer > 0) { st = `疲労 ${hb.fatigueTimer.toFixed(1)}s`; spCol = '#9b8fa8'; }
       else if (hb.senseTimer > 0) { st = `追跡中 ${hb.senseTimer.toFixed(1)}s`; spCol = '#4ee47a'; }
-      else if (hb.stealthTimer > 0) { st = `隠密 ${hb.stealthTimer.toFixed(1)}s`; spCol = '#9b7cff'; }
       else if (hb.lungeCooldown > 0) { st = `${hb.lungeCooldown.toFixed(1)}s`; spCol = '#f5b942'; }
       const spName = Frenzy.on() ? Frenzy.SKILLS[hb.beh] || hb.type.sp : hb.type.sp;
       setText('hud-sp-pill', `能力: ${spName} [${st}]`);
@@ -4665,8 +4642,7 @@ sendSnapshot(force) {
     } else spPill.classList.add('hidden');
 
     setText('hud-tip-text', GameState.netMode === 'local2p' ? '1P: WASD + Mouse + Space | 2P: Arrows + Enter/Slash + R-Shift'
-      : mine.role === 'hunter' ? (mine.body.rig ? `LMB/Q・RMB/E: 腕つかみ | SPACE: ジャンプ | F/中クリック: 攻撃 | R/L-Shift: ${mine.body.type.sp}`
-        : (mine.body.beh === 'hanpe' ? `A/D: 移動 | W/SPACE: 高ジャンプ＆壁登り | LMB/F: 攻撃 | RMB/E: ${mine.body.type.sp}` : `A/D: 移動 | W/SPACE: ジャンプ | LMB/F: 攻撃 | RMB/E: ${mine.body.type.sp}`)) : 'LMB/Q: Left Arm | RMB/E: Right Arm | SPACE: Super Jump');
+      : mine.role === 'hunter' ? (mine.body.rig ? `LMB/Q・RMB/E: 腕つかみ | SPACE: ジャンプ | F/中クリック: 攻撃 | R/L-Shift: ${mine.body.type.sp}` : `A/D: 移動 | W/SPACE: ジャンプ | LMB/F: 攻撃 | RMB/E: ${mine.body.type.sp}`) : 'LMB/Q: Left Arm | RMB/E: Right Arm | SPACE: Super Jump');
 
     const roster = isOnline() ? World.actors.filter(a => a.role === 'runner') : [];
     const sig = roster.map(a => `${a.name}|${a.status}|${Math.round(a.body.health / 10)}`).join();
@@ -5045,8 +5021,7 @@ sendSnapshot(force) {
       const b = a.body, trail = b.skin.trail, speed = Math.hypot(b.vx, b.vy);
       a.trailT -= sdt;
       const fast = a.role === 'runner' && speed > 700;
-      if (a.status !== 'alive' || a.trailT > 0 || speed < 90 || (trail === 'none' && !fast)) continue;
-      if (a.role === 'hunter' && isStealthHidden(b)) continue;
+      if (a.status !== 'alive' || b.invisTimer > 0 || a.trailT > 0 || speed < 90 || (trail === 'none' && !fast)) continue;
       a.trailT = 0.035;
       const j = () => (Math.random() - 0.5) * 24;
       if (fast) particles.emit(b.x, b.y, 0, 0, b.combo >= 3 ? '#f5b942' : b.skin.eye, 5, 0.22, 0);
@@ -5176,7 +5151,7 @@ sendSnapshot(force) {
       ctx.strokeStyle = `rgba(255, 42, 64, ${(1 - pulse) * 0.7})`; ctx.lineWidth = 3;
       for (const r of aliveBodies()) { ctx.beginPath(); ctx.arc(r.x, r.y, 18 + pulse * 65, 0, Math.PI * 2); ctx.stroke(); }
     }
-    if (isOnline()) for (const a of World.actors) if ((!a.ai || a.personalityName) && a.status !== 'escaped') drawTag(a);
+    if (isOnline()) for (const a of World.actors) if ((!a.ai || a.personalityName) && a.status !== 'escaped' && !(a.body.invisTimer > 0 && a.id !== myId)) drawTag(a);
     ctx.restore();
 
     if (isOnline()) drawOffscreen();
@@ -5203,9 +5178,7 @@ sendSnapshot(force) {
     }
   }
   function drawTag(a) {
-    const b = a.body;
-    if (a.role === 'hunter' && isStealthHidden(b)) return;
-    const bx = b.x + (a.visOffX || 0), by = b.y + (a.visOffY || 0), y = by - (a.role === 'hunter' ? HunterArt.height(b) + 10 : 56);
+    const b = a.body, bx = b.x + (a.visOffX || 0), by = b.y + (a.visOffY || 0), y = by - (a.role === 'hunter' ? HunterArt.height(b) + 10 : 56);
     ctx.font = 'bold 13px "Trebuchet MS", sans-serif'; ctx.textAlign = 'center';
     ctx.lineWidth = 3.5; ctx.strokeStyle = '#000'; ctx.strokeText(a.name, bx, y);
     ctx.fillStyle = a.id === myId ? '#4ee47a' : a.role === 'hunter' ? '#ff6b7a' : '#ede6f2'; ctx.fillText(a.name, bx, y);
@@ -5305,6 +5278,18 @@ sendSnapshot(force) {
       ctx.fillStyle = '#232611'; for (let x = 0; x < 2200; x += 90) ctx.fillRect(x, 760, 14, 160); ctx.fillRect(0, 800, 2200, 10);
       ctx.fillStyle = 'rgba(235,230,200,0.22)';
       for (let i = 0; i < 18; i++) { const k = (GameState.time * 0.04 + i * 0.137) % 1; ctx.beginPath(); ctx.ellipse((i * 263) % 2000 + Math.sin(GameState.time + i) * 30, k * 900, 9, 3, Math.sin(GameState.time * 1.5 + i), 0, Math.PI * 2); ctx.fill(); }
+    } else if (theme === 'ruin') {
+      ctx.fillStyle = '#cfefff'; ctx.globalAlpha = 0.16; ctx.beginPath(); ctx.arc(520, 210, 120, 0, Math.PI * 2); ctx.fill(); ctx.globalAlpha = 1;
+      for (let x = 120; x < 2200; x += 620) {
+        ctx.fillStyle = '#12131f'; ctx.fillRect(x + 40, 520, 300, 420);
+        for (const [y, w] of [[530, 250], [420, 170]]) { ctx.beginPath(); ctx.moveTo(x + 190 - w, y + 20); ctx.quadraticCurveTo(x + 190 - w * 0.5, y, x + 190 - w * 0.35, y - 80); ctx.lineTo(x + 190 + w * 0.35, y - 80); ctx.quadraticCurveTo(x + 190 + w * 0.5, y, x + 190 + w, y + 20); ctx.fill(); ctx.fillRect(x + 190 - w * 0.3, y - 100, w * 0.6, 60); }
+        const sway = Math.sin(GameState.time * 1.2 + x) * 10;
+        ctx.strokeStyle = '#1e1a24'; ctx.lineWidth = 7; ctx.beginPath(); ctx.moveTo(x + 430, 900); ctx.lineTo(x + 430, 500); ctx.stroke();
+        ctx.fillStyle = 'rgba(142,34,51,0.35)'; ctx.beginPath(); ctx.moveTo(x + 434, 505); ctx.lineTo(x + 500 + sway, 512); ctx.lineTo(x + 488 + sway, 590); ctx.lineTo(x + 506 + sway, 650); ctx.lineTo(x + 478 + sway * 0.6, 632); ctx.lineTo(x + 466, 680); ctx.lineTo(x + 434, 660); ctx.fill();
+      }
+      ctx.strokeStyle = '#242636'; ctx.lineWidth = 6;
+      for (let x = 30; x < 2200; x += 210) { const lean = ((x * 7) % 60) - 30; ctx.beginPath(); ctx.moveTo(x, 900); ctx.lineTo(x + lean, 780); ctx.moveTo(x + lean * 0.8 - 14, 800); ctx.lineTo(x + lean * 0.8 + 16, 796); ctx.stroke(); }
+      for (let i = 0; i < 9; i++) { const k = (GameState.time * 0.06 + i * 0.173) % 1, x = (i * 257) % 2000 + Math.sin(GameState.time * 0.9 + i) * 40; ctx.fillStyle = `rgba(127,232,255,${0.3 * Math.sin(k * Math.PI)})`; ctx.beginPath(); ctx.arc(x, 820 - k * 420, 5 + (i % 3) * 2, 0, Math.PI * 2); ctx.fill(); }
     } else if (theme === 'yokai') {
       ctx.fillStyle = '#e9d9b0'; ctx.globalAlpha = 0.14; ctx.beginPath(); ctx.arc(760, 230, 130, 0, Math.PI * 2); ctx.fill(); ctx.globalAlpha = 1;
       for (let x = 80; x < 2200; x += 400) {
@@ -5315,15 +5300,6 @@ sendSnapshot(force) {
         const sway = Math.sin(GameState.time * 1.3 + x) * 8;
         ctx.fillStyle = 'rgba(255,90,70,0.4)'; ctx.beginPath(); ctx.ellipse(x + 330 + sway, 500, 18, 26, 0, 0, Math.PI * 2); ctx.fill();
       }
-    } else if (theme === 'manor') {
-      ctx.fillStyle = '#53459e'; ctx.globalAlpha = 0.14; ctx.beginPath(); ctx.arc(980, 210, 115, 0, Math.PI * 2); ctx.fill(); ctx.globalAlpha = 1;
-      for (let x = 80; x < 2300; x += 420) {
-        ctx.fillStyle = '#120f1e'; ctx.fillRect(x, 260, 280, 720);
-        ctx.beginPath(); ctx.moveTo(x - 45, 270); ctx.lineTo(x + 140, 150); ctx.lineTo(x + 325, 270); ctx.closePath(); ctx.fill();
-        ctx.strokeStyle = 'rgba(155, 124, 255, 0.13)'; ctx.lineWidth = 2;
-        for (let r = 0; r < 3; r++) for (let col = 0; col < 3; col++) ctx.strokeRect(x + 34 + col * 74, 320 + r * 95, 62, 74);
-      }
-      ctx.fillStyle = '#1b162d'; for (let x = 0; x < 2300; x += 210) ctx.fillRect(x, 0, 18, 980);
     } else {
       ctx.strokeStyle = '#210910'; ctx.lineWidth = 6;
       for (let x = 140; x < 1900; x += 240) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, 1000); ctx.stroke(); }
@@ -6826,6 +6802,7 @@ const BLOCKS = { carnival: ['#2b1623', '#612034'], wood: ['#332018', '#5e3d2b'],
   EnemySystem.install({
     audio, particles, lowFx: () => lowFx,
     focus: () => { const f = focusActor(); return f && f.body; },
+    frenzy: () => Frenzy.on(),
     runnersAlive: () => runnersOf().filter(a => a.status === 'alive'),
     hasLineOfSight: (x1, y1, x2, y2) => hasLineOfSight(x1, y1, x2, y2, World.level.rects),
     lineOfSight: hasLineOfSight,
