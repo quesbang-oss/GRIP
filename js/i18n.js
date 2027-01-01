@@ -4,6 +4,21 @@
   const norm = s => s.replace(/[ \t\r\n]+/g, ' ').trim();
 
   const EN_LINES = `
+双連タックル|Twin Tackle
+連鎖震撃|Chain Quake
+蜘蛛の巣結界|Web Barrier
+三連の渦|Triple Vortex
+三重咆哮|Triple Roar
+千手|Thousand Hands
+追尾乱射|Homing Barrage
+爆裂トラップ|Blast Traps
+業火ドライブ|Inferno Drive
+地殻崩壊|Crust Collapse
+爆煙|Smoke Bomb
+絶叫衝撃波|Shriek Shockwave
+産卵ラッシュ|Egg Rush
+発狂モード！ 鬼が凶暴化し、足場が崩れ始めた|FRENZY! The hunter goes berserk and platforms start to crumble
+発狂!!|FRENZY!!
 見渡す|Look around
 体力が減っている。鬼から離れると回復する|Low health. Get away from the hunter to recover
 吹き飛び中に壁をつかむと立て直せる|Grab a wall while flying to recover
