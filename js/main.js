@@ -1,7 +1,7 @@
 (() => {
   'use strict';
 
-  const APP_VERSION = 'v2.2.1-beta';
+  const APP_VERSION = 'v2.2.3-beta';
   const $ = id => document.getElementById(id);
   const Ext = {};
   const ext = (name, ...args) => { try { return Ext[name] ? Ext[name](...args) : undefined; } catch (e) { console.warn('community', e); } };
@@ -1160,7 +1160,8 @@
           for (const k of level.keys) if (!k.collected) {
             const d = dist(this.x, this.y, k.x, k.y);
             const danger = Math.max(0, df.runnerFlee * personality.flee - dist(k.x, k.y, hunter.x, hunter.y));
-            const score = d + danger * personality.keyDanger + dist(k.x, k.y, level.exitDoor.x, level.exitDoor.y) * personality.exitBias;
+            const assigned = runnersOf().filter(a => a.ai && a.body !== this && a.status === 'alive' && a.body.aiTargetKey === k).length;
+            const score = d + danger * personality.keyDanger + dist(k.x, k.y, level.exitDoor.x, level.exitDoor.y) * personality.exitBias + assigned * Math.hypot(level.width, level.height);
             if (score < bestD) { bestD = score; this.aiTargetKey = k; }
           }
         }
@@ -3085,6 +3086,14 @@
       else if (r.health <= 0) { a.status = 'down'; a.revive = 0; r.release(); emit(a, { e: 'down', x: r.x, y: r.y }, r); }
     }
     const rs = runnersOf();
+    if (GameState.netMode === 'host' && Net.lobby && Net.lobby.botFill) {
+      const humanRunners = rs.filter(a => !a.ai);
+      const activeBot = rs.some(a => a.ai && a.status === 'alive');
+      if (humanRunners.length && activeBot && !humanRunners.some(a => a.status === 'alive')) {
+        finishRound(humanRunners.some(a => a.status === 'escaped') ? 'CLEAR' : 'CAUGHT');
+        return;
+      }
+    }
     if (rs.length && !rs.some(a => a.status === 'alive')) {
       finishRound(rs.some(a => a.status === 'escaped') ? 'CLEAR' : 'CAUGHT');
     }
