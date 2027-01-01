@@ -242,6 +242,13 @@ SUPPLY SHOP & LOADOUT (ショップ・装備)|SUPPLY SHOP & LOADOUT
 煙の坑道|Smoke Mine
 百鬼の長屋|Yokai Rowhouses
 腐った養鶏場|Rotten Coop
+落城の道場|Fallen Dojo
+朽ち果てた山城の道場。姿を消すハンぺの足音を聞き分け、屋根伝いに鍵を集めて左上の門から脱出する。石灯籠の多い地面は足場にも盾にもなる。|A rotting dojo in a fallen mountain castle. Listen for the invisible Hanpe, cross the rooftops for the keys and escape by the upper-left gate. Stone lanterns on the ground give footholds and cover.
+足音に注意|Mind the footsteps
+屋根の足場|Rooftop footing
+落武者の鍔|Fallen Warrior's Guard
+落城の道場を生き延びた証。落下や衝撃への耐性が増す。|Proof you survived the fallen dojo. Raises fall and impact resistance.
+亡霊の太刀|Phantom Blade
 突進よけの柵|Charge-blocking fences
 高い足場|High platforms
 打ち捨てられた養鶏場。低い柵でトリの突進を止め、足場を跳び渡って鍵を集める。長い地面の直線は突進の餌食。|An abandoned chicken farm. Low fences stop Tori's charge; hop across platforms to collect the keys. Long open ground is its hunting lane.
@@ -257,13 +264,6 @@ SUPPLY SHOP & LOADOUT (ショップ・装備)|SUPPLY SHOP & LOADOUT
 最も高い城塞。空中にいれば地震を避けられる。|The tallest fortress. Stay airborne to dodge quakes.
 煙と霧に沈んだ坑道。下の道は速いが吸引煙の餌食。上の配管と仕切り壁で煙をやり過ごせる。|A mine sunk in smoke. The low road is fast but exposed to Suction Smoke. Ride it out on the upper pipes or behind dividers.
 提灯がゆれる怪しい長屋街。屋根から屋根へ高低差を使って逃げる。低い塀の裏は金切り声を防ぐ盾になる。|Eerie rowhouses under swaying lanterns. Flee across the roofs. Low walls shield you from the Shriek.
-影のからくり屋敷|Shadow Manor
-壁登り鬼|Wall-climbing hunter
-隠密注意|Watch for stealth
-静まり返った古いからくり屋敷。壁を駆け上り姿を消すハンぺが潜む。足音に耳を澄ませ、高い梁や通路を使って逃げ切れ。|An eerie old clockwork manor. Hanpe scales the walls and vanishes into stealth. Listen closely for its footsteps and escape across the high beams.
-無音影襲|Silent Shadow Strike
-ハンぺ|Hanpe
-隠密|Stealth
 タックル|Tackle
 シュタイン|Stein
 スパイデー|Spidey
@@ -311,8 +311,6 @@ SUPPLY SHOP & LOADOUT (ショップ・装備)|SUPPLY SHOP & LOADOUT
     [/^▶ STAGE (\d+) をプレイ$/, m => `▶ PLAY STAGE ${m[1]}`],
     [/^能力: (.+?) \(CD (.+?)\) \/ 攻撃:(\d+) \/ リーチ:(\d+)$/, (m, t) => `Skill: ${t(m[1])} (CD ${m[2]}) / ATK ${m[3]} / Reach ${m[4]}`],
     [/^能力: (.+?) \[(.+)\]$/, (m, t) => `Skill: ${t(m[1])} [${t(m[2])}]`],
-    [/^隠密 ([\d.]+)s$/, m => `Stealth ${m[1]}s`],
-    [/^A\/D: 移動 \| W\/SPACE: 高ジャンプ＆壁登り \| LMB\/F: 攻撃 \| RMB\/E: (.+)$/, (m, t) => `A/D: Move | W/SPACE: High Jump & Wall Climb | LMB/F: Attack | RMB/E: ${t(m[1])}`],
     [/^能力: (.+)$/, (m, t) => `Skill: ${t(m[1])}`],
     [/^回避: (.+)$/, (m, t) => `Counter: ${t(m[1])}`],
     [/^(速度|攻撃|追跡) ([★☆]+)$/, m => `${{ '速度': 'Speed', '攻撃': 'Power', '追跡': 'Chase' }[m[1]]} ${m[2]}`],
