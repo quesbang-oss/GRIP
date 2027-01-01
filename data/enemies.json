@@ -598,5 +598,66 @@
         "counter": "⤴ Jump after the feint"
       }
     }
+    ,{
+      "id": "hanpe",
+      "behavior": "hanpe",
+      "noArmClimb": true,
+      "name": "ハンぺ",
+      "roleTag": "高速・隠密型",
+      "desc": "腕を封じられた高速の影怪物。腕つかみはできないが、高い跳躍と素早い壁登りで獲物を追い詰める。「隠密」を発動すると足音だけを残して透明化し、全能力が強化される。",
+      "sp": "隠密",
+      "spCd": 10.5,
+      "prep": 0.35,
+      "tip": "姿が見えなくなったら足音と足元の波紋に耳を澄ませ、壁際から離れて高い足場へ逃げる。",
+      "speed": 1.12,
+      "move": 1.12,
+      "range": 205,
+      "dmg": 32,
+      "atkCd": 0.62,
+      "stats": [
+        5,
+        3,
+        4
+      ],
+      "body": "#1b1829",
+      "arm": "#3c3459",
+      "eye": "#9b7cff",
+      "appearance": {
+        "design": "hanpe",
+        "scale": 1.45,
+        "height": 58,
+        "radius": 27
+      },
+      "ai": {
+        "useMin": 60,
+        "useMax": 580,
+        "needsGround": false,
+        "prepRadius": 55
+      },
+      "params": {
+        "duration": 4.5,
+        "speedMul": 1.22,
+        "dmgMul": 1.25,
+        "rangeMul": 1.15,
+        "atkCdMul": 0.82,
+        "jumpMul": 1.12,
+        "climbMul": 1.22
+      },
+      "whiff": {
+        "wait": 4.8,
+        "stun": 0.9,
+        "text": "息が切れて姿が現れた！"
+      },
+      "counter": "👂 足音と波紋を聞いて距離を取る",
+      "en": {
+        "name": "Hanpe",
+        "roleTag": "Speed & stealth",
+        "sp": "Stealth",
+        "desc": "A swift shadow monster with bound arms. It cannot swing with arms, but scales walls fast and leaps high. Stealth turns it invisible while boosting all stats—only its footsteps give it away.",
+        "tip": "When it vanishes, listen for its footsteps and faint ripples, and keep moving to high ground.",
+        "text": "Out of breath, its shadow fades!",
+        "counter": "👂 Listen for footsteps and ripples"
+      }
+    }
   ]
 }
