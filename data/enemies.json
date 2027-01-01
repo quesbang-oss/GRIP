@@ -597,14 +597,14 @@
         "text": "It tripped over itself",
         "counter": "⤴ Jump after the feint"
       }
-    }
-    ,{
+    },
+    {
       "id": "hanpe",
       "behavior": "hanpe",
       "noArmClimb": true,
       "name": "ハンぺ",
-      "roleTag": "高速・隠密型",
-      "desc": "腕を封じられた高速の影怪物。腕つかみはできないが、高い跳躍と素早い壁登りで獲物を追い詰める。「隠密」を発動すると足音だけを残して透明化し、全能力が強化される。",
+      "roleTag": "紫影の骸骨剣士",
+      "desc": "黒と紫の装束をまとった骸骨の剣士。大きな編み笠の下で紫の眼窩が光り、紫に発光する刀を携える。高い跳躍と素早い壁登りで獲物を追い詰め、「隠密」で足音だけを残して姿を消す。",
       "sp": "隠密",
       "spCd": 10.5,
       "prep": 0.35,
@@ -619,9 +619,9 @@
         3,
         4
       ],
-      "body": "#1b1829",
-      "arm": "#3c3459",
-      "eye": "#9b7cff",
+      "body": "#100d1b",
+      "arm": "#39244f",
+      "eye": "#a45aff",
       "appearance": {
         "design": "hanpe",
         "scale": 1.45,
@@ -651,9 +651,9 @@
       "counter": "👂 足音と波紋を聞いて距離を取る",
       "en": {
         "name": "Hanpe",
-        "roleTag": "Speed & stealth",
+        "roleTag": "Violet Skeleton Ronin",
         "sp": "Stealth",
-        "desc": "A swift shadow monster with bound arms. It cannot swing with arms, but scales walls fast and leaps high. Stealth turns it invisible while boosting all stats—only its footsteps give it away.",
+        "desc": "A skeletal ninja-ronin in black and violet armor. A broad dark kasa hat shades its skull, violet light burns in its eye sockets, and it carries a glowing purple katana. It leaps high, climbs walls quickly, and vanishes into stealth, leaving only its footsteps.",
         "tip": "When it vanishes, listen for its footsteps and faint ripples, and keep moving to high ground.",
         "text": "Out of breath, its shadow fades!",
         "counter": "👂 Listen for footsteps and ripples"
