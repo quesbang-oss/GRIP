@@ -257,6 +257,13 @@ SUPPLY SHOP & LOADOUT (ショップ・装備)|SUPPLY SHOP & LOADOUT
 最も高い城塞。空中にいれば地震を避けられる。|The tallest fortress. Stay airborne to dodge quakes.
 煙と霧に沈んだ坑道。下の道は速いが吸引煙の餌食。上の配管と仕切り壁で煙をやり過ごせる。|A mine sunk in smoke. The low road is fast but exposed to Suction Smoke. Ride it out on the upper pipes or behind dividers.
 提灯がゆれる怪しい長屋街。屋根から屋根へ高低差を使って逃げる。低い塀の裏は金切り声を防ぐ盾になる。|Eerie rowhouses under swaying lanterns. Flee across the roofs. Low walls shield you from the Shriek.
+影のからくり屋敷|Shadow Manor
+壁登り鬼|Wall-climbing hunter
+隠密注意|Watch for stealth
+静まり返った古いからくり屋敷。壁を駆け上り姿を消すハンぺが潜む。足音に耳を澄ませ、高い梁や通路を使って逃げ切れ。|An eerie old clockwork manor. Hanpe scales the walls and vanishes into stealth. Listen closely for its footsteps and escape across the high beams.
+無音影襲|Silent Shadow Strike
+ハンぺ|Hanpe
+隠密|Stealth
 タックル|Tackle
 シュタイン|Stein
 スパイデー|Spidey
@@ -303,6 +310,9 @@ SUPPLY SHOP & LOADOUT (ショップ・装備)|SUPPLY SHOP & LOADOUT
     [/^(\d+)\. (.+)$/, (m, t) => `${m[1]}. ${t(m[2])}`],
     [/^▶ STAGE (\d+) をプレイ$/, m => `▶ PLAY STAGE ${m[1]}`],
     [/^能力: (.+?) \(CD (.+?)\) \/ 攻撃:(\d+) \/ リーチ:(\d+)$/, (m, t) => `Skill: ${t(m[1])} (CD ${m[2]}) / ATK ${m[3]} / Reach ${m[4]}`],
+    [/^能力: (.+?) \[(.+)\]$/, (m, t) => `Skill: ${t(m[1])} [${t(m[2])}]`],
+    [/^隠密 ([\d.]+)s$/, m => `Stealth ${m[1]}s`],
+    [/^A\/D: 移動 \| W\/SPACE: 高ジャンプ＆壁登り \| LMB\/F: 攻撃 \| RMB\/E: (.+)$/, (m, t) => `A/D: Move | W/SPACE: High Jump & Wall Climb | LMB/F: Attack | RMB/E: ${t(m[1])}`],
     [/^能力: (.+)$/, (m, t) => `Skill: ${t(m[1])}`],
     [/^回避: (.+)$/, (m, t) => `Counter: ${t(m[1])}`],
     [/^(速度|攻撃|追跡) ([★☆]+)$/, m => `${{ '速度': 'Speed', '攻撃': 'Power', '追跡': 'Chase' }[m[1]]} ${m[2]}`],
