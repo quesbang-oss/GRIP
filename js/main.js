@@ -1125,7 +1125,7 @@
       this.grabResistance = 0; this.stumble = 0;
       this.grounded = false; this.coyoteTimer = 0; this.jumpCooldown = 0; this.jumpBuffer = 0; this.hitFlash = 0; this.invuln = 0;
       this.blindUntil = 0; this.smoked = 0; this.smokedMul = 1; this.reverse = 0; this.reverseImmune = 0; this.hurtAt = undefined; this.surprisedAt = undefined;
-      this.facing = 1; this.blast = 0; this.noiseLevel = 0; this.aiArmPhase = 0; this.aiJumpTimer = 0; this.slow = 0; this.combo = 0; this.airGrace = 0; this.groundTime = 0;
+      this.facing = 1; this.blast = 0; this.noiseLevel = 0; this.aiArmPhase = 0; this.aiJumpTimer = 0; this.aiTargetKey = null; this.aiRouteGoalIndex = -1; this.aiRouteTargetIndex = -1; this.aiFleeing = false; this.aiFleeDir = 0; this.aiProgressTimer = 0; this.aiProgressValue = null; this.aiProgressGoalX = x; this.aiProgressGoalY = y; this.aiProgressFlee = false; this.aiRecoveryTimer = 0; this.aiRecoveryJumped = false; this.slow = 0; this.combo = 0; this.airGrace = 0; this.groundTime = 0;
       for (const side of ['left', 'right']) { const a = this.arms[side]; a.gripping = false; a.playerTarget = null; a.hx = x + a.shoulderOffX; a.hy = y + 25; }
       this.solveArms();
     }
@@ -1154,13 +1154,17 @@
       const personality = botPersonality(this.aiPersonality) || { flee: 1, jump: 1, jumpCooldown: 1, keyDanger: 0.7, exitBias: 0, armSpeed: 1, phase: 0, rescue: false };
       let goalX = level.exitDoor.x + 35, goalY = level.exitDoor.y + 70;
       if (!doorUnlocked) {
-        let bestD = Infinity;
-        for (const k of level.keys) if (!k.collected) {
-          const d = dist(this.x, this.y, k.x, k.y);
-          const danger = Math.max(0, df.runnerFlee * personality.flee - dist(k.x, k.y, hunter.x, hunter.y));
-          const score = d + danger * personality.keyDanger + dist(k.x, k.y, level.exitDoor.x, level.exitDoor.y) * personality.exitBias;
-          if (score < bestD) { bestD = score; goalX = k.x; goalY = k.y; }
+        if (!this.aiTargetKey || this.aiTargetKey.collected || !level.keys.includes(this.aiTargetKey)) {
+          this.aiTargetKey = null;
+          let bestD = Infinity;
+          for (const k of level.keys) if (!k.collected) {
+            const d = dist(this.x, this.y, k.x, k.y);
+            const danger = Math.max(0, df.runnerFlee * personality.flee - dist(k.x, k.y, hunter.x, hunter.y));
+            const score = d + danger * personality.keyDanger + dist(k.x, k.y, level.exitDoor.x, level.exitDoor.y) * personality.exitBias;
+            if (score < bestD) { bestD = score; this.aiTargetKey = k; }
+          }
         }
+        if (this.aiTargetKey) { goalX = this.aiTargetKey.x; goalY = this.aiTargetKey.y; }
       }
       if (personality.rescue) {
         const owner = World.actors.find(a => a.body === this);
@@ -1174,13 +1178,42 @@
         }
         if (closest) { goalX = closest.body.x; goalY = closest.body.y; }
       }
+      const waypoints = level.waypoints || [];
+      if (waypoints.length > 1) {
+        const nearestIndex = (x, y) => waypoints.reduce((best, point, index) =>
+          dist(x, y, point.x, point.y) < dist(x, y, waypoints[best].x, waypoints[best].y) ? index : best, 0);
+        const goalIndex = nearestIndex(goalX, goalY);
+        if (this.aiRouteGoalIndex !== goalIndex || this.aiRouteTargetIndex < 0) {
+          const currentIndex = nearestIndex(this.x, this.y);
+          this.aiRouteGoalIndex = goalIndex;
+          this.aiRouteTargetIndex = currentIndex === goalIndex ? goalIndex : currentIndex + Math.sign(goalIndex - currentIndex);
+        }
+        for (let hops = 0; this.aiRouteTargetIndex !== goalIndex && hops < waypoints.length; hops++) {
+          const current = waypoints[this.aiRouteTargetIndex], nextIndex = this.aiRouteTargetIndex + Math.sign(goalIndex - this.aiRouteTargetIndex);
+          const next = waypoints[nextIndex], dx = next.x - current.x, dy = next.y - current.y;
+          const segmentLengthSq = dx * dx + dy * dy;
+          const along = segmentLengthSq ? ((this.x - current.x) * dx + (this.y - current.y) * dy) / segmentLengthSq : 1;
+          const reached = dist(this.x, this.y, current.x, current.y) < 140 && hasLineOfSight(this.x, this.y, current.x, current.y, level.rects);
+          if (reached || along >= 0.82) this.aiRouteTargetIndex = nextIndex;
+          else break;
+        }
+        if (this.aiRouteTargetIndex !== goalIndex) {
+          const waypoint = waypoints[this.aiRouteTargetIndex];
+          goalX = waypoint.x; goalY = waypoint.y;
+        }
+      }
       let dH = dist(this.x, this.y, hunter.x, hunter.y);
       if (this.blindUntil > GameState.time && dH > 170) dH = 9999;
       let moveX = Math.sign(goalX - this.x);
       const fleeRange = df.runnerFlee * personality.flee;
-      const fleeing = dH < fleeRange;
-      if (fleeing) moveX = Math.sign(this.x - hunter.x) || 1;
-      if (personality.id === 'trickster' && fleeing && dH > fleeRange * 0.62 && Math.sin(GameState.time * 3.2 + personality.phase) > 0.55) moveX *= -1;
+      const fleeing = dH < fleeRange * (this.aiFleeing ? 1.25 : 1);
+      this.aiFleeing = fleeing;
+      if (fleeing) {
+        const away = Math.sign(this.x - hunter.x);
+        const hunterBlocking = this.aiFleeDir && Math.sign(hunter.x - this.x) === this.aiFleeDir && Math.abs(hunter.x - this.x) < 150;
+        if (!this.aiFleeDir || dH < 90 || hunterBlocking) this.aiFleeDir = away || Math.sign(goalX - this.x) || 1;
+        moveX = this.aiFleeDir;
+      } else this.aiFleeDir = 0;
       if (this.reverse > 0) moveX = -moveX;
       const wallAhead = moveX !== 0 && level.rects.some(r => {
         const x = this.x + moveX * (this.radius + 22);
@@ -1189,13 +1222,31 @@
       this.aiArmPhase += df.runnerPhase * personality.armSpeed;
       const highAim = goalY < this.y - 60 || wallAhead || (fleeing && hunter.y >= this.y - 30 && (this.aiDiff === 'hard' || this.aiDiff === 'extra'));
       this.aiJumpTimer = Math.max(0, this.aiJumpTimer - dt);
+      this.aiRecoveryTimer = Math.max(0, this.aiRecoveryTimer - dt);
+      const progressValue = fleeing ? -dH : dist(this.x, this.y, goalX, goalY);
+      if (this.aiProgressValue === null || this.aiProgressFlee !== fleeing || dist(goalX, goalY, this.aiProgressGoalX, this.aiProgressGoalY) > 80) {
+        this.aiProgressValue = progressValue;
+        this.aiProgressGoalX = goalX; this.aiProgressGoalY = goalY; this.aiProgressFlee = fleeing;
+        this.aiProgressTimer = 0;
+      } else this.aiProgressTimer += dt;
+      if (this.aiProgressTimer >= 0.75) {
+        if (progressValue >= this.aiProgressValue - 18) {
+          this.aiRecoveryJumped = false;
+          this.aiRecoveryTimer = 0.8;
+        }
+        this.aiProgressValue = progressValue; this.aiProgressGoalX = goalX; this.aiProgressGoalY = goalY;
+        this.aiProgressTimer = 0;
+      }
+      const stuck = this.aiRecoveryTimer > 0;
       const jumpReady = this.grounded || this.arms.left.gripping || this.arms.right.gripping;
       const jumpChance = dt * 120 * df.runnerJumpProb * personality.jump;
-      const wantJump = jumpReady && this.aiJumpTimer <= 0 && (wallAhead || goalY < this.y - 70 || dH < fleeRange * 0.72 || Math.random() < jumpChance);
+      const recoveryJump = stuck && !this.aiRecoveryJumped && jumpReady && this.jumpCooldown <= 0;
+      const wantJump = recoveryJump || (jumpReady && this.aiJumpTimer <= 0 && (wallAhead || goalY < this.y - 70 || dH < fleeRange * 0.72 || Math.random() < jumpChance));
+      if (recoveryJump) this.aiRecoveryJumped = true;
       if (wantJump) this.aiJumpTimer = personality.jumpCooldown;
       const swing = Math.sin(this.aiArmPhase + personality.phase);
       const feint = personality.id === 'trickster' ? Math.sin(GameState.time * 2.4 + personality.phase) * 28 : 0;
-      return { leftHold: swing > -0.25, rightHold: swing < 0.25, aimX: this.x + moveX * 95 + feint, aimY: this.y + (highAim ? -95 : 85), leanX: moveX, leanY: highAim ? -0.85 : 0, jump: wantJump };
+      return { leftHold: !stuck && swing > -0.25, rightHold: !stuck && swing < 0.25, aimX: this.x + moveX * 120 + feint, aimY: this.y + (highAim || stuck ? -110 : 85), leanX: moveX, leanY: highAim || stuck ? -0.85 : 0, jump: wantJump };
     }
     step(dt, ctrl, level, fx) {
       if (ctrl.jump) this.jumpBuffer = 0.22;
