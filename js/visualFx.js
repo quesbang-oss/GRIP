@@ -23,7 +23,8 @@ window.VisualFx = (() => {
     thinking:     { accent: '#b99bff', light: '#7a6aa8', tex: 'veins',  stiff: 38,  damp: 5,  lean: 1.0,  float: 1, trail: 310 },
     numimesunoru: { accent: '#ff5ac8', light: '#ffffff', tex: 'spots',  stiff: 55,  damp: 6,  lean: 0.9,  float: 1, trail: 330 },
     tori:         { accent: '#ffd34a', light: '#d8d4ac', tex: 'veins',  stiff: 105, damp: 7,  lean: 1.0,  twitch: 1, trail: 440 },
-    hanpe:        { accent: '#9b7cff', light: '#d0c4ff', tex: 'stripes', stiff: 195, damp: 15, lean: 1.35, trail: 360 }
+    marionette:   { accent: '#ff7be0', light: '#f3d9ee', tex: 'stitch', stiff: 140, damp: 10, lean: 0.9, twitch: 0.8, trail: 430 },
+    hanpe:        { accent: '#7fe8ff', light: '#c9c0b0', tex: 'cracks', stiff: 170, damp: 15, lean: 1.15, trail: 400 }
   };
   const theme = k => THEMES[k] || THEMES.tackle;
 
@@ -43,12 +44,12 @@ window.VisualFx = (() => {
     if (p.pvy > 260 && Math.abs(h.vy) < 70) {
       const power = clamp(p.pvy / 900, 0.35, 1.2);
       p.sqV -= power * (th.heavy ? 3.4 : 2.4) * (th.float ? 0.35 : 1);
-      if (!th.float && !(h.stealthTimer > 0)) spawn('dust', h.x, h.y + h.radius, { power: power * (th.heavy ? 1.8 : 1), color: th.accent });
+      if (!th.float && !(h.invisTimer > 0)) spawn('dust', h.x, h.y + h.radius, { power: power * (th.heavy ? 1.8 : 1), color: th.accent });
     }
     // 急な方向転換
     if (f !== (p.face < 0 ? -1 : 1) && p.turn <= 0) {
       const sp = Math.max(Math.abs(h.vx), Math.abs(p.pvx));
-      if (sp > 140) { p.turn = 0.28; if (sp > 260 && !(h.stealthTimer > 0)) spawn('streak', h.x, h.y, { dir: -f, color: th.accent, r: h.radius }); }
+      if (sp > 140) { p.turn = 0.28; if (sp > 260 && !(h.invisTimer > 0)) spawn('streak', h.x, h.y, { dir: -f, color: th.accent, r: h.radius }); }
     }
     p.turn = Math.max(0, p.turn - dt);
     p.pvx = h.vx; p.pvy = h.vy;
@@ -355,23 +356,6 @@ window.VisualFx = (() => {
       over(c, a, [hx, hy, r]) {
         for (let i = 0; i < 2; i++) { const d = (a.t * 0.8 + i * 0.5) % 1; c.save(); c.globalAlpha *= 1 - d * d; a.oval(c, hx + r + 10 - i * 8, hy + 10 + d * 34, 2.2, 3.6 + d * 2, '#c01830', 0, 1.4); c.restore(); }
       }
-    },
-    hanpe: {
-      under(c, a) {
-        const { t } = a;
-        for (let i = 0; i < 4; i++) {
-          const x = -10 - i * 4, y = -28 + i * 8;
-          a.shape(c, [x, y, x - 16 - a.spd * 12, y - 8 + Math.sin(t * 7 + i) * 3, x + 2, y + 6], '#3c3459', 2);
-        }
-      },
-      over(c, a, [hx, hy]) {
-        c.save();
-        c.translate(hx + 3, hy - 14);
-        c.rotate(-0.18 + Math.sin(a.t * 4) * 0.08 - a.spd * 0.3);
-        a.shape(c, [-3, -2, 3, -2, 4, 14, -4, 13], '#e8e0f4', 1.8);
-        a.line(c, [0, 1, 0, 10], 1.5, '#7b5cff');
-        c.restore();
-      }
     }
   };
   function rock(c, a, x, y, z) {
@@ -535,9 +519,6 @@ window.VisualFx = (() => {
       const g = out * TAU * 1.2; c.globalAlpha = q * 0.4; c.beginPath(); c.moveTo(x, y - 14); c.arc(x, y - 14, out * 150, g - 0.6, g); c.closePath(); c.fill();
     } else if (kind === 'tori') {                    // 羽根が舞う
       for (let i = 0; i < 12; i++) { const g = i * TAU / 12, r = 18 + out * 80; c.save(); c.translate(x + Math.cos(g) * r, y - 14 + Math.sin(g) * r + u * 24); c.rotate(g + u * 6); c.fillStyle = i % 2 ? '#d8d4ac' : color; c.beginPath(); c.ellipse(0, 0, 10, 3.4, 0, 0, TAU); c.fill(); c.restore(); }
-    } else if (kind === 'hanpe') {                   // 影が散って姿が消える
-      ringStroke(c, x, y - 10, 20 + out * 95, 20 + out * 95, color, 4 * q + 0.5);
-      for (let i = 0; i < 10; i++) { const g = i * TAU / 10 + out * 1.4, r = 12 + out * 72; orb(c, x + Math.cos(g) * r, y - 10 + Math.sin(g) * r, 4 * q + 1, color, '#1b1829'); }
     } else {                                         // 細身型：鋭く速い線
       for (let i = 0; i < 12; i++) { const g = i * TAU / 12 + 0.2, a = 18 + out * 60, b = a + 38 * q + 6; c.lineWidth = 4 * q + 0.5; c.beginPath(); c.moveTo(x + Math.cos(g) * a, y - 10 + Math.sin(g) * a); c.lineTo(x + Math.cos(g) * b, y - 10 + Math.sin(g) * b); c.stroke(); }
     }
