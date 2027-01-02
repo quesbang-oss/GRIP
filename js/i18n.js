@@ -243,6 +243,22 @@ SUPPLY SHOP & LOADOUT (ショップ・装備)|SUPPLY SHOP & LOADOUT
 百鬼の長屋|Yokai Rowhouses
 腐った養鶏場|Rotten Coop
 落城の道場|Fallen Dojo
+糸操りの劇場|Puppet Theater
+閉館した人形劇場。中央の舞台の上に出口がある。左右の鍵を集めると2体が合体し、出口がしばらく糸で封鎖される。桟敷席を渡って時間を稼げ。|A shuttered puppet theater. The exit sits above the center stage. Take both keys and the twins fuse, sealing it with thread for a while. Cross the balconies and buy time.
+2体の連携|Tag-team hunter
+出口封鎖|Exit seal
+断ち糸の勲章|Severed Thread Order
+糸操りの劇場を生き延びた証。拘束から早く抜け出せる。|Proof you survived the puppet theater. Break free from binds faster.
+糸裂き|Thread Rend
+★ 最強|★ APEX
+★ 最強の鬼 ★|★ APEX HUNTER ★
+！発見|SPOTTED!
+…キタ|…here
+完全体|FUSED
+糸が震えている… 2体が合体する！|The threads tremble… the twins are fusing!
+出口が糸で封鎖された！|The exit is sealed with thread!
+糸が崩れた！ 出口が開いた|The threads broke! The exit is open
+出口は糸で封鎖中！ 逃げて時間を稼げ|Exit sealed! Stay alive until the thread breaks
 朽ち果てた山城の道場。姿を消すハンぺの足音を聞き分け、屋根伝いに鍵を集めて左上の門から脱出する。石灯籠の多い地面は足場にも盾にもなる。|A rotting dojo in a fallen mountain castle. Listen for the invisible Hanpe, cross the rooftops for the keys and escape by the upper-left gate. Stone lanterns on the ground give footholds and cover.
 足音に注意|Mind the footsteps
 屋根の足場|Rooftop footing
