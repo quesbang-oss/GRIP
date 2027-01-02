@@ -1,7 +1,7 @@
 (() => {
   'use strict';
 
-  const APP_VERSION = 'v2.6.0-beta';
+  const APP_VERSION = 'v2.6.1-beta';
   const $ = id => document.getElementById(id);
   const Ext = {};
   const ext = (name, ...args) => { try { return Ext[name] ? Ext[name](...args) : undefined; } catch (e) { console.warn('community', e); } };
@@ -484,8 +484,8 @@
   const ACCESSORIES = [['none', 'なし'], ['cap', 'キャップ'], ['cat', 'ネコ耳'], ['horns', 'ツノ'], ['sprout', 'ふたば'], ['antenna', 'しょっかく'], ['halo', '天使の輪'], ['ribbon', 'リボン'], ['tophat', 'シルクハット'], ['phones', 'ヘッドホン'], ['crown', '王冠']];
   const TRAILS = [['none', 'なし'], ['ember', '火の粉'], ['ghost', '残像'], ['spark', '電撃'], ['bubble', 'あわ']];
   const PALETTE = {
-    body: ['#c9b3e6', '#f2a7b8', '#9fd8c4', '#ffd98a', '#1d1826', '#3a1620', '#132c4a', '#14391f', '#4a2a10', '#4a1747', '#5b5b66', '#d8d2e0'],
-    arm: ['#a893c9', '#c97f93', '#6fae9b', '#d1a95a', '#221c2e', '#7a1f30', '#1f4f86', '#24683a', '#8a5316', '#7a2a76', '#80808c', '#e8e2ee'],
+    body: ['#c9b3e6', '#7ccf4a', '#f2a7b8', '#9fd8c4', '#ffd98a', '#1d1826', '#3a1620', '#132c4a', '#14391f', '#4a2a10', '#4a1747', '#5b5b66', '#d8d2e0'],
+    arm: ['#a893c9', '#5aa834', '#c97f93', '#6fae9b', '#d1a95a', '#221c2e', '#7a1f30', '#1f4f86', '#24683a', '#8a5316', '#7a2a76', '#80808c', '#e8e2ee'],
     eye: ['#ffdf78', '#ff2a40', '#ff9922', '#4ee47a', '#45c8ff', '#d838ff', '#ffffff', '#ff7ac0'],
     acc: ['#c9182b', '#f5b942', '#4ee47a', '#45c8ff', '#d838ff', '#ff7ac0', '#ffffff', '#15111c']
   };
@@ -982,15 +982,24 @@
       else if (skin.expr === 'hum') { m.h *= 0.85 + Math.sin(t * 3) * 0.3; m.wave = 0.7; }
       return m;
     }
-    function headClearance(r) {
+    // 色を初期設定から変えていないフログ族は、カエルの緑で描く
+    function frogSkin(skin) {
+      const d = DEFAULT_SKIN.runner;
+      return Object.assign({}, skin, { body: skin.body === d.body ? '#7ccf4a' : skin.body, arm: skin.arm === d.arm ? '#5aa834' : skin.arm, eye: skin.eye === d.eye ? '#ff6f8f' : skin.eye });
+    }
+    function frogHeadPath(c) { // 横に広くて平たい頭
+      c.beginPath(); c.moveTo(-25, 2); c.bezierCurveTo(-27, -12, -15, -19, 0, -18); c.bezierCurveTo(15, -19, 27, -12, 25, 2);
+      c.bezierCurveTo(24, 13, 13, 17, 0, 17); c.bezierCurveTo(-13, 17, -24, 13, -25, 2); c.closePath();
+    }
+    function headClearance(r, height = 46, cap = 16) {
       if (!World.level) return 0;
       let push = 0;
       for (const q of World.level.rects) {
         if (r.x + 14 < q.x || r.x - 14 > q.x + q.w) continue;
         const under = q.y + q.h;
-        if (under <= r.y - 10 && under > r.y - 46) push = Math.max(push, under - (r.y - 46));
+        if (under <= r.y - 10 && under > r.y - height) push = Math.max(push, under - (r.y - height));
       }
-      return Math.min(16, push);
+      return Math.min(cap, push);
     }
     function leg(c, hx, hy, fx, fy, bend, color) {
       const kx = (hx + fx) / 2 + bend, ky = (hy + fy) / 2;
@@ -1042,9 +1051,9 @@
         s.hy = lerp(s.hy, clamp(my * 0.03, -2.5, 2.5), Math.min(1, 12 * dt));
         if (s.spin > 0) s.spin = Math.max(0, s.spin - dt);
         s.run += Math.min(Math.abs(r.vx), 650) * dt * 0.06;
-        s.down = lerp(s.down, headClearance(r), Math.min(1, 18 * dt));
+        s.down = lerp(s.down, frog ? headClearance(r, 66, 34) : headClearance(r), Math.min(1, 18 * dt));
       }
-      const skin = r.skin, speed = Math.hypot(r.vx, r.vy);
+      const skin = frog ? frogSkin(r.skin) : r.skin, speed = Math.hypot(r.vx, r.vy);
       const hurt = r.hitFlash > 0 || (r.hurtAt !== undefined && t - r.hurtAt < 0.4);
       let near = r.surprisedAt !== undefined && t - r.surprisedAt < 0.8;
       if (!near && World.level) near = huntersOf().some(h => !(h.body.invisTimer > 0) && dist(h.body.x, h.body.y, r.x, r.y) < 200);
@@ -1064,7 +1073,11 @@
       const legCol = skin.arm;
       // フログ族の胴の高さ: ふだんは脚で持ち上がり、ためと着地で沈む
       const land = s.land > 0 ? Math.sin((s.land / s.landDur) * Math.PI) : 0;
-      const lift = frog ? -5 + (charging ? 5 + s.charge * 7 : 0) + land * (6 + s.landPow * 6) - (r.grounded ? Math.abs(Math.cos(s.run * 0.8)) * 4 * run : 0) : 0;
+      // 脚が長いぶん胴は高い位置。走ると大きく弾み、天井が低いと縮む
+      const duck = frog ? Math.min(18, s.down) : 0, squash = s.down - duck;
+      const lift = !frog ? 0 : Math.min(4, (r.grounded ? -17 : -11) + (charging ? 9 + s.charge * 11 : 0) + land * (17 + s.landPow * 5)
+        - (r.grounded ? Math.abs(Math.sin(s.run * 0.8)) * 11 * run : 0) + duck);
+      r.visLift = lift;
       const shake = full ? Math.sin(t * 70) * 1.4 : 0;
       if (frog) frogLegs(c, r, s, { run, land, charging, f, t, lift, color: skin.body, body: skin.body });
       else for (const i of [-1, 1]) {
@@ -1075,23 +1088,27 @@
         leg(c, i * 5 - s.ang * 8, 7, fx, fy - 3, bend, legCol); foot(c, fx, fy, f);
       }
       const turnW = s.turn === undefined ? 1 : Math.max(0.5, Math.abs(s.turn));
-      if (frog) c.translate(shake, lift);
+      if (frog) {
+        c.translate(shake + Math.sin(s.run * 0.8) * 5 * run, lift);
+        c.translate(0, 8); c.rotate(Math.sin(s.run * 0.8) * 0.26 * run); c.translate(0, -8); // 左右にぐねぐね揺れる
+      }
       c.translate(0, 8); c.rotate(s.ang + Math.sin(s.run * 2) * 0.05 * run); c.scale(turnW / Math.sqrt(sy), sy); c.translate(0, -8);
       if (shopAcc && shopAcc.slot === 'back') drawShopAccessory(c, shopAcc.id, 0, -2, 13, f, t);
-      c.save(); if (s.down > 0) c.translate(0, s.down * 0.25); body(c, skin, t, hurt, torsoPath); c.restore();
-      const bob = Math.abs(Math.sin(s.run)) * 2 * run;
-      c.save(); c.translate(f * 2.5 + s.hx, -23 + s.hy - bob + s.down); if (s.down > 0) c.scale(1 + s.down / 90, 1 - s.down / 60);
-      c.scale(0.86, 0.86);
-      if (frog) for (const i of [-1, 1]) { // 頭の上の丸い目
-        const ex = i * 11 + f * 2, ey = -17 - (full ? 2 : 0);
-        c.fillStyle = hurt ? '#c0405a' : skin.body; c.strokeStyle = '#000'; c.lineWidth = 3; c.beginPath(); c.arc(ex, ey, 7.5, 0, TAU); c.fill(); c.stroke();
-        c.lineWidth = 2.2; c.beginPath();
-        if (charging || s.land > 0) { c.moveTo(ex - 3.5, ey); c.lineTo(ex + 3.5, ey); c.stroke(); }
-        else { c.fillStyle = skin.eye; c.arc(ex + f * 1.5, ey, 2.8, 0, TAU); c.fill(); c.stroke(); }
+      c.save(); if (squash > 0) c.translate(0, squash * 0.25); body(c, skin, t, hurt, torsoPath); c.restore();
+      if (frog) { // 白っぽいおなか
+        c.fillStyle = 'rgba(244,255,205,0.75)'; c.beginPath(); c.ellipse(f * 2, 2, 6.5, 8.5, 0, 0, TAU); c.fill();
       }
-      body(c, skin, t, hurt);
-      const fx = f * 5;
-      mouth(c, fx, 3, moodMouth(skin, mood, t, speed), skin.teeth, skin.eye, t);
+      const bob = Math.abs(Math.sin(s.run)) * 2 * run;
+      const wob = frog ? Math.sin(s.run * 1.6 - 1.2) * 4 * run : 0; // 頭が遅れてぼよんと揺れる
+      c.save(); c.translate(f * 2.5 + s.hx + (frog ? f * 5 * run : 0), -23 + s.hy - bob + squash + wob); if (squash > 0) c.scale(1 + squash / 90, 1 - squash / 60);
+      if (frog) c.rotate(-Math.sin(s.run * 0.8 - 0.7) * 0.2 * run);
+      c.scale(0.86, 0.86);
+      const fx = f * (frog ? 3 : 5);
+      if (frog) frogFace(c, s, skin, { t, f, run, hurt, charging, full, mood, speed });
+      else {
+        body(c, skin, t, hurt);
+        mouth(c, fx, 3, moodMouth(skin, mood, t, speed), skin.teeth, skin.eye, t);
+      }
       if (skin.expr === 'tongue' && mood === 'calm' && t % 4 < 1) { c.fillStyle = skin.eye; c.strokeStyle = '#000'; c.lineWidth = 1.6; c.beginPath(); c.ellipse(fx + 5, 12, 3.6, 4.6, -0.3, 0, TAU); c.fill(); c.stroke(); }
       drawAccessory(c, skin.acc, skin.accColor, 0, -12, 12, f);
       if (shopAcc && shopAcc.slot !== 'back') {
@@ -1103,35 +1120,76 @@
       c.restore();
       if (charging) chargeGauge(c, r, t);
     }
-    // フログ族の脚: ももとすねの2つの関節と、水かきのある大きな足
+    // カエルの顔: のど袋、広い口、飛び出た大きな目、なびく舌
+    function frogFace(c, s, skin, o) {
+      const { t, f, run, hurt, charging, full, mood, speed } = o;
+      // のど袋: ときどきケロッとふくらみ、ためるほど大きくなる
+      const croak = Math.max(0, Math.sin(t * 2.6) - 0.6) * 2.2;
+      const sac = charging ? 0.35 + s.charge * 0.85 : Math.max(croak, run * Math.abs(Math.sin(s.run * 1.6)) * 0.7);
+      if (sac > 0.04) {
+        c.fillStyle = '#f1ffc4'; c.strokeStyle = '#000'; c.lineWidth = 2.6;
+        c.beginPath(); c.ellipse(f * 5, 13 + sac * 5, 9 + sac * 9, 5 + sac * 9, 0, 0, TAU); c.fill(); c.stroke();
+      }
+      body(c, skin, t, hurt, frogHeadPath);
+      // 鼻の穴
+      c.fillStyle = '#000'; for (const i of [-1, 1]) { c.beginPath(); c.arc(f * 6 + i * 3.5, -8, 1.2, 0, TAU); c.fill(); }
+      c.save(); c.translate(f * 3, 3); c.scale(1.5, 0.95); mouth(c, 0, 0, moodMouth(skin, mood, t, speed), skin.teeth, skin.eye, t); c.restore();
+      if (run > 0.55) { // 走ると舌が後ろへべろべろ流れる
+        const flap = Math.sin(s.run * 2.4) * 6;
+        c.lineCap = 'round';
+        for (const [col, w] of [['#000', 8.5], [skin.eye, 5]]) {
+          c.strokeStyle = col; c.lineWidth = w; c.beginPath(); c.moveTo(f * 8, 7);
+          c.quadraticCurveTo(-f * 10, 18 + flap, -f * (24 + run * 12), 6 - flap); c.stroke();
+        }
+      }
+      // 飛び出た目（走ると瞳がぐるぐる回る）
+      for (const i of [-1, 1]) {
+        const bounce = Math.sin(s.run * 1.6 + i * 1.5) * 3.5 * run;
+        const ex = i * 13 + f * 2, ey = -18 + bounce - (full ? 3 : 0), R = full ? 11 : 10;
+        c.fillStyle = hurt ? '#c0405a' : skin.body; c.strokeStyle = '#000'; c.lineWidth = 3; c.beginPath(); c.arc(ex, ey, R, 0, TAU); c.fill(); c.stroke();
+        if (charging && !full || s.land > 0) { c.lineWidth = 2.6; c.beginPath(); c.moveTo(ex - i * 5, ey - 3); c.lineTo(ex + i * 3, ey); c.lineTo(ex - i * 5, ey + 3); c.stroke(); continue; }
+        c.fillStyle = '#fffbe6'; c.lineWidth = 1.6; c.beginPath(); c.arc(ex + f, ey, R - 3.2, 0, TAU); c.fill(); c.stroke();
+        const a = s.run * 1.3 * i, spin = run > 0.5 ? 2.6 : 0;
+        c.fillStyle = '#0d0a10'; c.beginPath(); c.ellipse(ex + f * 2 + Math.cos(a) * spin, ey + Math.sin(a) * spin, full ? 2 : 3.8, full ? 2 : 2.8, 0, 0, TAU); c.fill();
+      }
+    }
+    // フログ族の脚: 長いガニ股。走るとひざが胸まで上がり、足が後ろへ跳ね上がる
     function frogLegs(c, r, s, o) {
       const { run, land, charging, f, t, lift, color } = o;
       const air = !r.grounded, rise = air ? clamp(-r.vy / 600, 0, 1) : 0, fall = air ? clamp(r.vy / 600, 0, 1) : 0;
       for (const i of [-1, 1]) {
-        const ph = s.run * 0.8 + (i > 0 ? Math.PI : 0), hx = i * 6 - s.ang * 8, hy = 5 + lift;
-        let fx = i * 13, fy = 18, kx = i * 22 - f * 3, ky = (hy + 18) / 2 + 1;
+        const ph = s.run * 0.8 + (i > 0 ? Math.PI : 0), hx = i * 7 - s.ang * 8 + Math.sin(s.run * 0.8) * 5 * run, hy = 6 + lift;
+        let fx = i * 19, fy = 18, kx = i * 31 - f * 4, ky = hy - 5, toe = f, tilt = 0;
         if (!air) {
-          if (run > 0.05) { // 大股で地面を蹴って走る
-            const up = Math.max(0, Math.cos(ph));
-            fx = i * 5 + Math.sin(ph) * 17 * run * f; fy = 18 - up * 13 * run;
-            kx = (hx + fx) / 2 + f * (5 + up * 9) * run + i * 4 * (1 - run); ky = (hy + fy) / 2 - up * 3;
+          if (run > 0.05) {
+            const swing = Math.sin(ph), up = Math.max(0, Math.cos(ph)), w = 1 - run;
+            fx = fx * w + (swing * 33 * f + i * 4) * run; fy = 18 - up * 30 * run;
+            kx = kx * w + (f * (swing * 14 + 12 + up * 10) + i * 15) * run;
+            ky = hy - 5 * w + (6 - up * 27) * run;
+            tilt = f * (up * 1.3 - Math.max(0, -swing) * 0.5) * run; // 足首がぷらぷら
           }
-          if (charging) { const p = s.charge; fx = i * (16 + p * 5); fy = 18; kx = i * (26 + p * 8); ky = 8 - p * 5; }
-          else if (land > 0) { fx = i * (12 + land * 7); kx = i * (18 + land * (9 + s.landPow * 5)); ky = 9 - land * 4; }
+          if (charging) { const p = s.charge; fx = i * (21 + p * 7); fy = 18; kx = i * (34 + p * 9); ky = hy - 9 - p * 7; tilt = 0; }
+          else if (land > 0) { fx = i * (19 + land * 10); kx = i * (31 + land * (11 + s.landPow * 7)); ky = hy - 5 - land * 8; }
         } else {
-          // 上昇は脚を伸ばし切り、頂点でたたみ、落下は前へ広げる
+          // 上昇は長い脚を一直線に伸ばし、頂点でガニ股、落下は前へ投げ出す
           const tuck = 1 - Math.max(rise, fall);
-          fx = i * (5 * rise + 12 * tuck + 17 * fall) + s.lx * 0.7; fy = 34 * rise + 14 * tuck + 24 * fall + s.ly * 0.5;
-          kx = i * (8 * rise + 21 * tuck + 15 * fall) - f * 4 * tuck; ky = 20 * rise + 5 * tuck + 11 * fall;
+          fx = i * (6 * rise + 20 * tuck + 27 * fall) + s.lx * 0.9; fy = 54 * rise + 18 * tuck + 30 * fall + s.ly * 0.5;
+          kx = i * (13 * rise + 35 * tuck + 27 * fall) - f * 5 * tuck; ky = hy + 24 * rise - 6 * tuck + 6 * fall;
+          toe = i; tilt = i * (rise * 1.35 - fall * 0.45) + Math.sin(t * 17 + i) * 0.18;
         }
         c.lineCap = 'round'; c.lineJoin = 'round';
-        for (const [col, w1, w2] of [['#000', 17, 13], [color, 12, 8]]) {
+        // ももは太く、ひざはぼこっと、すねは細い
+        for (const [col, w1, w2, knee] of [['#000', 18, 11, 8], [color, 13, 6, 5.5]]) {
           c.strokeStyle = col; c.lineWidth = w1; c.beginPath(); c.moveTo(hx, hy); c.lineTo(kx, ky); c.stroke();
           c.lineWidth = w2; c.beginPath(); c.moveTo(kx, ky); c.lineTo(fx, fy - 3); c.stroke();
+          c.fillStyle = col; c.beginPath(); c.arc(kx, ky, knee, 0, TAU); c.fill();
         }
-        c.save(); c.translate(fx, fy - 3); if (air) c.rotate(f * (rise * 1.1 - fall * 0.35));
-        c.fillStyle = o.body; c.strokeStyle = '#000'; c.lineWidth = 2.2; c.beginPath();
-        c.moveTo(-f * 4, -2); c.lineTo(f * 13, -2); c.lineTo(f * 10, 1); c.lineTo(f * 15, 3.5); c.lineTo(f * 7, 3); c.lineTo(f * 9, 5.5); c.lineTo(-f * 4, 3.5); c.closePath(); c.fill(); c.stroke();
+        // 水かきと吸盤のある大きな足
+        c.save(); c.translate(fx, fy - 3); c.rotate(tilt); c.scale(toe, 1);
+        const pads = [[19, -6], [22, 2], [15, 7]];
+        c.fillStyle = o.body; c.strokeStyle = '#000'; c.lineWidth = 2.4; c.beginPath();
+        c.moveTo(-5, -3); c.lineTo(pads[0][0], pads[0][1]); c.quadraticCurveTo(13, -1, pads[1][0], pads[1][1]); c.quadraticCurveTo(12, 2, pads[2][0], pads[2][1]); c.lineTo(-4, 4); c.closePath(); c.fill(); c.stroke();
+        for (const [px, py] of pads) { c.beginPath(); c.arc(px, py, 3.2, 0, TAU); c.fill(); c.stroke(); }
         c.restore();
       }
       if (air && r.vy < -760) { // 大ジャンプの風切り線
@@ -1142,7 +1200,7 @@
     }
     // 頭の上のチャージ量ゲージ
     function chargeGauge(c, r, t) {
-      const p = Math.min(1, r.charge), full = p >= 1, w = 46, x = r.x - w / 2, y = r.y - 70;
+      const p = Math.min(1, r.charge), full = p >= 1, w = 46, x = r.x - w / 2, y = r.y - 80;
       c.save();
       c.fillStyle = 'rgba(0,0,0,0.75)'; c.fillRect(x - 3, y - 3, w + 6, 13);
       c.fillStyle = full ? (Math.floor(t * 12) % 2 ? '#ffffff' : '#fff27a') : p > 0.6 ? '#ffd34a' : '#6dff7a';
@@ -1486,7 +1544,8 @@
     }
     draw(c) {
       const s = this.skin;
-      this.drawArm(c, this.arms.left, s.arm); this.drawArm(c, this.arms.right, s.arm);
+      const armColor = this.cfg.charge && s.arm === DEFAULT_SKIN.runner.arm ? '#5aa834' : s.arm;
+      this.drawArm(c, this.arms.left, armColor); this.drawArm(c, this.arms.right, armColor);
       RunnerArt.draw(c, this);
       if (this.slow > 0) {
         c.save(); c.translate(this.x, this.y); c.strokeStyle = 'rgba(240,240,255,0.8)'; c.lineWidth = 1.5; c.beginPath();
@@ -1494,8 +1553,23 @@
         c.stroke(); c.restore();
       }
     }
+    armPose(arm) {
+      const sx = this.x + arm.shoulderOffX;
+      let sy = this.y + arm.shoulderOffY, hx = arm.hx, hy = arm.hy;
+      if (!this.cfg.charge) return { sx, sy, ex: arm.ex, ey: arm.ey, hx, hy };
+      sy += this.visLift || 0;
+      if (!arm.gripping && this.grounded) {
+        const run = clamp(Math.abs(this.vx) / 260, 0, 1), side = arm.side === 'left' ? -1 : 1, ph = GameState.time * 19 + side * 1.6;
+        hx += Math.sin(ph) * 15 * run; hy += (this.visLift || 0) * 0.6 + Math.cos(ph * 1.3) * 17 * run;
+      }
+      const len = Math.max(arm.l1, Math.hypot(hx - sx, hy - sy) / 2);
+      const ik = solve2BoneIK(sx, sy, hx, hy, len, len, arm.side === 'left' ? -1 : 1);
+      // 立っているときは、手やひじを床の下に描かない
+      const floor = !arm.gripping && this.grounded ? this.y + 12 : Infinity;
+      return { sx, sy, ex: ik.ex, ey: Math.min(ik.ey, floor), hx, hy: Math.min(hy, floor) };
+    }
     drawArm(c, arm, color) {
-      const sx = this.x + arm.shoulderOffX, sy = this.y + arm.shoulderOffY;
+      const { sx, sy, ex, ey, hx, hy } = this.armPose(arm);
       if (arm.gripping && Settings.showVectors) {
         const mag = Math.hypot(arm.pushForceX, arm.pushForceY);
         if (mag > 40) {
@@ -1505,18 +1579,18 @@
         }
       }
       c.lineCap = 'round'; c.lineJoin = 'round';
-      c.beginPath(); c.moveTo(sx, sy); c.lineTo(arm.ex, arm.ey); c.lineTo(arm.hx, arm.hy);
+      c.beginPath(); c.moveTo(sx, sy); c.lineTo(ex, ey); c.lineTo(hx, hy);
       c.strokeStyle = '#000'; c.lineWidth = 13; c.stroke();
       c.strokeStyle = color; c.lineWidth = 7.5; c.stroke();
-      c.beginPath(); c.moveTo(lerp(arm.ex, arm.hx, 0.3), lerp(arm.ey, arm.hy, 0.3)); c.lineTo(lerp(arm.ex, arm.hx, 0.8), lerp(arm.ey, arm.hy, 0.8));
+      c.beginPath(); c.moveTo(lerp(ex, hx, 0.3), lerp(ey, hy, 0.3)); c.lineTo(lerp(ex, hx, 0.8), lerp(ey, hy, 0.8));
       c.strokeStyle = '#000'; c.lineWidth = 15; c.stroke(); c.strokeStyle = color; c.lineWidth = 10; c.stroke();
-      c.fillStyle = color; c.strokeStyle = '#000'; c.lineWidth = 2.5; c.beginPath(); c.arc(arm.ex, arm.ey, 5.5, 0, Math.PI * 2); c.fill(); c.stroke();
-      const g = Math.atan2(arm.hy - arm.ey, arm.hx - arm.ex);
+      c.fillStyle = color; c.strokeStyle = '#000'; c.lineWidth = 2.5; c.beginPath(); c.arc(ex, ey, 5.5, 0, Math.PI * 2); c.fill(); c.stroke();
+      const g = Math.atan2(hy - ey, hx - ex);
       c.beginPath();
-      for (const o of [-0.8, 0, 0.8]) { c.moveTo(arm.hx, arm.hy); c.lineTo(arm.hx + Math.cos(g + o) * 13, arm.hy + Math.sin(g + o) * 13); }
+      for (const o of [-0.8, 0, 0.8]) { c.moveTo(hx, hy); c.lineTo(hx + Math.cos(g + o) * 13, hy + Math.sin(g + o) * 13); }
       c.strokeStyle = '#000'; c.lineWidth = 5; c.stroke(); c.strokeStyle = '#d6c8dc'; c.lineWidth = 2; c.stroke();
       c.fillStyle = arm.gripping ? '#4ee47a' : '#4a3d5e'; c.strokeStyle = '#000'; c.lineWidth = 2.5;
-      c.beginPath(); c.arc(arm.hx, arm.hy, arm.gripping ? 8 : 6.5, 0, Math.PI * 2); c.fill(); c.stroke();
+      c.beginPath(); c.arc(hx, hy, arm.gripping ? 8 : 6.5, 0, Math.PI * 2); c.fill(); c.stroke();
     }
   }
 
@@ -4937,7 +5011,7 @@ sendSnapshot(force) {
     }
     if (customKind === 'runner') {
       pctx.scale(1.45, 1.45);
-      if (RunnerTypes.id(s.tribe) === 'frog') { pctx.translate(0, 10); pctx.scale(0.84, 0.84); }
+      if (RunnerTypes.id(s.tribe) === 'frog') { pctx.translate(0, 20); pctx.scale(0.76, 0.76); }
       posePreview(previewRunner, s, t, true); previewRunner.draw(pctx);
     } else {
       pctx.scale(0.52, 0.52); pctx.translate(0, 30);
