@@ -84,7 +84,7 @@ window.MarionetteTwin = (() => {
   }
 
   function strike(h, m) {
-    const w = h.twin, R = P(h, 'strikeRadius', 135), dmg = h.power(P(h, 'strikeDmg', 48));
+    const w = h.twin, R = P(h, 'strikeRadius', 170), dmg = h.power(P(h, 'strikeDmg', 48));
     for (const r of m.runners) {
       if (r.invuln > 0 || Math.hypot(r.x - w.tx, r.y - w.ty) > R + r.radius * 0.5) continue;
       env.hurt(env.ownerOf(h), r, dmg, (Math.sign(r.x - w.x) || 1) * 620, -520, h.kind);
@@ -143,7 +143,7 @@ window.MarionetteTwin = (() => {
         if (pushOut(w, level)) w.vy = 0;
       }
     } else if (w.state === 'signal') {
-      if (w.t >= 0.45) go(w, 'reel');
+      if (w.t >= 0.22) go(w, 'reel');
     } else if (w.state === 'reel') {
       // 下半身の方へ引き寄せられる。獲物が近ければ、そのまま獲物へ振り子のように飛ぶ
       const prey = target || runners.reduce((b, r) => !b || Math.hypot(r.x - w.x, r.y - w.y) < Math.hypot(b.x - w.x, b.y - w.y) ? r : b, null);
@@ -151,16 +151,25 @@ window.MarionetteTwin = (() => {
       else {
         const toLegs = Math.hypot(h.x - w.x, h.y - w.y);
         const nearPrey = Math.hypot(prey.x - w.x, prey.y - w.y);
-        if (nearPrey < 190 && w.t > 0.15) { w.tx = prey.x; w.ty = prey.y; w.facing = Math.sign(prey.x - w.x) || w.facing; go(w, 'windup'); }
-        else if (toLegs > 120 && nearPrey > Math.hypot(prey.x - h.x, prey.y - h.y) + 60) pull(w, level, h.x, h.y - 40, 980, dt);
-        else pull(w, level, prey.x, prey.y - 60, 860, dt);
+        if (nearPrey < 230 && w.t > 0.05) { w.tx = prey.x; w.ty = prey.y; w.facing = Math.sign(prey.x - w.x) || w.facing; go(w, 'windup'); }
+        else if (toLegs > 120 && nearPrey > Math.hypot(prey.x - h.x, prey.y - h.y) + 60) pull(w, level, h.x, h.y - 40, 1500, dt);
+        else pull(w, level, prey.x, prey.y - 60, 1400, dt);
       }
     } else if (w.state === 'windup') {
       w.vx = w.vy = 0;
-      if (w.t >= P(h, 'windup', 0.75)) { go(w, 'strike'); strike(h, m); }
+      const wind = P(h, 'windup', 0.4);
+      // 振り下ろす直前までは狙いが獲物を追う。最後の一瞬は固定されるので、そこで離れればかわせる
+      if (w.t < wind * 0.55) {
+        const prey = runners.reduce((b, r) => !b || Math.hypot(r.x - w.tx, r.y - w.ty) < Math.hypot(b.x - w.tx, b.y - w.ty) ? r : b, null);
+        if (prey) {
+          const dx = prey.x - w.tx, dy = prey.y - w.ty, d = Math.hypot(dx, dy), k = d > 0 ? Math.min(1, 900 * dt / d) : 0;
+          w.tx += dx * k; w.ty += dy * k; w.facing = Math.sign(w.tx - w.x) || w.facing;
+        }
+      }
+      if (w.t >= wind) { go(w, 'strike'); strike(h, m); }
     } else if (w.state === 'strike') {
-      pull(w, level, w.tx, w.ty - UR, 900, dt);
-      if (w.t >= 0.25) { go(w, 'recover'); w.cd = P(h, 'signalCooldown', 5.5); }
+      pull(w, level, w.tx, w.ty - UR, 1900, dt);
+      if (w.t >= 0.2) { go(w, 'recover'); w.cd = P(h, 'signalCooldown', 5.5); }
     } else if (w.state === 'recover') {
       w.vy = Math.min(900, w.vy + 900 * dt); w.vx = 0; w.y += w.vy * dt;
       if (pushOut(w, level)) w.vy = 0;
@@ -196,10 +205,10 @@ window.MarionetteTwin = (() => {
         p.text(h.x, h.y - 90, '！発見', '#ff7be0', 26); p.text(w.x, w.y - 80, '…キタ', '#ffe6fb', 22);
         break;
       case 'reel': N('bandpass', 300, 2600, 0.5, 0.32 * v, 0, 4); T('sawtooth', 110, 520, 0.45, 0.14 * v); break;
-      case 'windup': T('sawtooth', 70, 45, 0.7, 0.3 * v); N('lowpass', 200, 900, 0.7, 0.2 * v); break;
+      case 'windup': T('sawtooth', 70, 45, 0.4, 0.3 * v); N('lowpass', 200, 900, 0.4, 0.2 * v); break;
       case 'strike':
         T('sine', 90, 20, 0.7, 0.6 * v); N('lowpass', 1500, 50, 0.7, 0.55 * v); T('square', 320, 60, 0.18, 0.18 * v);
-        p.ring(w.tx, w.ty, '#ff2a70', P(h, 'strikeRadius', 135), 0.35); p.debris(w.tx, w.ty + 20, 22, '#b7a5b4', 420);
+        p.ring(w.tx, w.ty, '#ff2a70', P(h, 'strikeRadius', 170), 0.35); p.debris(w.tx, w.ty + 20, 22, '#b7a5b4', 420);
         if (v > 0.35) env.shake(22 * v);
         break;
       case 'merging':
@@ -284,7 +293,7 @@ window.MarionetteTwin = (() => {
     if (state === 'follow') { const s = Math.sin(t * 4); hands = [[30 + s * 16, 28], [-22 - s * 16, 30]]; elbows = [[40, -2], [-38, 2]]; lean = 0.28; }
     else if (state === 'signal') { lean = -0.2; hands = [[26, -34], [-34, -20]]; elbows = [[44, -6], [-44, 2]]; }
     else if (state === 'reel') { lean = 0.75; hands = [[-34, 22 + Math.sin(t * 22) * 5], [-46, 2 + Math.cos(t * 19) * 5]]; elbows = [[-2, 18], [-24, -14]]; }
-    else if (state === 'windup') { const r = clamp(k / 0.5, 0, 1), q = Math.sin(t * 40) * 2.5 * r; lean = -0.42 * r; hands = [[lerp(34, -6, r) + q, lerp(24, -82, r)], [lerp(-30, -30, r) - q, lerp(28, -74, r)]]; elbows = [[lerp(34, 36, r), lerp(-8, -44, r)], [-48, lerp(-4, -38, r)]]; }
+    else if (state === 'windup') { const r = clamp(k / (o.raise || 0.5), 0, 1), q = Math.sin(t * 40) * 2.5 * r; lean = -0.42 * r; hands = [[lerp(34, -6, r) + q, lerp(24, -82, r)], [lerp(-30, -30, r) - q, lerp(28, -74, r)]]; elbows = [[lerp(34, 36, r), lerp(-8, -44, r)], [-48, lerp(-4, -38, r)]]; }
     else if (state === 'strike') { lean = 0.8; hands = [[74, 34], [56, 42]]; elbows = [[52, -16], [24, -10]]; }
     else if (state === 'recover') { lean = 0.55; hands = [[58, 30], [34, 34]]; elbows = [[50, 0], [6, 6]]; }
     c.rotate(lean * 0.6);
@@ -457,7 +466,7 @@ window.MarionetteTwin = (() => {
         }
       }
       if (w.state === 'windup' || w.state === 'strike') { // 強打の予告
-        const R = P(h, 'strikeRadius', 135), k = w.state === 'strike' ? 1 : clamp(w.t / P(h, 'windup', 0.75), 0, 1);
+        const R = P(h, 'strikeRadius', 170), k = w.state === 'strike' ? 1 : clamp(w.t / P(h, 'windup', 0.4), 0, 1);
         c.fillStyle = `rgba(255,30,90,${0.1 + k * 0.22})`; c.beginPath(); c.arc(w.tx, w.ty, R * k, 0, TAU); c.fill();
         c.strokeStyle = '#ff2a70'; c.lineWidth = 3; c.setLineDash([14, 10]); c.beginPath(); c.arc(w.tx, w.ty, R, 0, TAU); c.stroke(); c.setLineDash([]);
         c.font = '900 24px sans-serif'; c.textAlign = 'center'; c.fillStyle = '#ff5c8a'; c.fillText('！！', w.tx, w.ty - R - 8);
@@ -465,7 +474,7 @@ window.MarionetteTwin = (() => {
       c.restore();
       c.save(); c.translate(w.x, w.y - 6); c.scale(1.25, 1.25);
       if (w.phase) c.globalAlpha = 0.55;
-      drawUpper(c, { t, state: w.state === 'merging' ? 'signal' : w.state, k: w.t, f: w.facing || 1, arm: h.col('arm'), body: h.col('body'), eye: w.state === 'follow' ? h.col('eye') : '#ff2a55' });
+      drawUpper(c, { t, state: w.state === 'merging' ? 'signal' : w.state, k: w.t, raise: P(h, 'windup', 0.4) * 0.6, f: w.facing || 1, arm: h.col('arm'), body: h.col('body'), eye: w.state === 'follow' ? h.col('eye') : '#ff2a55' });
       c.restore();
     }
   }
