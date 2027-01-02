@@ -1,7 +1,7 @@
 (() => {
   'use strict';
 
-  const APP_VERSION = 'v2.2.4-beta';
+  const APP_VERSION = 'v2.3.0-beta';
   const $ = id => document.getElementById(id);
   const Ext = {};
   const ext = (name, ...args) => { try { return Ext[name] ? Ext[name](...args) : undefined; } catch (e) { console.warn('community', e); } };
@@ -1203,6 +1203,9 @@
           goalX = waypoint.x; goalY = waypoint.y;
         }
       }
+      // マリオネ・ツインは近い方の半身から逃げる
+      const half = hunter.twin;
+      if (half && half.live && half.state !== 'merged' && dist(this.x, this.y, half.x, half.y) < dist(this.x, this.y, hunter.x, hunter.y)) hunter = half;
       let dH = dist(this.x, this.y, hunter.x, hunter.y);
       if (this.blindUntil > GameState.time && dH > 170) dH = 9999;
       if (hunter.invisTimer > 0 && dH > 260) dH = 9999; // 透明な鬼は近くの足音でしか気づけない
@@ -1999,6 +2002,7 @@
       this.slashWindup = 0; this.slashPending = null;
       this.boostTimer = 0; this.fatigueTimer = 0; this.enrageTimer = 0; this.senseTimer = 0; this.recoverTimer = 0; this.mouthOpenTimer = 0;
       this.fzChain = 0; this.fzWait = null; this.fzTrail = 0; this.invisTimer = 0;
+      MarionetteTwin.reset(this);
       this.tackleHitAt = new Map(); this.fxCastAt = undefined; this.slam = 0; this.boom = false; this.dashDir = 0;
       this.lastKnownX = x; this.lastKnownY = y;
       for (const a of this.arms) { a.hx = x; a.hy = y; a.tx = x; a.ty = y; }
@@ -2012,6 +2016,7 @@
       if (this.enrageTimer > 0) m *= 1.18;
       if (this.senseTimer > 0) m *= 1.16;
       if (Frenzy.on()) m *= Frenzy.SPEED;
+      if (MarionetteTwin.merged(this)) m *= 1.12;
       if (this.spWindup > 0 || this.recoverTimer > 0 || this.slashWindup > 0) m *= 0.45;
       return m;
     }
@@ -2067,7 +2072,9 @@
       this.slashActiveTimer = 0.22; this.slashAngle = angle;
       this.facing = Math.cos(angle) >= 0 ? 1 : -1;
       this.vx += Math.cos(angle) * (this.beh === 'titan' ? 170 : 230); this.vy += Math.sin(angle) * 140;
-      const tx = this.x + Math.cos(angle) * T.range, ty = this.y + Math.sin(angle) * T.range;
+      const own = EnemySystem.behaviors[this.beh], stats = own && own.slashStats && own.slashStats(this);
+      const reach = stats ? stats.range : T.range, power = stats ? stats.dmg : T.dmg;
+      const tx = this.x + Math.cos(angle) * reach, ty = this.y + Math.sin(angle) * reach;
       this.arms[0].hx = tx; this.arms[0].hy = ty;
       let hit = 0; const near = [];
       for (const r of runners) {
@@ -2076,12 +2083,12 @@
         if (d <= r.radius + (this.beh === 'titan' ? 42 : 36) && r.invuln <= 0) { hit++; near.push([r, true]); }
         else if (d <= r.radius + 115) near.push([r, false]);
       }
-      fx({ e: 'slash', x: this.x, y: this.y, a: angle, hit, reach: T.range });
+      fx({ e: 'slash', x: this.x, y: this.y, a: angle, hit, reach });
       const behavior = EnemySystem.behaviors[this.beh];
       if (behavior && behavior.onSlash && GameState.netMode !== 'guest') { const list = behavior.onSlash(this, angle); if (list.length) fx({ e: 'hz', list }); }
       // 透明中の斬撃は威力が上がる
       const ambush = this.invisTimer > 0 ? Number(T.params && T.params.ambush) || 1.5 : 1;
-      const dmg = Math.round(T.dmg * df.dmgMul * ambush);
+      const dmg = Math.round(power * df.dmgMul * ambush);
       for (const [r, isHit] of near) {
         if (isHit) this.damage(r, dmg, Math.cos(angle) * (this.beh === 'stein' || this.beh === 'titan' ? 520 : 430), Math.sin(angle) * 260 - 180, fx);
         else fx({ e: 'dodge', x: r.x, y: r.y - 40 }, r);
@@ -2282,6 +2289,7 @@
       if (this.enrageTimer > 0) k *= 1.18;
       if (this.senseTimer > 0) k *= 1.16;
       if (Frenzy.on()) k *= Frenzy.SPEED;
+      if (MarionetteTwin.merged(this)) k *= 1.12;
       if (this.spWindup > 0 || this.recoverTimer > 0 || this.slashWindup > 0) k *= 0.45;
       g.x = this.x; g.y = this.y; g.vx = this.vx; g.vy = this.vy;
       if (this.beh === 'polly' && !g.grounded && g.vy > 0) g.vy -= 260 * dt;
@@ -2388,12 +2396,14 @@
       }
       else if (this.state === 'CHASE') {
         if (!canSee && dist(this.x, this.y, this.lastKnownX, this.lastKnownY) < 55) { this.state = 'SEARCH'; this.stateTimer = df.searchTime; }
-        else if (d < this.type.range - 10 && this.attackCooldown <= 0 && canSee && this.spWindup <= 0) {
+        else if (d < (MarionetteTwin.merged(this) ? 190 : this.type.range) - 10 && this.attackCooldown <= 0 && canSee && this.spWindup <= 0) {
           this.state = 'WINDUP'; this.stateTimer = (this.beh === 'stein' || this.beh === 'titan' ? 0.38 : 0.24) * df.windup * (personality ? personality.hunterWindup : 1);
         }
         if (this.state === 'CHASE' && canSee && this.lungeCooldown <= 0 && this.spWindup <= 0) {
           const ai = this.type.ai;
-          const use = d > (Number.isFinite(ai.useMin) ? ai.useMin : -1) && d < (Number.isFinite(ai.useMax) ? ai.useMax : 420) && (!ai.needsGround || this.grounded);
+          // マリオネ・ツインは合体後だけ技（糸裂き）を狙って使う。分離中のサインは索敵で自動的に出る
+          const use = MarionetteTwin.merged(this) ? d > 120 && d < 520
+            : d > (Number.isFinite(ai.useMin) ? ai.useMin : -1) && d < (Number.isFinite(ai.useMax) ? ai.useMax : 420) && (!ai.needsGround || this.grounded);
           if (use) this.special(Math.atan2(target.y - this.y, target.x - this.x), level, runners, fx, df.spCdScale);
         }
       }
@@ -2417,6 +2427,11 @@
         this.collide(dt, level);
         this.animateArms(dt, target, d);
         return;
+      }
+      if (MarionetteTwin.split(this)) {
+        // 索敵担当: 見つけた相手には近づきすぎず、跳ねながら追う
+        if (this.state === 'CHASE' && target && canSee && d < 260) { tx = this.x - (Math.sign(target.x - this.x) || 1) * 160; sp *= 0.8; }
+        if (this.grounded && sp > 250 && Math.random() < dt * 1.4) { this.vy = -390; this.grounded = false; }
       }
       const dx = tx - this.x, dy = ty - this.y;
       if (Math.abs(dx) > 12) this.facing = Math.sign(dx);
@@ -2465,7 +2480,8 @@
     animateArms(dt, target = null, d = 999) {
       const a0 = this.arms[0], a1 = this.arms[1], k = n => Math.min(1, n * dt);
       if (this.slashActiveTimer > 0) {
-        a0.hx = lerp(a0.hx, this.x + Math.cos(this.slashAngle) * this.type.range, k(28)); a0.hy = lerp(a0.hy, this.y + Math.sin(this.slashAngle) * this.type.range, k(28));
+        const reach = MarionetteTwin.merged(this) ? 215 : this.type.range;
+        a0.hx = lerp(a0.hx, this.x + Math.cos(this.slashAngle) * reach, k(28)); a0.hy = lerp(a0.hy, this.y + Math.sin(this.slashAngle) * reach, k(28));
         a1.hx = lerp(a1.hx, this.x - this.facing * 50, k(12)); a1.hy = lerp(a1.hy, this.y + 30, k(12)); return;
       }
       if ((this.state === 'WINDUP' || this.slashWindup > 0) && target) {
@@ -2565,6 +2581,18 @@
     return lv;
   }
 
+  MarionetteTwin.install({
+    World, audio, particles,
+    frenzy: () => Frenzy.on(),
+    lineOfSight: hasLineOfSight,
+    time: () => GameState.time,
+    focus: () => { const f = focusActor(); return f && f.body; },
+    ownerOf: body => { const a = World.actors.find(q => q.body === body); return a && a.id; },
+    hurt(ownerId, r, dmg, kx, ky, k) { const a = World.actors.find(q => q.id === ownerId) || huntersOf()[0]; if (a) a.body.damage(r, dmg, kx, ky, fxFor(a), k); },
+    shake: v => addCameraShake(v),
+    flash: v => { GameState.scareFlash = Math.max(GameState.scareFlash, v); GameState.glitchTimer = 0.3; },
+    announce: (text, sec) => showToast(text, sec)
+  });
   Frenzy.install({
     World, GameState,
     inTutorial: () => !!Feat.tut.active,
@@ -2583,7 +2611,7 @@
     World.actors = roster.map(p => makeActor(p, p.role === 'runner' ? ri++ : hi++));
     World.keys = 0; World.door = false; World.over = null;
     World.cp = { x: World.level.spawn.x, y: World.level.spawn.y };
-    World.hist = []; World.histTimer = 0; World.traps = []; World.trapSeq = 1; World.crumbs = []; World.crumbTimer = 0; World.hz = []; VisualFx.reset(); World.frenzyOn = false; World.frenzyT = 0;
+    World.hist = []; World.histTimer = 0; World.traps = []; World.trapSeq = 1; World.crumbs = []; World.crumbTimer = 0; World.hz = []; VisualFx.reset(); World.frenzyOn = false; World.frenzyT = 0; World.seal = 0; World.sealUsed = false; World.sealShown = false; World.twinSlash = 0;
     particles.clear(); acc = 0;
     GameState.scareFlash = 0; GameState.glitchTimer = 0; GameState.hitstop = 0; GameState.slowmo = 0;
     const f = focusActor().body;
@@ -2594,6 +2622,10 @@
     const boss = huntersOf()[0];
     const diffTag = boss && boss.ai ? ` [${(AI_DIFFS[boss.body.aiDiff] || AI_DIFFS.normal).label}]` : '';
     showToast(boss ? `${World.level.name}  ／  鬼: ${boss.body.type.name}${diffTag}` : World.level.name, 2.8);
+    if (boss && boss.body.type.roleTag.includes('最強')) {
+      GameState.scareFlash = 0.3; addCameraShake(12); particles.text(boss.body.x, boss.body.y - 120, '★ 最強の鬼 ★', '#ffd34a', 30);
+      audio.tone('sawtooth', 98, 49, 0.9, 0.22); audio.tone('sawtooth', 147, 73, 0.9, 0.18, 0.12);
+    }
     updateTouchVisibility(); updateHUD(true); Feat.onLoad(); setTimeout(updateTouchVisibility, 120);
   }
 
@@ -2623,6 +2655,7 @@
     const lv = World.level, src = huntersOf()[0];
     if (!lv || !src) return;
     Frenzy.step(dt);
+    MarionetteTwin.step(dt, auth);
     const solid = (x, y) => lv.rects.some(q => x > q.x && x < q.x + q.w && y > q.y && y < q.y + q.h);
     const runners = runnersOf().filter(a => a.status === 'alive');
     for (let i = World.hz.length - 1; i >= 0; i--) {
@@ -3045,7 +3078,8 @@
         if (r.invuln <= 0 && dist(h.body.x, h.body.y, r.x, r.y) < h.body.radius + r.radius + 6) {
           const mul = h.ai ? (AI_DIFFS[h.body.aiDiff] || AI_DIFFS.normal).dmgMul : 1;
           const resist = r.mods ? (r.mods.fall_resist || 0) : 0;
-          touched = true; r.health = Math.max(0, r.health - 62 * mul * (1 - resist * 0.7) * dt); r.vx *= Math.pow(0.3, dt);
+          const weak = MarionetteTwin.split(h.body) ? 0.25 : 1;
+          touched = true; r.health = Math.max(0, r.health - 62 * weak * mul * (1 - resist * 0.7) * dt); r.vx *= Math.pow(0.3, dt);
           if (a.id === myId) { addCameraShake(1.5); GameState.glitchTimer = 0.08; }
         }
       }
@@ -3063,7 +3097,7 @@
         cp.activated = true; World.cp = { x: cp.x, y: cp.y }; emit(a, { e: 'cp', x: cp.x, y: cp.y });
       }
       const ed = lv.exitDoor;
-      if (World.door && r.x > ed.x && r.x < ed.x + ed.w && r.y > ed.y && r.y < ed.y + ed.h) { a.status = 'escaped'; emit(a, { e: 'escape', x: r.x, y: r.y }, r); }
+      if (World.door && !(World.seal > 0) && r.x > ed.x && r.x < ed.x + ed.w && r.y > ed.y && r.y < ed.y + ed.h) { a.status = 'escaped'; emit(a, { e: 'escape', x: r.x, y: r.y }, r); }
       else if (r.health <= 0) { a.status = 'down'; a.revive = 0; r.release(); emit(a, { e: 'down', x: r.x, y: r.y }, r); }
     }
     const rs = runnersOf();
@@ -3299,6 +3333,7 @@ sendSnapshot(force) {
         t: 's', st: t, sn: ++this.snapSeq, round: World.round,
         k: World.level.keys.map(k => k.collected ? 1 : 0),
         d: World.door ? 1 : 0,
+        sl: Math.round((World.seal || 0) * 10) / 10,
         fz: Math.round((World.frenzyT || 0) * 100) / 100,
         c: World.level.checkpoints.map(c => c.activated ? 1 : 0),
         tr: World.traps.map(tr => [tr.id, tr.kind === 'web' ? 1 : 2, tr.x, tr.y]),
@@ -3630,7 +3665,7 @@ sendSnapshot(force) {
       } else {
         base.push(b.state, round1(b.slashActiveTimer), Math.round(b.slashAngle * 100) / 100, Math.round(b.arms[0].hx), Math.round(b.arms[0].hy), Math.round(b.arms[1].hx), Math.round(b.arms[1].hy), round1(b.stepPhase));
         base.push(b.rig && b.rig.arms.left.gripping ? 1 : 0, b.rig && b.rig.arms.right.gripping ? 1 : 0, round1(b.lungeTimer));
-        base.push(round1(b.boostTimer), round1(b.fatigueTimer), round1(b.enrageTimer), round1(b.senseTimer), round1(b.spWindup), round1(b.mouthOpenTimer), round1(b.invisTimer));
+        base.push(round1(b.boostTimer), round1(b.fatigueTimer), round1(b.enrageTimer), round1(b.senseTimer), round1(b.spWindup), round1(b.mouthOpenTimer), round1(b.invisTimer), MarionetteTwin.snapshot(b));
       }
       return base;
     });
@@ -3731,7 +3766,7 @@ sendSnapshot(force) {
 
       World.level.keys.forEach((k, i) => { k.collected = !!m.k[i]; });
       World.level.checkpoints.forEach((c, i) => { c.activated = !!m.c[i]; });
-      World.keys = m.k.filter(Boolean).length; World.door = !!m.d;
+      World.keys = m.k.filter(Boolean).length; World.door = !!m.d; World.seal = m.sl || 0;
       // 足場の崩れるタイミングをホストに合わせる
       if (m.fz > 0 && Math.abs((World.frenzyT || 0) - m.fz) > 0.25) World.frenzyT = m.fz;
       if (Array.isArray(m.tr)) World.traps = m.tr.map(tr => ({ id: tr[0], kind: tr[1] === 1 ? 'web' : 'trap', x: tr[2], y: tr[3], ttl: 1 }));
@@ -3763,7 +3798,7 @@ sendSnapshot(force) {
       if (a.role === 'runner' && a.status !== 'alive') return;
       if (a.role === 'hunter' && s.length > 22) {
         b.lungeTimer = s[18] || 0; b.boostTimer = s[19] || 0; b.fatigueTimer = s[20] || 0;
-        b.enrageTimer = s[21] || 0; b.senseTimer = s[22] || 0; b.invisTimer = s[25] || 0;
+        b.enrageTimer = s[21] || 0; b.senseTimer = s[22] || 0; b.invisTimer = s[25] || 0; MarionetteTwin.apply(b, s[26]);
       }
       if (!sent || !this.hist.length) {
         if (Math.hypot(s[1] - b.x, s[2] - b.y) > 240) { b.x = s[1]; b.y = s[2]; b.vx = s[3]; b.vy = s[4]; b.release(); this.hist = []; }
@@ -3906,7 +3941,7 @@ sendSnapshot(force) {
         if (s.length > 18) b.lungeTimer = s[18] || 0;
         if (s.length > 24) {
           b.boostTimer = s[19] || 0; b.fatigueTimer = s[20] || 0; b.enrageTimer = s[21] || 0;
-          b.senseTimer = s[22] || 0; b.spWindup = s[23] || 0; b.mouthOpenTimer = s[24] || 0; b.invisTimer = s[25] || 0;
+          b.senseTimer = s[22] || 0; b.spWindup = s[23] || 0; b.mouthOpenTimer = s[24] || 0; b.invisTimer = s[25] || 0; MarionetteTwin.apply(b, s[26]);
         }
       }
     },
@@ -4430,10 +4465,12 @@ sendSnapshot(force) {
 
     KINDS.forEach((k, idx) => {
       const card = document.createElement('button');
-      card.className = 'hunter-card' + (cur === idx ? ' active-opt' : '');
+      const apex = k.roleTag.includes('最強');
+      card.className = 'hunter-card' + (cur === idx ? ' active-opt' : '') + (apex ? ' apex' : '');
       const hd = document.createElement('div'); hd.className = 'hunter-card-head';
       const nm = document.createElement('b'); nm.textContent = `${idx + 1}. ${k.name}`;
       const tg = document.createElement('span'); tg.textContent = k.roleTag; tg.style.color = k.eye;
+      if (apex) { const mark = document.createElement('em'); mark.className = 'apex-mark'; mark.textContent = '★ 最強'; nm.appendChild(mark); }
       hd.append(nm, tg);
       const pic = document.createElement('canvas'); pic.width = 240; pic.height = 150; pic.className = 'hunter-portrait';
       HunterArt.portrait(pic, idx);
@@ -4597,7 +4634,7 @@ sendSnapshot(force) {
     if (force) hudCache = {};
     const lv = World.level, f = focusActor(), mine = me() || f;
     setText('hud-stage-name', lv.name);
-    setText('hud-keys-text', `KEYS: ${World.keys} / ${lv.keys.length}  |  EXIT: ${World.door ? 'UNLOCKED' : 'LOCKED'}`);
+    setText('hud-keys-text', `KEYS: ${World.keys} / ${lv.keys.length}  |  EXIT: ${World.seal > 0 ? `SEALED ${Math.ceil(World.seal)}s` : World.door ? 'UNLOCKED' : 'LOCKED'}`);
     const rb = mine.role === 'runner' ? mine : runnersOf()[0];
     const hpPct = rb ? clamp((rb.body.health / (rb.body.maxHealth || 100)) * 100, 0, 100) : 0;
     $('hud-health-fill').style.width = `${hpPct}%`;
@@ -4609,6 +4646,8 @@ sendSnapshot(force) {
         if (danger === 'CLEAR' && dist(f.body.x, f.body.y, hb.x, hb.y) < 700) { danger = 'FOOTSTEPS'; color = '#7fe8ff'; }
         continue;
       }
+      const half = hb.twin;
+      if (half && half.live && (half.state === 'windup' || half.state === 'reel') && dist(f.body.x, f.body.y, half.x, half.y) < 520) { danger = 'DANGER!'; color = '#ff2a40'; break; }
       if (hb.slashActiveTimer > 0 || hb.state === 'WINDUP' || hb.spWindup > 0) { danger = 'DANGER!'; color = '#ff2a40'; break; }
       if (hb.beh === 'tackle' && hb.lungeTimer > 0 && dist(f.body.x, f.body.y, hb.x, hb.y) < 760) { danger = 'TACKLE!'; color = '#ff2a40'; break; }
       if (hb.beh === 'tori' && hb.lungeTimer > 0 && dist(f.body.x, f.body.y, hb.x, hb.y) < 620) { danger = 'DASH!'; color = '#ff2a40'; break; }
@@ -5118,6 +5157,7 @@ sendSnapshot(force) {
       ctx.save(); if (a.visOffX || a.visOffY) ctx.translate(a.visOffX, a.visOffY);
       a.body.draw(ctx); ctx.restore();
     }
+    MarionetteTwin.draw(ctx);
     for (const a of runnersOf()) {
       if (a.status === 'escaped') continue;
       ctx.save(); if (a.visOffX || a.visOffY) ctx.translate(a.visOffX, a.visOffY);
@@ -5145,6 +5185,7 @@ sendSnapshot(force) {
       ctx.save(); if (a.visOffX || a.visOffY) ctx.translate(a.visOffX, a.visOffY);
       a.body.drawEyes(ctx); ctx.restore();
     }
+    MarionetteTwin.drawOver(ctx);
     const m = me();
     if (m && m.role === 'hunter' && GameState.netMode !== 'local2p' && m.body.beh !== 'tracker') {
       const pulse = (GameState.time * 1.6) % 1;
@@ -5167,6 +5208,7 @@ sendSnapshot(force) {
       g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, `rgba(190, 0, 24, ${0.18 + (Settings.fxLevel === 'low' ? 0 : beat * 0.16)})`);
       ctx.fillStyle = g; ctx.fillRect(0, 0, VIEW_W, VIEW_H);
     }
+    MarionetteTwin.drawScreen(ctx, VIEW_W, VIEW_H, lowFx || Settings.fxLevel === 'low');
     VisualFx.drawScreen(ctx, VIEW_W, VIEW_H, lowFx || Settings.fxLevel === 'low');
     const hp = f.role === 'runner' ? f.body.health : 100, hpMax = f.role === 'runner' ? (f.body.maxHealth || 100) : 100;
     const tackleClose = f.role === 'runner' && huntersOf().some(h => h.body.beh === 'tackle' && (h.body.lungeTimer > 0 || dist(f.body.x, f.body.y, h.body.x, h.body.y) < 420));
@@ -5278,6 +5320,18 @@ sendSnapshot(force) {
       ctx.fillStyle = '#232611'; for (let x = 0; x < 2200; x += 90) ctx.fillRect(x, 760, 14, 160); ctx.fillRect(0, 800, 2200, 10);
       ctx.fillStyle = 'rgba(235,230,200,0.22)';
       for (let i = 0; i < 18; i++) { const k = (GameState.time * 0.04 + i * 0.137) % 1; ctx.beginPath(); ctx.ellipse((i * 263) % 2000 + Math.sin(GameState.time + i) * 30, k * 900, 9, 3, Math.sin(GameState.time * 1.5 + i), 0, Math.PI * 2); ctx.fill(); }
+    } else if (theme === 'theater') {
+      ctx.fillStyle = '#ffd9a0'; ctx.globalAlpha = 0.07; for (const x of [500, 1100, 1700]) { ctx.beginPath(); ctx.moveTo(x - 30, 0); ctx.lineTo(x + 30, 0); ctx.lineTo(x + 260, 940); ctx.lineTo(x - 260, 940); ctx.fill(); } ctx.globalAlpha = 1;
+      for (let x = 0; x < 2300; x += 760) {
+        ctx.fillStyle = '#2a0916'; ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x + 240, 0); ctx.quadraticCurveTo(x + 190, 380, x + 110, 520); ctx.quadraticCurveTo(x + 200, 700, x + 170, 960); ctx.lineTo(x, 960); ctx.fill();
+        ctx.strokeStyle = '#3f0f22'; ctx.lineWidth = 10; for (let i = 40; i < 220; i += 55) { ctx.beginPath(); ctx.moveTo(x + i, 0); ctx.quadraticCurveTo(x + i - 10, 300, x + i * 0.5, 520); ctx.stroke(); }
+        // 吊られた人形
+        const px = x + 470, sway = Math.sin(GameState.time * 0.9 + x) * 16, py = 360 + Math.sin(x) * 60;
+        ctx.strokeStyle = 'rgba(255,190,235,0.22)'; ctx.lineWidth = 2; for (const o of [-34, 0, 34]) { ctx.beginPath(); ctx.moveTo(px + o * 0.4, 0); ctx.lineTo(px + o + sway, py + Math.abs(o)); ctx.stroke(); }
+        ctx.fillStyle = '#1d0b17'; ctx.beginPath(); ctx.arc(px + sway, py, 26, 0, Math.PI * 2); ctx.fill(); ctx.fillRect(px + sway - 22, py + 26, 44, 70);
+        ctx.strokeStyle = '#1d0b17'; ctx.lineWidth = 11; ctx.beginPath(); ctx.moveTo(px + sway - 20, py + 36); ctx.lineTo(px + sway - 38, py + 40); ctx.lineTo(px + sway - 34, py + 110); ctx.moveTo(px + sway + 20, py + 36); ctx.lineTo(px + sway + 38, py + 40); ctx.lineTo(px + sway + 30, py + 110); ctx.moveTo(px + sway - 10, py + 95); ctx.lineTo(px + sway - 18, py + 170); ctx.moveTo(px + sway + 10, py + 95); ctx.lineTo(px + sway + 14, py + 170); ctx.stroke();
+      }
+      ctx.fillStyle = '#240a14'; for (let x = 0; x < 2300; x += 150) { ctx.beginPath(); ctx.arc(x + 75, -20, 90, 0, Math.PI); ctx.fill(); }
     } else if (theme === 'ruin') {
       ctx.fillStyle = '#cfefff'; ctx.globalAlpha = 0.16; ctx.beginPath(); ctx.arc(520, 210, 120, 0, Math.PI * 2); ctx.fill(); ctx.globalAlpha = 1;
       for (let x = 120; x < 2200; x += 620) {
@@ -5331,11 +5385,11 @@ const BLOCKS = { carnival: ['#2b1623', '#612034'], wood: ['#332018', '#5e3d2b'],
     ctx.restore();
   }
   function drawExitDoor(ed) {
-    const open = World.door;
+    const open = World.door && !(World.seal > 0);
     ctx.fillStyle = open ? '#123821' : '#331218'; ctx.strokeStyle = '#000'; ctx.lineWidth = 4;
     ctx.fillRect(ed.x, ed.y, ed.w, ed.h); ctx.strokeRect(ed.x, ed.y, ed.w, ed.h);
     ctx.fillStyle = open ? '#4ee47a' : '#ff2a40'; ctx.font = 'bold 13px Impact, sans-serif'; ctx.textAlign = 'center';
-    ctx.fillText(open ? 'EXIT OPEN' : 'LOCKED', ed.x + ed.w / 2, ed.y - 10);
+    ctx.fillText(open ? 'EXIT OPEN' : World.seal > 0 ? 'SEALED' : 'LOCKED', ed.x + ed.w / 2, ed.y - 10);
     if (!open) {
       ctx.strokeStyle = '#f5b942'; ctx.beginPath();
       ctx.moveTo(ed.x + 10, ed.y + 30); ctx.lineTo(ed.x + ed.w - 10, ed.y + ed.h - 30);
@@ -5609,6 +5663,7 @@ const BLOCKS = { carnival: ['#2b1623', '#612034'], wood: ['#332018', '#5e3d2b'],
         const t = touchUi();
         if (b.health < b.maxHealth * 0.45) text = '体力が減っている。鬼から離れると回復する';
         else if (b.blast > 0) text = '吹き飛び中に壁をつかむと立て直せる';
+        else if (World.seal > 0) text = '出口は糸で封鎖中！ 逃げて時間を稼げ';
         else if (World.door) text = '出口が開いた！EXITの扉へ';
         else if (run.time < 25) text = t ? '「つかむ」を長押し → 離すと勢いよく飛ぶ' : '左クリック長押しで壁をつかむ → 引いて離すと飛ぶ';
         else if (run.best < 2 && run.time < 60) text = '空中で次の壁をつかむとコンボがつながる';
