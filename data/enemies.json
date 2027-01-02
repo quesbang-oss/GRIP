@@ -690,9 +690,9 @@
       "params": {
         "sight": 620,
         "signalCooldown": 5.5,
-        "windup": 0.75,
+        "windup": 0.4,
         "strikeDmg": 48,
-        "strikeRadius": 135,
+        "strikeRadius": 170,
         "crawlSpeed": 85,
         "threadLength": 900,
         "mergedDmg": 44,
