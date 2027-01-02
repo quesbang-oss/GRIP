@@ -812,3 +812,9 @@ body.eye-editing #touch-controls #touch-look-btn.bad-spot { outline-color: #ff2a
   /* 捕獲演出を見せてから結果画面を浮かび上がらせる（ボタン操作はそのまま） */
   #screen-caught:not(.hidden) { animation: grip-result-in 0.45s ease-in 0.55s backwards; }
   @keyframes grip-result-in { from { opacity: 0; } to { opacity: 1; } }
+
+/* 最強タグの鬼 */
+.hunter-card.apex { border-color: #ffd34a; box-shadow: 0 0 14px rgba(255, 196, 40, 0.45), inset 0 0 18px rgba(255, 60, 40, 0.18); animation: apex-pulse 1.8s ease-in-out infinite; }
+.apex-mark { margin-left: 6px; padding: 1px 6px; border-radius: 3px; background: linear-gradient(90deg, #ffd34a, #ff7a2a); color: #1a0705; font-style: normal; font-size: 11px; font-weight: 900; }
+@keyframes apex-pulse { 50% { box-shadow: 0 0 22px rgba(255, 196, 40, 0.75), inset 0 0 22px rgba(255, 60, 40, 0.28); } }
+
