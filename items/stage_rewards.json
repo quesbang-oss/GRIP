@@ -15,6 +15,7 @@
     {"stageIndex": 11, "stageName": "STAGE 12: YOKAI ROWHOUSE", "medalId": "mdl_stage_12", "firstClearOnly": true, "firstClearBonusCoins": 380},
     {"stageIndex": 12, "stageName": "STAGE 13: ROTTEN COOP", "medalId": "mdl_stage_13", "firstClearOnly": true, "firstClearBonusCoins": 400},
     {"stageIndex": 13, "stageName": "STAGE 14: FALLEN DOJO", "medalId": "mdl_stage_14", "firstClearOnly": true, "firstClearBonusCoins": 420},
-    {"stageIndex": 14, "stageName": "STAGE 15: PUPPET THEATER", "medalId": "mdl_stage_15", "firstClearOnly": true, "firstClearBonusCoins": 450}
+    {"stageIndex": 14, "stageName": "STAGE 15: PUPPET THEATER", "medalId": "mdl_stage_15", "firstClearOnly": true, "firstClearBonusCoins": 450},
+    {"stageIndex": 15, "stageName": "STAGE 16: WRECK HARBOR", "medalId": "mdl_stage_16", "firstClearOnly": true, "firstClearBonusCoins": 470}
   ]
 }

@@ -193,6 +193,19 @@ SUPPLY SHOP & LOADOUT (ショップ・装備)|SUPPLY SHOP & LOADOUT
 装着中|WEARING
 装着する|Wear
 装着解除する|Take off
+🎲 ランダム|🎲 Random
+初期に戻す|Reset
+🎨 色|🎨 Colors
+👄 顔と体|👄 Face & body
+✨ 飾り|✨ Extras
+🎖 メダル|🎖 Medals
+空き枠|Empty
+合計ボーナス|Total bonus
+メダルを装備すると効果が出ます|Equip medals to get bonuses
+逃げる役・鬼役の両方に効きます。タップで装備／解除（最大3個）。|Applies to both runner and hunter. Tap to equip or remove (max 3).
+メダル枠（空き）|Empty medal slot
+メダルのデータを読み込み中です。|Loading medal data.
+メダルのデータを読み込めませんでした。ショップの「データ再読込」を押してください。|Could not load medal data. Press "Reload data" in the shop.
 戻る|BACK`;
 
   const dict = new Map();
@@ -250,6 +263,15 @@ SUPPLY SHOP & LOADOUT (ショップ・装備)|SUPPLY SHOP & LOADOUT
 断ち糸の勲章|Severed Thread Order
 糸操りの劇場を生き延びた証。拘束から早く抜け出せる。|Proof you survived the puppet theater. Break free from binds faster.
 糸裂き|Thread Rend
+三連フック|Triple Hook
+難破船の港|Wreck Harbor
+座礁した海賊船が眠る夜の港。積み荷と帆柱の板を盾にして、散弾の射線を切ろう。出口は右端の高台にある。|A night harbor where stranded pirate ships sleep. Use the cargo and mast platforms to break the line of fire. The exit is up on the far right.
+難破船の港を生き延びた証。腕がより遠くまで届く。|Proof you survived Wreck Harbor. Your arms reach farther.
+STAGE 16 初回クリア報酬|First-clear reward for STAGE 16
+遠距離射撃|Ranged shots
+引き寄せ|Pull-in
+弾を込め直している|Reloading
+↔ 距離を取る・壁を盾に|↔ Keep away, use cover
 ★ 最強|★ APEX
 ★ 最強の鬼 ★|★ APEX HUNTER ★
 ！発見|SPOTTED!

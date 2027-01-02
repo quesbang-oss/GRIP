@@ -2,6 +2,35 @@
 
 2D物理アーム移動サバイバルホラーゲーム（PC / スマホ・オンラインP2P対戦対応）。
 
+## v2.5.0: BGM・ガンマン・STAGE 16
+
+### BGM
+- `audio/bgm/` の19曲を、画面と鬼に合わせて自動で切り替えます。音量は設定の「BGM VOLUME」（MASTER VOLUME にも従います）。
+- ブラウザの制限により、最初にタップ／クリック／キー入力をするまで音は鳴りません。
+- BGMが鳴っている間は、発狂モードの合成ビートを止めます（心音などは鳴ります）。
+- 曲を差し替えるときは、同じファイル名で上書きしてください。
+
+| ファイル | 流れる場面 | 元の曲 |
+|---|---|---|
+| title.mp3 | タイトル・ステージ選択 | 16_Title |
+| lobby.mp3 | オンライン・ロビー | 17_Lobby |
+| shop.mp3 | ショップ | 18_Shop |
+| tackle / stein / spidey / polly / shout / blink / tracker .mp3 | 同名の鬼 | 01〜07 |
+| trapMaster / speedDemon / titan .mp3 | 同名の鬼 | 08〜10 |
+| thinking.mp3 | シンキング | 11_Sinking |
+| numimesunoru.mp3 | ヌミメスノル | 12_Numimesnor |
+| tori / hanpe .mp3 | トリ / ハンペ | 13, 14 |
+| marionette.mp3 | マリオネ・ツイン | 15_MarioneTwin |
+| gunman.mp3 | ガンマン | 19_ShotGun |
+
+### ガンマン（16体目の鬼）
+- 通常攻撃はショットガン。8発が扇状に広がり、1発10ダメージ（AI難易度の倍率が掛かります）。射程は約460px。
+- 固有技「フックハンド」: 鎖付きの鉤爪を撃ち、当たった相手を手元へ引き寄せて約2.5秒鈍らせます。壁で防げます。発狂中は3本になります。
+- 数値は `data/enemies.json` の `gunman` の `params` で調整できます。
+
+### STAGE 16: WRECK HARBOR（難破船の港）
+- 鍵2本。積み荷と帆柱の板で射線を切れます。初回クリア報酬はメダル「黒帆の羅針盤」とコインです。
+
 ## 公開・起動方法
 
 このゲームは `data/*.json` と `items/*.json` を `fetch()` で読み込むため、`file://` 直開きではなく HTTP / HTTPS 環境（GitHub Pages やローカルサーバー）で開く必要があります。
@@ -28,6 +57,8 @@ python3 -m http.server 8000
 | `css/style.css` | 見た目 |
 | `js/boot.js` | データを読み込んで確認し、ゲームを起動する |
 | `js/main.js` | ゲーム本体 |
+| `js/bgm.js` / `js/gunman.js` | BGMの切り替え / ガンマン |
+| `audio/bgm/` | BGM（mp3） |
 | `js/enemySystem.js` | 敵の特殊AI・能力・見た目の描画 |
 | `js/stageSystem.js` | ステージデータの管理 |
 | `js/community.js` `js/presence.js` `js/i18n.js` | スタンプ・フレンド / オンライン人数 / 英語表示 |
@@ -97,3 +128,7 @@ JSONの書き方に誤りがあると、起動時にファイル名と理由が�
 - シャウトと同じ「最強」タグです。「最強」の鬼は鬼選択のカードに金色の枠とバッジが付き、開始時に演出が入ります。
 - 数値は `data/enemies.json` の `params`、処理と絵は `js/marionette.js`、ステージは `data/stages.json` にあります。
 
+## ショップとカスタム画面（v2.4.0）
+
+- メダルはカスタム画面の「メダル」タブでも装備・解除できます（最大3個）。所持と装備の状態はショップと共通です。
+- 画面の見た目は `css/style.css` の末尾、カスタム画面の構造は `index.html`、装備の処理は `js/main.js` の `renderLoadout` です。

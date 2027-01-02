@@ -13,7 +13,7 @@ window.Frenzy = (() => {
   const SKILLS = {
     tackle: '双連タックル', stein: '連鎖震撃', spidey: '蜘蛛の巣結界', polly: '三連の渦', shout: '三重咆哮',
     blink: '千手', tracker: '追尾乱射', trapMaster: '爆裂トラップ', speedDemon: '業火ドライブ', titan: '地殻崩壊',
-    thinking: '爆煙', numimesunoru: '絶叫衝撃波', tori: '産卵ラッシュ', hanpe: '亡霊の太刀', marionette: '糸裂き'
+    thinking: '爆煙', numimesunoru: '絶叫衝撃波', tori: '産卵ラッシュ', hanpe: '亡霊の太刀', marionette: '糸裂き', gunman: '三連フック'
   };
 
   let env = null;

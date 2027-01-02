@@ -48,7 +48,8 @@
         "hitPad": 30,
         "burstRadius": 165,
         "aimLength": 650
-      }
+      },
+      "bgm": "audio/bgm/tackle.mp3"
     },
     {
       "id": "stein",
@@ -90,7 +91,8 @@
         "stun": 1.2,
         "text": "拳が抜けない！"
       },
-      "counter": "↔ 円の外へ。地割れはジャンプ"
+      "counter": "↔ 円の外へ。地割れはジャンプ",
+      "bgm": "audio/bgm/stein.mp3"
     },
     {
       "id": "spidey",
@@ -132,7 +134,8 @@
         "stun": 0.8,
         "text": "糸を巻き直している"
       },
-      "counter": "↕ 線から外れる・壁の裏へ"
+      "counter": "↕ 線から外れる・壁の裏へ",
+      "bgm": "audio/bgm/spidey.mp3"
     },
     {
       "id": "polly",
@@ -174,7 +177,8 @@
         "stun": 0.9,
         "text": "目を回している"
       },
-      "counter": "↔ 出現先の円から離れる"
+      "counter": "↔ 出現先の円から離れる",
+      "bgm": "audio/bgm/polly.mp3"
     },
     {
       "id": "shout",
@@ -216,7 +220,8 @@
         "stun": 0,
         "text": "息が切れた"
       },
-      "counter": "▮ 壁の裏か、輪の外へ"
+      "counter": "▮ 壁の裏か、輪の外へ",
+      "bgm": "audio/bgm/shout.mp3"
     },
     {
       "id": "blink",
@@ -258,7 +263,8 @@
         "stun": 0.9,
         "text": "影を引き戻している"
       },
-      "counter": "↔ 足元の印から離れる"
+      "counter": "↔ 足元の印から離れる",
+      "bgm": "audio/bgm/blink.mp3"
     },
     {
       "id": "tracker",
@@ -300,7 +306,8 @@
         "stun": 0.8,
         "text": "匂いを見失った"
       },
-      "counter": "↕ 矢の線の間をすり抜ける"
+      "counter": "↕ 矢の線の間をすり抜ける",
+      "bgm": "audio/bgm/tracker.mp3"
     },
     {
       "id": "trapMaster",
@@ -342,7 +349,8 @@
         "stun": 0.8,
         "text": "罠を仕込み直している"
       },
-      "counter": "⤴ 罠は跳び越える"
+      "counter": "⤴ 罠は跳び越える",
+      "bgm": "audio/bgm/trapMaster.mp3"
     },
     {
       "id": "speedDemon",
@@ -384,7 +392,8 @@
         "stun": 0,
         "text": "大きく息切れ！"
       },
-      "counter": "⤴ 通り抜ける瞬間にジャンプ"
+      "counter": "⤴ 通り抜ける瞬間にジャンプ",
+      "bgm": "audio/bgm/speedDemon.mp3"
     },
     {
       "id": "titan",
@@ -426,7 +435,8 @@
         "stun": 1.4,
         "text": "岩にめり込んだ！"
       },
-      "counter": "↔ 着地予告の円から出る"
+      "counter": "↔ 着地予告の円から出る",
+      "bgm": "audio/bgm/titan.mp3"
     },
     {
       "id": "thinking",
@@ -483,7 +493,8 @@
         "tip": "Grip a wall or bar to resist. Walls and distance block it.",
         "text": "The smoke thinned out",
         "counter": "✊ Grip a wall or bar / leave the circle"
-      }
+      },
+      "bgm": "audio/bgm/thinking.mp3"
     },
     {
       "id": "numimesunoru",
@@ -538,7 +549,8 @@
         "tip": "When its mouth opens and hair rises, leave the circle or hide behind a wall.",
         "text": "Its voice gave out",
         "counter": "📢 Leave the circle or get behind a wall"
-      }
+      },
+      "bgm": "audio/bgm/numimesunoru.mp3"
     },
     {
       "id": "tori",
@@ -596,7 +608,8 @@
         "tip": "The first step is a feint. Jump the real charge after it backs off. If you carry an egg, stay away from friends.",
         "text": "It tripped over itself",
         "counter": "⤴ Jump after the feint"
-      }
+      },
+      "bgm": "audio/bgm/tori.mp3"
     },
     {
       "id": "hanpe",
@@ -651,7 +664,8 @@
         "tip": "When it vanishes, follow the footsteps and dust and keep your distance. It shows for an instant as it swings.",
         "text": "The blade cut only air",
         "counter": "👣 Listen and move away"
-      }
+      },
+      "bgm": "audio/bgm/hanpe.mp3"
     },
     {
       "id": "marionette",
@@ -713,7 +727,73 @@
         "tip": "A white flash on the thread means the torso is coming. Leave the red circle. After fusion, survive until the seal breaks.",
         "text": "The threads tangled",
         "counter": "✂ Back off when the thread flashes"
-      }
+      },
+      "bgm": "audio/bgm/marionette.mp3"
+    },
+    {
+      "id": "gunman",
+      "behavior": "gunman",
+      "name": "ガンマン",
+      "roleTag": "遠距離射撃型",
+      "desc": "海賊船の下半身を持つ機械仕掛けの船長。ショットガンは8発が扇状に広がる（1発10ダメージ）。近いほど多く当たる。フックハンドで引き寄せて鈍らせる。",
+      "sp": "フックハンド",
+      "spCd": 7,
+      "prep": 0.35,
+      "speed": 0.98,
+      "move": 1.05,
+      "range": 300,
+      "dmg": 10,
+      "atkCd": 1.5,
+      "stats": [
+        4,
+        3,
+        2
+      ],
+      "tip": "近づかれるほど痛い。距離を取り、壁を盾にする。鎖の予告線が出たら線から外れる。",
+      "body": "#5a1f28",
+      "arm": "#8d97a3",
+      "eye": "#ffb03c",
+      "appearance": {
+        "design": "gunman",
+        "scale": 1.5,
+        "height": 74,
+        "radius": 30
+      },
+      "ai": {
+        "useMin": 170,
+        "useMax": 440,
+        "needsGround": false,
+        "prepRadius": 44
+      },
+      "params": {
+        "pellets": 8,
+        "pelletDmg": 10,
+        "spread": 0.22,
+        "pelletSpeed": 1150,
+        "pelletLife": 0.4,
+        "hookSpeed": 950,
+        "hookRange": 470,
+        "hookDmg": 6,
+        "hookPull": 0.45,
+        "hookSlow": 2.5,
+        "aimLength": 470
+      },
+      "whiff": {
+        "wait": 0.9,
+        "stun": 0.7,
+        "text": "弾を込め直している"
+      },
+      "counter": "↔ 距離を取る・壁を盾に",
+      "en": {
+        "name": "Gunman",
+        "roleTag": "Ranged shooter",
+        "sp": "Hook Hand",
+        "desc": "A clockwork captain with a pirate-ship lower body. The shotgun fires 8 pellets in a fan (10 damage each); the closer you are, the more hit. The hook hand drags you in and slows you.",
+        "tip": "Keep your distance and use walls as cover. Step off the chain's warning line.",
+        "text": "Reloading",
+        "counter": "↔ Keep away, use cover"
+      },
+      "bgm": "audio/bgm/gunman.mp3"
     }
   ]
 }

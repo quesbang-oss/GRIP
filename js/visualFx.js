@@ -23,6 +23,7 @@ window.VisualFx = (() => {
     thinking:     { accent: '#b99bff', light: '#7a6aa8', tex: 'veins',  stiff: 38,  damp: 5,  lean: 1.0,  float: 1, trail: 310 },
     numimesunoru: { accent: '#ff5ac8', light: '#ffffff', tex: 'spots',  stiff: 55,  damp: 6,  lean: 0.9,  float: 1, trail: 330 },
     tori:         { accent: '#ffd34a', light: '#d8d4ac', tex: 'veins',  stiff: 105, damp: 7,  lean: 1.0,  twitch: 1, trail: 440 },
+    gunman:       { accent: '#ffb03c', light: '#f1d9a8', tex: 'cracks', stiff: 120, damp: 13, lean: 0.75, twitch: 0.5, trail: 420 },
     marionette:   { accent: '#ff7be0', light: '#f3d9ee', tex: 'stitch', stiff: 140, damp: 10, lean: 0.9, twitch: 0.8, trail: 430 },
     hanpe:        { accent: '#7fe8ff', light: '#c9c0b0', tex: 'cracks', stiff: 170, damp: 15, lean: 1.15, trail: 400 }
   };

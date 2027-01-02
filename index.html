@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="GRIP">
 <meta name="theme-color" content="#060408">
 <title>GRIP: THE HUNT</title>
-<link rel="stylesheet" href="css/style.css?v=2.3.1">
+<link rel="stylesheet" href="css/style.css?v=2.5.0">
 </head>
 <body>
 <div id="game-wrapper">
@@ -80,7 +80,7 @@
     <div class="overlay-inner">
       <div class="title-logo">
         <h1>GRIP: <span>THE HUNT</span></h1>
-        <div class="title-sub">15 Hunters | 15-Stage Horror | Cross-Play &amp; Mobile</div>
+        <div class="title-sub">16 Hunters | 16-Stage Horror | Cross-Play &amp; Mobile</div>
       </div>
       <div class="menu-panel title-panel">
         <button class="btn amber-btn hidden" id="btn-fs-guide">📱 全画面で遊ぶ方法</button>
@@ -103,7 +103,7 @@
         <span class="ver-pill" id="online-count" aria-live="polite" style="color:#4ee47a;white-space:nowrap">● オンライン 確認中…</span>
         <span class="ver-pill" id="title-coins-pill" style="color:#ffe066;white-space:nowrap">🪙 0 コイン</span>
         <button type="button" class="ver-pill lang-toggle" data-noi18n style="cursor:pointer;color:#f5b942">🌐 English</button>
-        <span class="ver-pill" id="title-version">v2.3.1-beta</span>
+        <span class="ver-pill" id="title-version">v2.5.0-beta</span>
         <span id="title-dev-note">開発中テスト版：通信環境や端末により不具合が発生する場合があります</span>
       </div>
     </div>
@@ -154,7 +154,7 @@
   <!-- SHOP & INVENTORY SCREEN -->
   <div id="screen-shop" class="overlay hidden">
     <div class="overlay-inner">
-      <div class="menu-panel xwide">
+      <div class="menu-panel xwide shop-panel">
         <h2 class="panel-title">SUPPLY SHOP &amp; LOADOUT (ショップ・装備)</h2>
 
         <div class="shop-topbar">
@@ -362,31 +362,56 @@
   <!-- CUSTOMIZE -->
   <div id="screen-custom" class="overlay hidden">
     <div class="overlay-inner">
-      <div class="menu-panel wide">
-        <h2 class="panel-title">CUSTOMIZE (見た目カスタム)</h2>
-        <div class="grid-2">
-          <button class="btn secondary" id="tab-runner">RUNNER (逃げる役)</button>
-          <button class="btn secondary" id="tab-hunter">HUNTER (鬼役)</button>
+      <div class="menu-panel custom-panel">
+        <div class="custom-head">
+          <h2 class="panel-title">CUSTOMIZE (見た目カスタム)</h2>
+          <div class="seg">
+            <button class="btn secondary" id="tab-runner">RUNNER (逃げる役)</button>
+            <button class="btn secondary" id="tab-hunter">HUNTER (鬼役)</button>
+          </div>
         </div>
-        <canvas id="custom-preview" width="320" height="180" style="cursor:default"></canvas>
-        <div class="section-lbl">NAME (オンラインで表示・10文字まで)</div>
-        <input type="text" id="custom-name" class="room-input" maxlength="10">
-        <div class="section-lbl">からだの色</div><div class="swatches" id="sw-body"></div>
-        <div class="section-lbl">うで（手）の色</div><div class="swatches" id="sw-arm"></div>
-        <div class="section-lbl" id="lbl-eye">口の中の色</div><div class="swatches" id="sw-eye"></div>
-        <div id="runner-only">
-          <div class="section-lbl">口の形</div><div class="chips" id="opt-mouth"></div>
-          <div class="section-lbl">歯のデザイン</div><div class="chips" id="opt-teeth"></div>
-          <div class="section-lbl">からだの模様</div><div class="chips" id="opt-pattern"></div>
-          <div class="section-lbl">口のアニメーション</div><div class="chips" id="opt-expr"></div>
-          <div class="section-lbl">★レアな見た目</div><div class="chips" id="opt-variant"></div>
-        </div>
-        <div class="section-lbl">頭の飾り</div><div class="chips" id="opt-acc"></div>
-        <div class="swatches" id="sw-accColor"></div>
-        <div class="section-lbl">移動の軌跡</div><div class="chips" id="opt-trail"></div>
-        <div class="grid-2">
-          <button class="btn secondary" id="btn-custom-random">🎲 ランダム</button>
-          <button class="btn secondary" id="btn-custom-reset">初期に戻す</button>
+        <div class="custom-layout">
+          <div class="custom-stage">
+            <div class="stage-frame"><canvas id="custom-preview" width="640" height="360"></canvas></div>
+            <div class="custom-badges" id="custom-badges"></div>
+            <div class="custom-name-row">
+              <div class="section-lbl">NAME (オンラインで表示・10文字まで)</div>
+              <input type="text" id="custom-name" class="room-input" maxlength="10">
+            </div>
+            <div class="grid-2">
+              <button class="btn secondary" id="btn-custom-random">🎲 ランダム</button>
+              <button class="btn secondary" id="btn-custom-reset">初期に戻す</button>
+            </div>
+          </div>
+          <div class="custom-side">
+            <div class="custom-tabs">
+              <button class="custom-tab" id="ctab-color">🎨 色</button>
+              <button class="custom-tab" id="ctab-face">👄 顔と体</button>
+              <button class="custom-tab" id="ctab-deco">✨ 飾り</button>
+              <button class="custom-tab" id="ctab-medal">🎖 メダル</button>
+            </div>
+            <div class="custom-scroll" id="custom-scroll">
+              <div class="custom-pane" id="pane-color">
+                <div class="opt-block"><div class="section-lbl">からだの色</div><div class="swatches" id="sw-body"></div></div>
+                <div class="opt-block"><div class="section-lbl">うで（手）の色</div><div class="swatches" id="sw-arm"></div></div>
+                <div class="opt-block"><div class="section-lbl" id="lbl-eye">口の中の色</div><div class="swatches" id="sw-eye"></div></div>
+              </div>
+              <div class="custom-pane" id="pane-face">
+                <div id="runner-only">
+                  <div class="opt-block"><div class="section-lbl">口の形</div><div class="chips" id="opt-mouth"></div></div>
+                  <div class="opt-block"><div class="section-lbl">歯のデザイン</div><div class="chips" id="opt-teeth"></div></div>
+                  <div class="opt-block"><div class="section-lbl">からだの模様</div><div class="chips" id="opt-pattern"></div></div>
+                  <div class="opt-block"><div class="section-lbl">口のアニメーション</div><div class="chips" id="opt-expr"></div></div>
+                  <div class="opt-block"><div class="section-lbl">★レアな見た目</div><div class="chips" id="opt-variant"></div></div>
+                </div>
+              </div>
+              <div class="custom-pane" id="pane-deco">
+                <div class="opt-block"><div class="section-lbl">頭の飾り</div><div class="chips" id="opt-acc"></div><div class="swatches" id="sw-accColor"></div></div>
+                <div class="opt-block"><div class="section-lbl">移動の軌跡</div><div class="chips" id="opt-trail"></div></div>
+              </div>
+              <div class="custom-pane" id="pane-medal"><div id="custom-medals"></div></div>
+            </div>
+          </div>
         </div>
         <button class="btn primary" id="btn-custom-back">OK</button>
       </div>
@@ -448,6 +473,10 @@
         <div class="setting-row">
           <label for="set-volume">MASTER VOLUME</label>
           <input type="range" id="set-volume" min="0" max="1" step="0.05" value="0.65">
+        </div>
+        <div class="setting-row">
+          <label for="set-bgm">BGM VOLUME</label>
+          <input type="range" id="set-bgm" min="0" max="1" step="0.05" value="0.6">
         </div>
         <div class="setting-row">
           <label for="set-darkness">HORROR DARKNESS</label>
@@ -587,7 +616,7 @@
           <b>GRIP: THE HUNT</b> (<span class="notice-ver"></span>)<br>
           2D Physical Arm-Locomotion Survival Horror.<br><br>
           • <span class="n-hunters">12</span> unique Hunters &amp; <span class="n-stages">12</span> horror sectors<br>
-          • 50 Shop Medals, 15 Stage Reward Medals &amp; 30 Accessories<br>
+          • 50 Shop Medals, 16 Stage Reward Medals &amp; 30 Accessories<br>
           • Solo, 1 PC 2P Versus, &amp; up to 6-player P2P Cross-Play
         </p>
         <button class="btn primary" id="btn-credits-back">BACK</button>
@@ -642,11 +671,13 @@
 </div>
 
 <div id="boot-screen">読み込み中…</div>
-<script src="js/enemySystem.js?v=2.3.1"></script>
-<script src="js/stageSystem.js?v=2.3.1"></script>
-<script src="js/visualFx.js?v=2.3.1"></script>
-<script src="js/frenzy.js?v=2.3.1"></script>
-<script src="js/marionette.js?v=2.3.1"></script>
-<script src="js/boot.js?v=2.3.1"></script>
+<script src="js/enemySystem.js?v=2.5.0"></script>
+<script src="js/stageSystem.js?v=2.5.0"></script>
+<script src="js/visualFx.js?v=2.5.0"></script>
+<script src="js/frenzy.js?v=2.5.0"></script>
+<script src="js/marionette.js?v=2.5.0"></script>
+<script src="js/gunman.js?v=2.5.0"></script>
+<script src="js/bgm.js?v=2.5.0"></script>
+<script src="js/boot.js?v=2.5.0"></script>
 </body>
 </html>
