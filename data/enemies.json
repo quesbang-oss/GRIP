@@ -603,9 +603,9 @@
       "behavior": "hanpe",
       "name": "ハンぺ",
       "roleTag": "隠密・剣豪型",
-      "desc": "朽ちた剣を振るう骸骨の侍。技を使うと7秒間姿が消え、その間の斬撃は威力2倍。ただし足音が大きくなるので、近づいていることは分かる。",
+      "desc": "朽ちた剣を振るう骸骨の侍。技を使うと5秒間姿が消え、その間の斬撃は威力1.5倍。ただし足音が大きくなるので、近づいていることは分かる。",
       "sp": "朧隠れ",
-      "spCd": 22,
+      "spCd": 11,
       "prep": 0.4,
       "tip": "消えたら足音と足元の土ぼこりを頼りに距離を取る。斬る瞬間だけ姿が浮かぶ。姿が戻る前に仕掛けてくる。",
       "speed": 1.05,
@@ -633,8 +633,8 @@
         "needsGround": false
       },
       "params": {
-        "duration": 7,
-        "ambush": 2,
+        "duration": 5,
+        "ambush": 1.5,
         "frenzyBonus": 1.5
       },
       "whiff": {
@@ -651,6 +651,68 @@
         "tip": "When it vanishes, follow the footsteps and dust and keep your distance. It shows for an instant as it swings.",
         "text": "The blade cut only air",
         "counter": "👣 Listen and move away"
+      }
+    },
+    {
+      "id": "marionette",
+      "behavior": "marionette",
+      "name": "マリオネ・ツイン",
+      "roleTag": "最強・連携型",
+      "desc": "糸でつながれた上半身と下半身。下半身が獲物を見つけるとサインを送り、上半身が糸で引き寄せられて強打する。発狂すると合体して完全体になり、出口を10秒間封鎖する。",
+      "sp": "索敵サイン",
+      "spCd": 4,
+      "prep": 0.2,
+      "tip": "糸が白く光ったら上半身が飛んでくる。赤い円が出たら外へ。合体後は出口の封鎖が解けるまで逃げ回る。",
+      "speed": 1.14,
+      "move": 1.25,
+      "range": 95,
+      "dmg": 10,
+      "atkCd": 0.8,
+      "stats": [
+        5,
+        5,
+        5
+      ],
+      "body": "#55394f",
+      "arm": "#b08a9a",
+      "eye": "#ff7be0",
+      "appearance": {
+        "design": "marionette",
+        "scale": 1.45,
+        "height": 86,
+        "radius": 28
+      },
+      "ai": {
+        "useMin": 0,
+        "useMax": 0,
+        "needsGround": false
+      },
+      "params": {
+        "sight": 620,
+        "signalCooldown": 5.5,
+        "windup": 0.75,
+        "strikeDmg": 48,
+        "strikeRadius": 135,
+        "crawlSpeed": 85,
+        "threadLength": 900,
+        "mergedDmg": 44,
+        "mergedRange": 215,
+        "sealTime": 10
+      },
+      "whiff": {
+        "wait": 1.2,
+        "stun": 0.4,
+        "text": "糸がもつれた"
+      },
+      "counter": "✂ 糸が光ったら離れる",
+      "en": {
+        "name": "Marionette Twin",
+        "roleTag": "Apex tag-team",
+        "sp": "Scout Sign",
+        "desc": "A torso and a pair of legs tied by thread. When the legs spot you, the torso is reeled in for a crushing blow. In frenzy they fuse and seal the exit for 10s.",
+        "tip": "A white flash on the thread means the torso is coming. Leave the red circle. After fusion, survive until the seal breaks.",
+        "text": "The threads tangled",
+        "counter": "✂ Back off when the thread flashes"
       }
     }
   ]
