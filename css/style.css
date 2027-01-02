@@ -968,3 +968,17 @@ body.eye-editing #touch-controls #touch-look-btn.bad-spot { outline-color: #ff2a
   .custom-panel:has(#ctab-medal.on) .custom-badges { display: none; }
   .custom-panel:has(#ctab-medal.on) .stage-frame { width: min(70%, 220px); }
 }
+
+/* 逃げ役の種類カード */
+#tribe-list { display: flex; flex-direction: column; gap: 8px; }
+.tribe-card { display: flex; align-items: center; gap: 10px; text-align: left; font: inherit; color: var(--text-main); background: #1a1322; border: 3px solid #000; border-radius: 12px; padding: 8px; cursor: pointer; }
+.tribe-card.on { border-color: #f5b942; background: #2a1d30; box-shadow: 0 0 14px rgba(245, 185, 66, 0.35); }
+.tribe-card canvas { width: 92px; height: 83px; flex: none; border-radius: 8px; background: linear-gradient(#140c1e, #2b1c34); }
+.tribe-text { display: flex; flex-direction: column; gap: 3px; font-size: 11px; line-height: 1.45; min-width: 0; }
+.tribe-name { font-size: 15px; }
+.tribe-card.on .tribe-name::after { content: " ✔"; color: #4ee47a; }
+.tribe-good { color: #7dfc9a; font-weight: 800; }
+.tribe-bad { color: #ff9a8a; font-weight: 800; }
+/* JUMP ボタンのチャージ表示 */
+#touch-jump-btn.charging { background: conic-gradient(rgba(109, 255, 122, 0.75) var(--charge), rgba(30, 20, 40, 0.75) 0); }
+#touch-jump-btn.charged { background: rgba(255, 242, 122, 0.85); color: #1a0f04; box-shadow: 0 0 22px #fff27a; }

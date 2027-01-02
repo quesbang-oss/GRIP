@@ -1,7 +1,7 @@
 // 起動処理: 敵とステージのデータを読み込み、検証してからゲーム本体を順に読み込む。
 (() => {
   'use strict';
-  const VERSION = '2.5.0';
+  const VERSION = '2.6.0';
   const SCRIPTS = ['js/main.js', 'js/community.js', 'js/presence.js', 'js/i18n.js'];
   const screen = document.getElementById('boot-screen');
 

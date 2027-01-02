@@ -264,6 +264,17 @@ SUPPLY SHOP & LOADOUT (ショップ・装備)|SUPPLY SHOP & LOADOUT
 糸操りの劇場を生き延びた証。拘束から早く抜け出せる。|Proof you survived the puppet theater. Break free from binds faster.
 糸裂き|Thread Rend
 三連フック|Triple Hook
+🐸 種類|🐸 Type
+アーム族|Arm Tribe
+フログ族|Frog Tribe
+長い腕で壁や足場をつかみ、振り子の勢いで飛び回る逃げ役。|A runner who grabs walls and ledges with long arms and swings around.
+腕のリーチが長い|Long arm reach
+ジャンプは普通|Ordinary jump
+◎ 腕のリーチが長い|◎ Long arm reach
+△ ジャンプは普通|△ Ordinary jump
+強靭な脚力と驚異的な跳躍力を持つ逃げ役。チャージジャンプで鬼の追跡を振り切れ。ただし、腕のリーチは短い。|A runner with powerful legs and amazing jumps. Shake off the hunter with a charge jump. But the arms are short.
+◎ 走りが速い・大ジャンプ・高所の着地に強い|◎ Fast runner, huge jumps, safe high landings
+△ 腕のリーチが短い|△ Short arm reach
 難破船の港|Wreck Harbor
 座礁した海賊船が眠る夜の港。積み荷と帆柱の板を盾にして、散弾の射線を切ろう。出口は右端の高台にある。|A night harbor where stranded pirate ships sleep. Use the cargo and mast platforms to break the line of fire. The exit is up on the far right.
 難破船の港を生き延びた証。腕がより遠くまで届く。|Proof you survived Wreck Harbor. Your arms reach farther.

@@ -1,7 +1,7 @@
 (() => {
   'use strict';
 
-  const APP_VERSION = 'v2.5.0-beta';
+  const APP_VERSION = 'v2.6.0-beta';
   const $ = id => document.getElementById(id);
   const Ext = {};
   const ext = (name, ...args) => { try { return Ext[name] ? Ext[name](...args) : undefined; } catch (e) { console.warn('community', e); } };
@@ -112,27 +112,13 @@
       this.droneGain.gain.setTargetAtTime(targetDrone, this.ctx.currentTime, 0.1);
       this.droneFilter.frequency.setTargetAtTime(85 + threatLevel * 310, this.ctx.currentTime, 0.1);
       this.droneOsc2.frequency.setTargetAtTime(43.5 + threatLevel * 4.5, this.ctx.currentTime, 0.15);
-      if (isPlaying && World.frenzyOn && !Bgm.playing) this.frenzyBeat(dt);
       if (isPlaying && threatLevel > 0.16) {
         this.heartbeatTimer -= dt * (0.95 + threatLevel * 2.4);
         if (this.heartbeatTimer <= 0) { this.playHeartbeat(threatLevel); this.heartbeatTimer = 0.85; }
       }
     }
-    // 発狂モード中の曲（合成音）: 低音の連打と不協和音
-    frenzyBeat(dt) {
-      this.fzTime = (this.fzTime || 0) - dt;
-      if (this.fzTime > 0) return;
-      this.fzTime = 0.2;
-      const n = this.fzStep = ((this.fzStep || 0) + 1) % 32;
-      if (n % 2 === 0) this.tone('sine', 120, 38, 0.16, 0.3);
-      const bass = [55, 55, 58, 55, 55, 65, 58, 52][Math.floor(n / 2) % 8];
-      this.tone('sawtooth', bass * (n % 2 ? 2 : 1), bass, 0.17, 0.09);
-      if (n % 8 === 4) { this.tone('square', 622, 587, 0.22, 0.05); this.tone('square', 659, 622, 0.22, 0.05); }
-      if (n >= 24 && n % 2) this.tone('triangle', 740 + (n - 24) * 55, 700 + (n - 24) * 55, 0.14, 0.07);
-    }
     playFrenzy() {
-      this.fzTime = 0.7; this.fzStep = -1;
-      this.tone('sawtooth', 220, 880, 0.6, 0.22); this.tone('square', 233, 932, 0.6, 0.12); this.tone('sine', 90, 28, 0.9, 0.35);
+      this.tone('sine', 90, 28, 0.9, 0.35); // 不協和音は鳴らさず、低い一撃だけ
     }
     playHeartbeat(intensity) {
       if (!this.initialized) return;
@@ -510,7 +496,7 @@
   const VARIANTS = [['none', 'ふつう'], ['jelly', '★ゼリー'], ['galaxy', '★星空'], ['gold', '★黄金'], ['aurora', '★オーロラ']];
   const EXTRA_OPTS = { mouth: MOUTHS, teeth: TEETH, pattern: PATTERNS, expr: EXPRS, variant: VARIANTS };
   const DEFAULT_SKIN = {
-    runner: { body: '#c9b3e6', arm: '#a893c9', eye: '#ff7ac0', accColor: '#c9182b', acc: 'none', shopAcc: null, trail: 'none', mouth: 'grin', teeth: 'uneven', pattern: 'none', expr: 'calm', variant: 'none' },
+    runner: { body: '#c9b3e6', arm: '#a893c9', eye: '#ff7ac0', accColor: '#c9182b', acc: 'none', shopAcc: null, trail: 'none', mouth: 'grin', teeth: 'uneven', pattern: 'none', expr: 'calm', variant: 'none', tribe: 'arm' },
     hunter: { body: '#140a1a', arm: '#241225', eye: '#ff9922', accColor: '#c9182b', acc: 'none', shopAcc: null, trail: 'none' }
   };
   const isColor = c => typeof c === 'string' && /^#[0-9a-f]{6}$/i.test(c);
@@ -523,6 +509,7 @@
       if (validShopAccId(s.shopAcc)) o.shopAcc = s.shopAcc;
       if (TRAILS.some(a => a[0] === s.trail)) o.trail = s.trail;
       if (kind === 'runner') for (const k in EXTRA_OPTS) if (EXTRA_OPTS[k].some(a => a[0] === s[k])) o[k] = s[k];
+      if (kind === 'runner' && RunnerTypes.TYPES[s.tribe]) o.tribe = s.tribe;
     }
     return o;
   }
@@ -1021,13 +1008,19 @@
     function draw(c, r) {
       let s = states.get(r);
       const t = GameState.time;
-      if (!s) { s = { t, vy: r.vy, land: 0, ang: 0, av: 0, lx: 0, ly: 0, spin: 0, spinDir: 1, hurtSeen: r.hurtAt, hx: 0, hy: 0, run: 0, down: 0 }; states.set(r, s); }
+      if (!s) { s = { t, vy: r.vy, land: 0, landDur: 0.22, landPow: 0, peak: r.y, charge: 0, ang: 0, av: 0, lx: 0, ly: 0, spin: 0, spinDir: 1, hurtSeen: r.hurtAt, hx: 0, hy: 0, run: 0, down: 0 }; states.set(r, s); }
       const dt = clamp(t - s.t, 0, 0.05); s.t = t;
-      const downed = r.health <= 0;
+      const downed = r.health <= 0, frog = r.tribe === 'frog';
       let grip = null;
       for (const side of ['left', 'right']) if (r.arms[side].gripping) { const a = r.arms[side]; grip = grip ? { x: (grip.x + a.gripX) / 2, y: (grip.y + a.gripY) / 2 } : { x: a.gripX, y: a.gripY }; }
       if (dt > 0) {
-        if (s.vy > 260 && Math.abs(r.vy) < 90) s.land = 0.22;
+        if (s.vy > 260 && Math.abs(r.vy) < 90) {
+          // フログ族は高い所から降りるほど、深く長くしゃがむ
+          s.landPow = frog ? clamp((r.y - s.peak - 60) / 420, 0, 1) : 0;
+          s.land = s.landDur = 0.22 + s.landPow * 0.2;
+        }
+        s.peak = r.grounded || grip ? r.y : Math.min(s.peak, r.y);
+        s.charge = lerp(s.charge, r.charge || 0, Math.min(1, 20 * dt));
         s.vy = r.vy; s.land = Math.max(0, s.land - dt);
         if (r.hurtAt !== undefined && r.hurtAt !== s.hurtSeen) {
           s.hurtSeen = r.hurtAt;
@@ -1058,7 +1051,9 @@
       const mood = downed ? 'shiver' : hurt ? 'hurt' : near ? 'surprised' : 'calm';
       let sy = 1 + Math.sin(t * 2.2) * 0.022;
       if (Math.abs(r.vy) > 140 && !r.grounded) sy += clamp(Math.abs(r.vy) / 2600, 0, 0.22);
-      if (s.land > 0) sy -= Math.sin((s.land / 0.22) * Math.PI) * 0.26;
+      if (s.land > 0) sy -= Math.sin((s.land / s.landDur) * Math.PI) * (0.26 + s.landPow * 0.2);
+      const charging = frog && (r.charge || 0) > 0, full = charging && r.charge >= 1;
+      if (charging) sy -= s.charge * 0.14;
       const run = r.grounded ? clamp(Math.abs(r.vx) / 200, 0, 1) : 0, f = r.facing < 0 ? -1 : 1;
       const shopAcc = skin.shopAcc && window.ShopSystem ? window.ShopSystem.getAccessory(skin.shopAcc) : null;
 
@@ -1067,7 +1062,12 @@
       if (downed) c.translate(Math.sin(t * 46) * 1.2, 0);
       if (s.spin > 0) c.rotate(s.spinDir * TAU * (1 - s.spin / 0.45));
       const legCol = skin.arm;
-      for (const i of [-1, 1]) {
+      // フログ族の胴の高さ: ふだんは脚で持ち上がり、ためと着地で沈む
+      const land = s.land > 0 ? Math.sin((s.land / s.landDur) * Math.PI) : 0;
+      const lift = frog ? -5 + (charging ? 5 + s.charge * 7 : 0) + land * (6 + s.landPow * 6) - (r.grounded ? Math.abs(Math.cos(s.run * 0.8)) * 4 * run : 0) : 0;
+      const shake = full ? Math.sin(t * 70) * 1.4 : 0;
+      if (frog) frogLegs(c, r, s, { run, land, charging, f, t, lift, color: skin.body, body: skin.body });
+      else for (const i of [-1, 1]) {
         const ph = s.run + (i > 0 ? Math.PI : 0);
         let fx = i * 8, fy = 18, bend = i * 3;
         if (r.grounded) { fx += Math.sin(ph) * 7 * run; fy -= Math.max(0, Math.cos(ph)) * 6 * run; if (s.land > 0) bend = i * 8; }
@@ -1075,12 +1075,20 @@
         leg(c, i * 5 - s.ang * 8, 7, fx, fy - 3, bend, legCol); foot(c, fx, fy, f);
       }
       const turnW = s.turn === undefined ? 1 : Math.max(0.5, Math.abs(s.turn));
+      if (frog) c.translate(shake, lift);
       c.translate(0, 8); c.rotate(s.ang + Math.sin(s.run * 2) * 0.05 * run); c.scale(turnW / Math.sqrt(sy), sy); c.translate(0, -8);
       if (shopAcc && shopAcc.slot === 'back') drawShopAccessory(c, shopAcc.id, 0, -2, 13, f, t);
       c.save(); if (s.down > 0) c.translate(0, s.down * 0.25); body(c, skin, t, hurt, torsoPath); c.restore();
       const bob = Math.abs(Math.sin(s.run)) * 2 * run;
       c.save(); c.translate(f * 2.5 + s.hx, -23 + s.hy - bob + s.down); if (s.down > 0) c.scale(1 + s.down / 90, 1 - s.down / 60);
       c.scale(0.86, 0.86);
+      if (frog) for (const i of [-1, 1]) { // 頭の上の丸い目
+        const ex = i * 11 + f * 2, ey = -17 - (full ? 2 : 0);
+        c.fillStyle = hurt ? '#c0405a' : skin.body; c.strokeStyle = '#000'; c.lineWidth = 3; c.beginPath(); c.arc(ex, ey, 7.5, 0, TAU); c.fill(); c.stroke();
+        c.lineWidth = 2.2; c.beginPath();
+        if (charging || s.land > 0) { c.moveTo(ex - 3.5, ey); c.lineTo(ex + 3.5, ey); c.stroke(); }
+        else { c.fillStyle = skin.eye; c.arc(ex + f * 1.5, ey, 2.8, 0, TAU); c.fill(); c.stroke(); }
+      }
       body(c, skin, t, hurt);
       const fx = f * 5;
       mouth(c, fx, 3, moodMouth(skin, mood, t, speed), skin.teeth, skin.eye, t);
@@ -1093,6 +1101,59 @@
       }
       c.restore();
       c.restore();
+      if (charging) chargeGauge(c, r, t);
+    }
+    // フログ族の脚: ももとすねの2つの関節と、水かきのある大きな足
+    function frogLegs(c, r, s, o) {
+      const { run, land, charging, f, t, lift, color } = o;
+      const air = !r.grounded, rise = air ? clamp(-r.vy / 600, 0, 1) : 0, fall = air ? clamp(r.vy / 600, 0, 1) : 0;
+      for (const i of [-1, 1]) {
+        const ph = s.run * 0.8 + (i > 0 ? Math.PI : 0), hx = i * 6 - s.ang * 8, hy = 5 + lift;
+        let fx = i * 13, fy = 18, kx = i * 22 - f * 3, ky = (hy + 18) / 2 + 1;
+        if (!air) {
+          if (run > 0.05) { // 大股で地面を蹴って走る
+            const up = Math.max(0, Math.cos(ph));
+            fx = i * 5 + Math.sin(ph) * 17 * run * f; fy = 18 - up * 13 * run;
+            kx = (hx + fx) / 2 + f * (5 + up * 9) * run + i * 4 * (1 - run); ky = (hy + fy) / 2 - up * 3;
+          }
+          if (charging) { const p = s.charge; fx = i * (16 + p * 5); fy = 18; kx = i * (26 + p * 8); ky = 8 - p * 5; }
+          else if (land > 0) { fx = i * (12 + land * 7); kx = i * (18 + land * (9 + s.landPow * 5)); ky = 9 - land * 4; }
+        } else {
+          // 上昇は脚を伸ばし切り、頂点でたたみ、落下は前へ広げる
+          const tuck = 1 - Math.max(rise, fall);
+          fx = i * (5 * rise + 12 * tuck + 17 * fall) + s.lx * 0.7; fy = 34 * rise + 14 * tuck + 24 * fall + s.ly * 0.5;
+          kx = i * (8 * rise + 21 * tuck + 15 * fall) - f * 4 * tuck; ky = 20 * rise + 5 * tuck + 11 * fall;
+        }
+        c.lineCap = 'round'; c.lineJoin = 'round';
+        for (const [col, w1, w2] of [['#000', 17, 13], [color, 12, 8]]) {
+          c.strokeStyle = col; c.lineWidth = w1; c.beginPath(); c.moveTo(hx, hy); c.lineTo(kx, ky); c.stroke();
+          c.lineWidth = w2; c.beginPath(); c.moveTo(kx, ky); c.lineTo(fx, fy - 3); c.stroke();
+        }
+        c.save(); c.translate(fx, fy - 3); if (air) c.rotate(f * (rise * 1.1 - fall * 0.35));
+        c.fillStyle = o.body; c.strokeStyle = '#000'; c.lineWidth = 2.2; c.beginPath();
+        c.moveTo(-f * 4, -2); c.lineTo(f * 13, -2); c.lineTo(f * 10, 1); c.lineTo(f * 15, 3.5); c.lineTo(f * 7, 3); c.lineTo(f * 9, 5.5); c.lineTo(-f * 4, 3.5); c.closePath(); c.fill(); c.stroke();
+        c.restore();
+      }
+      if (air && r.vy < -760) { // 大ジャンプの風切り線
+        c.strokeStyle = 'rgba(190,255,170,0.65)'; c.lineWidth = 2; c.beginPath();
+        for (const x of [-18, -6, 8, 19]) { const y = 30 + ((t * 260 + x * 7) % 20); c.moveTo(x, y); c.lineTo(x - r.vx * 0.012, y + 16); }
+        c.stroke();
+      }
+    }
+    // 頭の上のチャージ量ゲージ
+    function chargeGauge(c, r, t) {
+      const p = Math.min(1, r.charge), full = p >= 1, w = 46, x = r.x - w / 2, y = r.y - 70;
+      c.save();
+      c.fillStyle = 'rgba(0,0,0,0.75)'; c.fillRect(x - 3, y - 3, w + 6, 13);
+      c.fillStyle = full ? (Math.floor(t * 12) % 2 ? '#ffffff' : '#fff27a') : p > 0.6 ? '#ffd34a' : '#6dff7a';
+      c.fillRect(x, y, w * p, 7);
+      c.strokeStyle = full ? '#fff27a' : 'rgba(255,255,255,0.7)'; c.lineWidth = 1.5; c.strokeRect(x - 3, y - 3, w + 6, 13);
+      if (full) {
+        c.font = '900 13px sans-serif'; c.textAlign = 'center'; c.lineWidth = 3.5; c.strokeStyle = '#000'; c.strokeText('MAX!', r.x, y - 8); c.fillStyle = '#fff27a'; c.fillText('MAX!', r.x, y - 8);
+        c.strokeStyle = 'rgba(255,242,122,0.85)'; c.lineWidth = 2.5;
+        for (let i = 0; i < 6; i++) { const g = t * 5 + i * TAU / 6, a = 30, b = 39 + Math.sin(t * 22 + i) * 4; c.beginPath(); c.moveTo(r.x + Math.cos(g) * a, r.y + Math.sin(g) * a * 0.7 + 4); c.lineTo(r.x + Math.cos(g) * b, r.y + Math.sin(g) * b * 0.7 + 4); c.stroke(); }
+      }
+      c.restore();
     }
     return { draw, body, mouth, SHAPES };
   })();
@@ -1103,17 +1164,19 @@
   class Runner {
     constructor(x, y, skin) {
       this.radius = 18; this.maxHealth = 100; this.skin = skin || DEFAULT_SKIN.runner;
+      this.tribe = RunnerTypes.id(this.skin.tribe);
       this.mods = { max_hp: 0, hp_regen: 0, arm_reach: 0, arm_power: 0, grip_stability: 0, stamina_recovery: 0, fall_resist: 0, jump_boost: 0, move_speed: 0, escape_resist: 0 };
       this.arms = { left: this.createArm('left', -8, -4), right: this.createArm('right', 8, -4) };
       this.resetAt(x, y);
     }
-    createArm(side, offX, offY) { return { side, shoulderOffX: offX, shoulderOffY: offY, hx: 0, hy: 0, ex: 0, ey: 0, gripping: false, gripX: 0, gripY: 0, maxLen: 132, l1: 66, l2: 66, pushForceX: 0, pushForceY: 0 }; }
+    createArm(side, offX, offY) { return { side, shoulderOffX: offX, shoulderOffY: offY, hx: 0, hy: 0, ex: 0, ey: 0, gripping: false, gripX: 0, gripY: 0, maxLen: this.cfg.armLen, l1: this.cfg.armLen / 2, l2: this.cfg.armLen / 2, pushForceX: 0, pushForceY: 0 }; }
+    get cfg() { return RunnerTypes.of(this.tribe); }
     applyMedals(mods) {
       if (!mods) return;
       this.mods = Object.assign({}, this.mods, mods);
       this.maxHealth = Math.round(100 + (this.mods.max_hp || 0));
       this.health = this.maxHealth;
-      const len = Math.round(132 * (1 + (this.mods.arm_reach || 0)));
+      const len = Math.round(this.cfg.armLen * (1 + (this.mods.arm_reach || 0)));
       for (const side of ['left', 'right']) {
         this.arms[side].maxLen = len;
         this.arms[side].l1 = len / 2;
@@ -1125,28 +1188,31 @@
       this.grabResistance = 0; this.stumble = 0;
       this.grounded = false; this.coyoteTimer = 0; this.jumpCooldown = 0; this.jumpBuffer = 0; this.hitFlash = 0; this.invuln = 0;
       this.blindUntil = 0; this.smoked = 0; this.smokedMul = 1; this.reverse = 0; this.reverseImmune = 0; this.hurtAt = undefined; this.surprisedAt = undefined;
-      this.facing = 1; this.blast = 0; this.noiseLevel = 0; this.aiArmPhase = 0; this.aiJumpTimer = 0; this.aiTargetKey = null; this.aiRouteGoalIndex = -1; this.aiRouteTargetIndex = -1; this.aiFleeing = false; this.aiFleeDir = 0; this.aiProgressTimer = 0; this.aiProgressValue = null; this.aiProgressGoalX = x; this.aiProgressGoalY = y; this.aiProgressFlee = false; this.aiRecoveryTimer = 0; this.aiRecoveryJumped = false; this.slow = 0; this.combo = 0; this.airGrace = 0; this.groundTime = 0;
+      this.facing = 1; this.blast = 0; this.noiseLevel = 0; this.charging = false; this.chargeT = 0; this.charge = 0; this.chargeMax = false; this.airTop = y; this.aiArmPhase = 0; this.aiJumpTimer = 0; this.aiTargetKey = null; this.aiRouteGoalIndex = -1; this.aiRouteTargetIndex = -1; this.aiFleeing = false; this.aiFleeDir = 0; this.aiProgressTimer = 0; this.aiProgressValue = null; this.aiProgressGoalX = x; this.aiProgressGoalY = y; this.aiProgressFlee = false; this.aiRecoveryTimer = 0; this.aiRecoveryJumped = false; this.slow = 0; this.combo = 0; this.airGrace = 0; this.groundTime = 0;
       for (const side of ['left', 'right']) { const a = this.arms[side]; a.gripping = false; a.playerTarget = null; a.hx = x + a.shoulderOffX; a.hy = y + 25; }
       this.solveArms();
     }
     release() { for (const a of Object.values(this.arms)) { a.gripping = false; a.playerTarget = null; } }
-    tryJump(ctrl, fx) {
+    heldByOther() { return GameState.netMode !== 'guest' && World.actors.some(actor => actor.body !== this && actor.body.arms && Object.values(actor.body.arms).some(arm => arm.playerTarget && arm.playerTarget.body === this)); }
+    canJump() { return this.jumpCooldown <= 0 && (this.grounded || this.coyoteTimer > 0 || this.arms.left.gripping || this.arms.right.gripping || this.heldByOther()); }
+    tryJump(ctrl, fx, power = 0) {
       if (this.jumpCooldown > 0) return false;
       const gripping = this.arms.left.gripping || this.arms.right.gripping;
-      const heldByOther = GameState.netMode !== 'guest' && World.actors.some(actor => actor.body !== this && actor.body.arms && Object.values(actor.body.arms).some(arm => arm.playerTarget && arm.playerTarget.body === this));
+      const heldByOther = this.heldByOther();
       if (!this.grounded && this.coyoteTimer <= 0 && !gripping && !heldByOther) return false;
       this.release();
       if (GameState.netMode !== 'guest') {
         for (const actor of World.actors) if (actor.body && actor.body !== this && actor.body.arms)
           for (const arm of Object.values(actor.body.arms)) if (arm.playerTarget && arm.playerTarget.body === this) this.grabResistance = (this.grabResistance || 0) + 0.6 * (1 + (this.mods.escape_resist || 0));
       }
-      const jb = 1 + (this.mods.jump_boost || 0);
-      this.vy = Math.min(this.vy - (heldByOther ? 110 : 280 * jb), heldByOther ? -410 : -760 * jb);
+      const jb = (1 + (this.mods.jump_boost || 0)) * RunnerTypes.velocityMul(this.cfg, power);
+      // ためたジャンプは、直前の上下の速さに左右されず同じ高さになる
+      this.vy = power > 0 && !heldByOther ? -760 * jb : Math.min(this.vy - (heldByOther ? 110 : 280 * jb), heldByOther ? -410 : -760 * jb);
       if (Math.abs(ctrl.leanX) > 0.15) this.vx += Math.sign(ctrl.leanX) * 290 * (1 + (this.mods.move_speed || 0) * 0.5);
       else if (Math.abs(ctrl.aimX - this.x) > 35) this.vx += Math.sign(ctrl.aimX - this.x) * 135;
       this.grounded = false; this.coyoteTimer = 0; this.jumpCooldown = 0.2 / (1 + (this.mods.stamina_recovery || 0));
       this.noiseLevel = Math.min(1, this.noiseLevel + 0.34);
-      fx({ e: 'jump', x: this.x, y: this.y + 16 });
+      fx({ e: 'jump', x: this.x, y: this.y + 16, p: Math.round(power * 100) / 100, frog: this.cfg.charge ? 1 : 0 });
       return true;
     }
     computeAIControl(level, hunter, doorUnlocked, dt) {
@@ -1254,8 +1320,13 @@
       return { leftHold: !stuck && swing > -0.25, rightHold: !stuck && swing < 0.25, aimX: this.x + moveX * 120 + feint, aimY: this.y + (highAim || stuck ? -110 : 85), leanX: moveX, leanY: highAim || stuck ? -0.85 : 0, jump: wantJump };
     }
     step(dt, ctrl, level, fx) {
-      if (ctrl.jump) this.jumpBuffer = 0.22;
-      if (this.jumpBuffer > 0) { this.jumpBuffer -= dt; if (this.tryJump(ctrl, fx)) this.jumpBuffer = 0; }
+      if (this.cfg.charge) {
+        RunnerTypes.jumpControl(this, dt, ctrl, fx);
+        if (this.charge > 0) ctrl = Object.assign({}, ctrl, { leanX: ctrl.leanX * this.cfg.chargeMove, leanY: 0 });
+      } else {
+        if (ctrl.jump) this.jumpBuffer = 0.22;
+        if (this.jumpBuffer > 0) { this.jumpBuffer -= dt; if (this.tryJump(ctrl, fx)) this.jumpBuffer = 0; }
+      }
       const recMul = 1 + (this.mods.stamina_recovery || 0);
       if (this.jumpCooldown > 0) this.jumpCooldown -= dt * recMul;
       if (this.hitFlash > 0) this.hitFlash -= dt;
@@ -1279,7 +1350,7 @@
       }
       this.vy += 980 * dt;
       const ms = 1 + (this.mods.move_speed || 0);
-      if (Math.abs(ctrl.leanX) > 0.08) { this.vx += ctrl.leanX * (this.grounded ? 780 : 380) * ms * dt; this.facing = Math.sign(ctrl.leanX); }
+      if (Math.abs(ctrl.leanX) > 0.08) { this.vx += ctrl.leanX * (this.grounded ? this.cfg.groundAccel : 380) * ms * dt; this.facing = Math.sign(ctrl.leanX); }
       if (ctrl.leanY < -0.25) this.vy -= 220 * dt;
       if (ctrl.leanY > 0.25) this.vy += 280 * dt;
       this.vx *= Math.pow(this.grounded ? 0.12 : 0.74, dt);
@@ -1291,7 +1362,13 @@
       const speed = Math.hypot(this.vx, this.vy), cap = (1450 + Math.min(this.combo, 8) * 35) * ms;
       if (speed > cap) { this.vx = (this.vx / speed) * cap; this.vy = (this.vy / speed) * cap; }
       this.x += this.vx * dt; this.y += this.vy * dt;
+      const wasGrounded = this.grounded;
       this.collide(level.rects, fx);
+      // フログ族: 落ちた高さに応じた着地の演出
+      if (this.cfg.charge) {
+        if (this.grounded && !wasGrounded && this.y - this.airTop > 90) fx({ e: 'frogland', x: this.x, y: this.y + this.radius, h: Math.round(this.y - this.airTop) });
+        this.airTop = this.grounded || this.arms.left.gripping || this.arms.right.gripping ? this.y : Math.min(this.airTop, this.y);
+      }
       this.x = clamp(this.x, this.radius, level.width - this.radius);
       this.y = clamp(this.y, this.radius, level.height - this.radius);
       this.solveArms();
@@ -1389,8 +1466,8 @@
           if (vn < 0) {
             if (vn < -340) {
               this.noiseLevel = Math.min(1, this.noiseLevel + 0.45);
-              if (vn < -960 && !this.isAi && this.invuln <= 0) {
-                const fallDmg = Math.max(0, Math.round((-vn - 960) * 0.025 * (1 - (this.mods.fall_resist || 0))));
+              if (vn < -this.cfg.fallSafe && !this.isAi && this.invuln <= 0) {
+                const fallDmg = Math.max(0, Math.round((-vn - this.cfg.fallSafe) * 0.025 * (1 - (this.mods.fall_resist || 0))));
                 if (fallDmg > 0) { this.health = Math.max(1, this.health - fallDmg); }
               }
               fx({ e: 'land', x: cp.x, y: cp.y, hard: vn < -700 ? 1 : 0 });
@@ -2557,6 +2634,7 @@
   function makeActor(info, index) {
     const lv = World.level, role = info.role;
     const skin = cleanSkin(role, info.skins && info.skins[role]);
+    if (role === 'runner' && lv.tutorial) skin.tribe = 'arm';
     const spawn = role === 'runner' ? lv.spawn : lv.hunterSpawn;
     const x = info.x !== undefined ? info.x : spawn.x + (index % 4) * (role === 'runner' ? 34 : 60);
     const y = info.y !== undefined ? info.y : spawn.y;
@@ -2819,7 +2897,27 @@
     const near = mine || d < 750, offline = !isOnline();
     switch (ev.e) {
       case 'jump': particles.burst(ev.x, ev.y, 16, '#ede6f2', 210, 4.5, 0.38); particles.ring(ev.x, ev.y, '#ede6f2', 46, 0.25);
-        if (near) audio.playJump(); if (mine) { addCameraShake(4.5); buzz(12); } break;
+        if (near) audio.playJump(); if (mine) { addCameraShake(4.5); buzz(12); }
+        if (ev.frog) {
+          if (near) audio.tone('sine', 170 + ev.p * 60, 520 + ev.p * 420, 0.16 + ev.p * 0.12, 0.2);
+          if (ev.p > 0.25) {
+            particles.ring(ev.x, ev.y, '#8dff7a', 50 + ev.p * 80, 0.35); particles.burst(ev.x, ev.y, Math.round(10 + ev.p * 22), '#b9ff9a', 200 + ev.p * 240, 4, 0.45);
+            if (near) audio.noise('bandpass', 500, 2600, 0.22, 0.16 * ev.p, 0, 3);
+            if (mine) { addCameraShake(ev.p * 7); buzz(Math.round(14 + ev.p * 20)); }
+          }
+        }
+        break;
+      case 'chargemax': particles.ring(ev.x, ev.y, '#fff27a', 58, 0.3); particles.burst(ev.x, ev.y, 14, '#fff27a', 190, 3, 0.35);
+        if (near) { audio.tone('triangle', 880, 1320, 0.09, 0.16); audio.tone('triangle', 1320, 1760, 0.12, 0.12, 0.07); } if (mine) buzz(18); break;
+      case 'frogland': {
+        const q = clamp((ev.h - 90) / 450, 0, 1);
+        particles.burst(ev.x, ev.y, Math.round(6 + q * 26), '#c9b89a', 120 + q * 260, 3 + q * 2, 0.3 + q * 0.3);
+        if (q > 0.2) particles.ring(ev.x, ev.y, '#d9ffd0', 40 + q * 100, 0.3 + q * 0.15);
+        if (q > 0.65) particles.debris(ev.x, ev.y - 4, 10, '#8a7a8a', 240);
+        if (near) { audio.tone('sine', 150 - q * 60, 40, 0.14 + q * 0.18, 0.18 + q * 0.3); audio.noise('lowpass', 900, 90, 0.14 + q * 0.2, 0.12 + q * 0.26); }
+        if (mine && q > 0.25) { addCameraShake(q * 11); buzz(Math.round(q * 36)); }
+        break;
+      }
       case 'grip': particles.burst(ev.x, ev.y, 8, '#cfc3da', 130, 2.8, 0.26); particles.ring(ev.x, ev.y, '#4ee47a', 24, 0.2);
         if (near) audio.playGrip(!!ev.metal); if (mine) { addCameraShake(2); buzz(8); } break;
       case 'release': if (near) audio.playRelease(); if (ev.fast) particles.burst(ev.x, ev.y, 10, '#4ee47a', 220, 3, 0.3); break;
@@ -2904,7 +3002,7 @@
       case 'escape': particles.burst(ev.x, ev.y, 34, '#4ee47a', 260, 4.5, 0.7); if (who && isOnline()) showToast(`${who.name} ESCAPED!`, 2.2); audio.playDoorOpen(); break;
     }
   }
-  const COSMETIC_FX = new Set(['jump', 'grip', 'release', 'land', 'combo', 'recover']);
+  const COSMETIC_FX = new Set(['jump', 'grip', 'release', 'land', 'combo', 'recover', 'chargemax', 'frogland']);
   function emit(actor, ev, targetBody) {
     ev.by = actor.id;
     if (targetBody) { const t = World.actors.find(a => a.body === targetBody); if (t) ev.id = t.id; }
@@ -2933,7 +3031,7 @@
       leftHold: stale ? false : !!i.l, rightHold: stale ? false : !!i.r,
       aimX: b.x + i.dx, aimY: b.y + i.dy, atkX: b.x + i.tx, atkY: b.y + i.ty,
       leanX: stale ? 0 : i.mx, leanY: stale ? 0 : i.my,
-      jump: a.pj, slash: a.ps, lunge: a.pl
+      jump: a.pj, jumpHeld: !stale && !!i.jh, jumpCancel: stale, slash: a.ps, lunge: a.pl
     };
     a.pj = a.ps = a.pl = false;
     return c;
@@ -3463,7 +3561,7 @@ sendSnapshot(force) {
           if (!a || m.round !== World.round || !(m.seq > a.seq)) return;
           a.seq = m.seq; a.inAt = nowS();
           const n = v => Number.isFinite(v) ? v : 0;
-          a.input = { l: m.l, r: m.r, dx: clamp(n(m.dx), -2000, 2000), dy: clamp(n(m.dy), -2000, 2000), mx: clamp(n(m.mx), -1, 1), my: clamp(n(m.my), -1, 1), tx: clamp(n(m.tx), -2000, 2000), ty: clamp(n(m.ty), -2000, 2000) };
+          a.input = { l: m.l, r: m.r, dx: clamp(n(m.dx), -2000, 2000), dy: clamp(n(m.dy), -2000, 2000), jh: m.jh ? 1 : 0, mx: clamp(n(m.mx), -1, 1), my: clamp(n(m.my), -1, 1), tx: clamp(n(m.tx), -2000, 2000), ty: clamp(n(m.ty), -2000, 2000) };
           if (m.jc > a.jc) { a.jc = m.jc; a.pj = true; }
           if (m.sc > a.sc) { a.sc = m.sc; a.ps = true; if (Number.isFinite(m.vt)) a.atkVt = m.vt; }
           if (m.lc > a.lc) { a.lc = m.lc; a.pl = true; if (Number.isFinite(m.vt)) a.atkVt = m.vt; }
@@ -3673,7 +3771,7 @@ sendSnapshot(force) {
       const base = [a.id, round1(b.x), round1(b.y), Math.round(b.vx), Math.round(b.vy), b.facing, a.seq, age];
       if (a.role === 'runner') {
         const L = b.arms.left, R = b.arms.right;
-        base.push(Math.round(b.health), a.status, round1(a.revive), Math.round(L.hx), Math.round(L.hy), L.gripping ? 1 : 0, Math.round(R.hx), Math.round(R.hy), R.gripping ? 1 : 0, b.combo, L.playerTarget ? L.playerTarget.id : null, R.playerTarget ? R.playerTarget.id : null, round1(b.grabResistance || 0));
+        base.push(Math.round(b.health), a.status, round1(a.revive), Math.round(L.hx), Math.round(L.hy), L.gripping ? 1 : 0, Math.round(R.hx), Math.round(R.hy), R.gripping ? 1 : 0, b.combo, L.playerTarget ? L.playerTarget.id : null, R.playerTarget ? R.playerTarget.id : null, round1(b.grabResistance || 0), Math.round((b.charge || 0) * 100) / 100);
       } else {
         base.push(b.state, round1(b.slashActiveTimer), Math.round(b.slashAngle * 100) / 100, Math.round(b.arms[0].hx), Math.round(b.arms[0].hy), Math.round(b.arms[1].hx), Math.round(b.arms[1].hy), round1(b.stepPhase));
         base.push(b.rig && b.rig.arms.left.gripping ? 1 : 0, b.rig && b.rig.arms.right.gripping ? 1 : 0, round1(b.lungeTimer));
@@ -3723,7 +3821,7 @@ sendSnapshot(force) {
         this.hist.push({ t, x: b.x, y: b.y, vx: b.vx, vy: b.vy, lg, rg });
         while (this.hist.length && t - this.hist[0].t > 2.0) this.hist.shift();
 
-        const key = `${ctrl.leftHold ? 1 : 0}${ctrl.rightHold ? 1 : 0}${this.jc}|${this.sc}|${this.lc}`;
+        const key = `${ctrl.leftHold ? 1 : 0}${ctrl.rightHold ? 1 : 0}${ctrl.jumpHeld ? 1 : 0}${this.jc}|${this.sc}|${this.lc}`;
         const mx = round1(ctrl.leanX), my = round1(ctrl.leanY);
         const dx = round1(ctrl.aimX - b.x), dy = round1(ctrl.aimY - b.y);
         const discreteChanged = key !== this.lastKey;
@@ -3742,7 +3840,7 @@ sendSnapshot(force) {
           const pkt = {
             t: 'in', round: World.round, seq: this.seq,
             l: ctrl.leftHold ? 1 : 0, r: ctrl.rightHold ? 1 : 0,
-            dx, dy, mx, my, tx: round1(this.tx), ty: round1(this.ty),
+            jh: ctrl.jumpHeld ? 1 : 0, dx, dy, mx, my, tx: round1(this.tx), ty: round1(this.ty),
             jc: this.jc, sc: this.sc, lc: this.lc
           };
           if (slashOrLunge && this.offset !== null && this.lastRt > 0) pkt.vt = Math.round(this.lastRt * 1000) / 1000;
@@ -3943,6 +4041,7 @@ sendSnapshot(force) {
           if (s.length > 19) {
             l.remoteTargetId = s[18]; r.remoteTargetId = s[19];
             b.grabResistance = s[20] || 0;
+            b.charge = s[21] || 0;
           }
           b.solveArms();
         }
@@ -3969,7 +4068,7 @@ sendSnapshot(force) {
 
     event(ev) {
       const own = ev.by === myId;
-      if (own && ['jump', 'grip', 'release', 'land', 'recover', 'impact'].includes(ev.e)) return;
+      if (own && ['jump', 'grip', 'release', 'land', 'recover', 'impact', 'chargemax', 'frogland'].includes(ev.e)) return;
       if (own && ev.e === 'sp_prep') return;
       if (own && ev.e === 'special' && !['spidey', 'polly', 'blink', 'trapMaster', 'thinking', 'numimesunoru'].includes(KINDS[ev.kind] && KINDS[ev.kind].behavior)) return;
       if (ev.e === 'slow') { const t = World.actors.find(a => a.id === ev.id); if (t) { t.body.slow = Math.max(t.body.slow, ev.dur); t.body.release(); } }
@@ -4001,7 +4100,7 @@ sendSnapshot(force) {
   // =========================================================================
   const Input = {
     mouseScreenX: VIEW_W * 0.5, mouseScreenY: VIEW_H * 0.5, leftMouse: false, rightMouse: false,
-    spaceJustPressed: false, slashJustPressed: false, lungeJustPressed: false, atk: false, spc: false,
+    spaceJustPressed: false, touchJumpHeld: false, slashJustPressed: false, lungeJustPressed: false, atk: false, spc: false,
     p2Jump: false, p2Slash: false, p2Lunge: false, keys: Object.create(null),
     touchMoveX: 0, touchMoveY: 0, touchArmHold: false, touchArmSide: 'left',
     touchAimOffX: 0, touchAimOffY: 0, touchAimActive: false,
@@ -4013,7 +4112,8 @@ sendSnapshot(force) {
   function clearInput() {
     Input.keys = Object.create(null);
     Input.leftMouse = Input.rightMouse = false;
-    Input.spaceJustPressed = Input.slashJustPressed = Input.lungeJustPressed = false;
+    Input.spaceJustPressed = Input.slashJustPressed = Input.lungeJustPressed = false; Input.touchJumpHeld = false;
+    for (const a of World.actors) if (a.id === myId && a.role === 'runner') RunnerTypes.cancel(a.body);
     Input.p2Jump = Input.p2Slash = Input.p2Lunge = Input.atk = Input.spc = false;
     Input.canvasTouchId = null; Input.canvasTouchHold = false;
     padResets.forEach(f => f());
@@ -4123,13 +4223,13 @@ sendSnapshot(force) {
     else if (Input.touchArmHold) { Input.touchAimOffX = x * 135; Input.touchAimOffY = y * 135; }
   }, () => { Input.touchArmHold = false; Input.touchAimActive = false; Easy.down = false; });
   let slidOnJump = false;
-  const resetSlideJump = () => { slidOnJump = false; };
+  const resetSlideJump = () => { if (slidOnJump) Input.touchJumpHeld = false; slidOnJump = false; };
   $('touch-arm-pad').addEventListener('touchmove', e => {
     if (Settings.scheme !== 'easy') return;
     const t = e.changedTouches[0], r = $('touch-jump-btn').getBoundingClientRect();
     const inside = t.clientX >= r.left && t.clientX <= r.right && t.clientY >= r.top && t.clientY <= r.bottom;
     if (inside && !slidOnJump) { Input.spaceJustPressed = true; buzz(12); }
-    slidOnJump = inside;
+    slidOnJump = inside; Input.touchJumpHeld = inside;
   }, { passive: true });
   $('touch-arm-pad').addEventListener('touchend', resetSlideJump);
   $('touch-arm-pad').addEventListener('touchcancel', resetSlideJump);
@@ -4139,10 +4239,10 @@ sendSnapshot(force) {
   }, () => { Input.touchAimActive = false; });
   for (const [id, key] of [['touch-jump-btn', 'spaceJustPressed'], ['touch-lunge-btn', 'lungeJustPressed']]) {
     const el = $(id);
-    const press = e => { e.preventDefault(); audio.init(); Input[key] = true; if (id === 'touch-lunge-btn') Input.spc = true; el.classList.add('active-touch'); };
+    const press = e => { e.preventDefault(); audio.init(); Input[key] = true; if (id === 'touch-lunge-btn') Input.spc = true; else Input.touchJumpHeld = true; el.classList.add('active-touch'); };
     el.addEventListener('touchstart', press, { passive: false });
     el.addEventListener('mousedown', press);
-    const up = () => el.classList.remove('active-touch');
+    const up = () => { el.classList.remove('active-touch'); if (id === 'touch-jump-btn') Input.touchJumpHeld = false; };
     el.addEventListener('touchend', up); el.addEventListener('touchcancel', up); el.addEventListener('mouseup', up); el.addEventListener('mouseleave', up);
     padResets.push(up);
   }
@@ -4275,7 +4375,8 @@ sendSnapshot(force) {
     let dx = c.leanX, dy = c.leanY;
     const push = Math.hypot(dx, dy);
     if (push > 0.3) { dx /= push; dy /= push; } else { dx = body.facing * 0.55; dy = -0.83; }
-    if (c.jump) Easy.jumpUntil = now + 0.22;
+    // フログ族は跳ぶ瞬間（指を離したとき）に手を放す
+    if (body.cfg.charge ? body.charge > 0 && !c.jumpHeld : c.jump) Easy.jumpUntil = now + 0.22;
     Easy.target = null; c.leftHold = c.rightHold = false;
     if (!Easy.down) { Easy.off = null; c.aimX = sx + dx * 100; c.aimY = sy + dy * 100; return; }
     if (Easy.seen !== Easy.press) { Easy.seen = Easy.press; Easy.side = Easy.side === 'left' ? 'right' : 'left'; Easy.off = null; }
@@ -4315,7 +4416,7 @@ sendSnapshot(force) {
   }
   function localControl() {
     const a = me();
-    if (!a || GameState.mode !== 'PLAYING') return a ? idleFor(a.body) : Object.assign({}, IDLE);
+    if (!a || GameState.mode !== 'PLAYING') return Object.assign(a ? idleFor(a.body) : Object.assign({}, IDLE), { jumpCancel: true });
     const aim = aimPoint(a.body), solo = GameState.netMode !== 'local2p', k = Input.keys;
     let leanX = Input.touchMoveX, leanY = Input.touchMoveY;
     if (k.KeyA || (solo && k.ArrowLeft)) leanX = -1;
@@ -4327,7 +4428,7 @@ sendSnapshot(force) {
     if (reversed) { leanX = -leanX; aim.x = a.body.x * 2 - aim.x; }
     const hunterGroundJump = a.role === 'hunter' && !a.body.rig && Input.keys.Space && a.body.grounded;
     const c = { leftHold: Input.leftArmHold, rightHold: Input.rightArmHold, aimX: aim.x, aimY: aim.y, leanX, leanY,
-      jump: Input.spaceJustPressed || hunterGroundJump, slash: Input.slashJustPressed, lunge: Input.lungeJustPressed };
+      jump: Input.spaceJustPressed || hunterGroundJump, jumpHeld: !!Input.keys.Space || Input.touchJumpHeld, slash: Input.slashJustPressed, lunge: Input.lungeJustPressed };
     Input.spaceJustPressed = Input.slashJustPressed = Input.lungeJustPressed = false;
     const rig = a.role === 'hunter' && a.body.rig;
     if (rig) { c.slash = Input.atk; c.lunge = Input.spc; }
@@ -4693,7 +4794,7 @@ sendSnapshot(force) {
     } else spPill.classList.add('hidden');
 
     setText('hud-tip-text', GameState.netMode === 'local2p' ? '1P: WASD + Mouse + Space | 2P: Arrows + Enter/Slash + R-Shift'
-      : mine.role === 'hunter' ? (mine.body.rig ? `LMB/Q・RMB/E: 腕つかみ | SPACE: ジャンプ | F/中クリック: 攻撃 | R/L-Shift: ${mine.body.type.sp}` : `A/D: 移動 | W/SPACE: ジャンプ | LMB/F: 攻撃 | RMB/E: ${mine.body.type.sp}`) : 'LMB/Q: Left Arm | RMB/E: Right Arm | SPACE: Super Jump');
+      : mine.role === 'hunter' ? (mine.body.rig ? `LMB/Q・RMB/E: 腕つかみ | SPACE: ジャンプ | F/中クリック: 攻撃 | R/L-Shift: ${mine.body.type.sp}` : `A/D: 移動 | W/SPACE: ジャンプ | LMB/F: 攻撃 | RMB/E: ${mine.body.type.sp}`) : mine.body.tribe === 'frog' ? 'LMB/Q: Left Arm | RMB/E: Right Arm | SPACE 長押し: チャージジャンプ' : 'LMB/Q: Left Arm | RMB/E: Right Arm | SPACE: Super Jump');
 
     const roster = isOnline() ? World.actors.filter(a => a.role === 'runner') : [];
     const sig = roster.map(a => `${a.name}|${a.status}|${Math.round(a.body.health / 10)}`).join();
@@ -4747,9 +4848,10 @@ sendSnapshot(force) {
   const previewRunner = new Runner(0, 0), previewHunter = new Hunter(0, 0, false);
   let customTab = 'color';
   function showCustomTab() {
-    if (customKind !== 'runner' && customTab === 'face') customTab = 'color';
+    if (customKind !== 'runner' && (customTab === 'face' || customTab === 'tribe')) customTab = 'color';
+    $('ctab-tribe').classList.toggle('hidden', customKind !== 'runner');
     $('ctab-face').classList.toggle('hidden', customKind !== 'runner');
-    for (const k of ['color', 'face', 'deco', 'medal']) {
+    for (const k of ['tribe', 'color', 'face', 'deco', 'medal']) {
       $('ctab-' + k).classList.toggle('on', customTab === k);
       $('pane-' + k).classList.toggle('hidden', customTab !== k);
     }
@@ -4759,6 +4861,7 @@ sendSnapshot(force) {
     showCustomTab();
     ShopSystem.renderLoadout(true);
     const s = Profile.skins[customKind];
+    if (customKind === 'runner') renderTribes(s);
     $('tab-runner').classList.toggle('active-opt', customKind === 'runner');
     $('tab-hunter').classList.toggle('active-opt', customKind === 'hunter');
     for (const part of ['body', 'arm', 'eye', 'accColor']) {
@@ -4779,6 +4882,39 @@ sendSnapshot(force) {
         row.appendChild(b);
       }
     }
+  }
+  // 逃げ役の種類（アーム族 / フログ族）のカード
+  const tribeModels = {};
+  function renderTribes(s) {
+    const box = $('tribe-list'); box.textContent = '';
+    for (const [key, cfg] of Object.entries(RunnerTypes.TYPES)) {
+      const card = document.createElement('button'); card.type = 'button';
+      card.className = 'tribe-card' + (RunnerTypes.id(s.tribe) === key ? ' on' : ''); card.dataset.tribe = key;
+      const cv = document.createElement('canvas'); cv.width = 200; cv.height = 180;
+      const text = document.createElement('span'); text.className = 'tribe-text';
+      for (const [tag, cls, value] of [['b', 'tribe-name', cfg.name], ['span', 'tribe-desc', cfg.desc], ['span', 'tribe-good', '◎ ' + cfg.good], ['span', 'tribe-bad', '△ ' + cfg.bad]]) {
+        const e = document.createElement(tag); e.className = cls; e.textContent = value; text.appendChild(e);
+      }
+      card.append(cv, text);
+      card.onclick = () => { s.tribe = key; saveProfile(); renderCustom(); };
+      box.appendChild(card);
+      const model = tribeModels[key] || (tribeModels[key] = new Runner(0, 0, Object.assign({}, DEFAULT_SKIN.runner, { tribe: key })));
+      const c = cv.getContext('2d');
+      posePreview(model, Object.assign({}, s, { tribe: key }), 0, false);
+      c.setTransform(0.98, 0, 0, 0.98, 100, 112); model.draw(c);
+    }
+  }
+  function posePreview(b, skin, t, animate) {
+    b.skin = skin; b.tribe = RunnerTypes.id(skin.tribe); b.x = 0; b.y = 13; b.facing = 1; b.vx = 0; b.vy = 0; b.grounded = true; b.charge = 0;
+    const len = b.cfg.armLen, k = len / 132, frog = b.tribe === 'frog';
+    for (const a of Object.values(b.arms)) { a.maxLen = len; a.l1 = a.l2 = len / 2; }
+    if (frog && animate) { // 立つ → ためる → 最大 → 跳ぶ
+      const p = t % 3.8;
+      if (p > 1.1 && p < 2.7) b.charge = Math.min(1, (p - 1.1) / 0.9);
+      else if (p >= 2.7 && p < 3.5) { const u = (p - 2.7) / 0.8; b.y = 13 - Math.sin(u * Math.PI) * 26; b.vy = (u - 0.5) * 1700; b.grounded = false; }
+    }
+    Object.assign(b.arms.left, { hx: -96 * k, hy: b.y + 1 + Math.sin(t * 3) * 8 * k }); Object.assign(b.arms.right, { hx: 92 * k, hy: b.y - 49 * k + Math.cos(t * 3) * 8 * k });
+    b.solveArms();
   }
   function drawPreview() {
     const s = Profile.skins[customKind], t = GameState.time;
@@ -4801,9 +4937,8 @@ sendSnapshot(force) {
     }
     if (customKind === 'runner') {
       pctx.scale(1.45, 1.45);
-      const b = previewRunner; b.skin = s; b.x = 0; b.y = 13; b.facing = 1; b.grounded = true;
-      Object.assign(b.arms.left, { hx: -96, hy: 14 + Math.sin(t * 3) * 8 }); Object.assign(b.arms.right, { hx: 92, hy: -36 + Math.cos(t * 3) * 8 });
-      b.solveArms(); b.draw(pctx);
+      if (RunnerTypes.id(s.tribe) === 'frog') { pctx.translate(0, 10); pctx.scale(0.84, 0.84); }
+      posePreview(previewRunner, s, t, true); previewRunner.draw(pctx);
     } else {
       pctx.scale(0.52, 0.52); pctx.translate(0, 30);
       const h = previewHunter;
@@ -4903,18 +5038,19 @@ sendSnapshot(force) {
   on('btn-settings-back', () => setOverlayState(GameState.prevMenu === 'PAUSED' ? 'PAUSED' : 'TITLE'));
   on('btn-custom', () => { $('custom-name').value = Profile.name; renderCustom(); setOverlayState('CUSTOM'); });
   on('btn-custom-back', () => setOverlayState('TITLE'));
-  for (const k of ['color', 'face', 'deco', 'medal']) on('ctab-' + k, () => openCustomTab(k));
+  for (const k of ['tribe', 'color', 'face', 'deco', 'medal']) on('ctab-' + k, () => openCustomTab(k));
   // プレビュー下のメダル枠を押すと、メダルのタブが開く
   $('custom-badges').addEventListener('click', () => openCustomTab('medal'));
   on('tab-runner', () => { customKind = 'runner'; renderCustom(); });
   on('tab-hunter', () => { customKind = 'hunter'; renderCustom(); });
   on('btn-custom-random', () => {
     const pick = a => a[Math.floor(Math.random() * a.length)], s = Profile.skins[customKind];
+    // 逃げ役の種類は変えない
     Object.assign(s, { body: pick(PALETTE.body), arm: pick(PALETTE.arm), eye: pick(PALETTE.eye), accColor: pick(PALETTE.acc), acc: pick(ACCESSORIES)[0], trail: pick(TRAILS)[0] });
     if (customKind === 'runner') for (const k in EXTRA_OPTS) s[k] = pick(EXTRA_OPTS[k])[0];
     saveProfile(); renderCustom();
   });
-  on('btn-custom-reset', () => { Profile.skins[customKind] = cleanSkin(customKind, null); saveProfile(); renderCustom(); });
+  on('btn-custom-reset', () => { Profile.skins[customKind] = cleanSkin(customKind, { tribe: Profile.skins[customKind].tribe }); saveProfile(); renderCustom(); });
   $('custom-name').addEventListener('input', e => { Profile.name = cleanName(e.target.value) || Profile.name; saveProfile(); });
 
   on('btn-hud-pause', togglePause);
@@ -5081,7 +5217,17 @@ sendSnapshot(force) {
     if (Camera.shake > 0) Camera.shake = Math.max(0, Camera.shake - 38 * dt);
   }
 
+  // スマホの JUMP ボタンにもチャージ量を出す
+  let shownCharge = -1;
+  function showCharge() {
+    const a = me(), p = a && a.role === 'runner' && a.body.charge > 0 ? Math.round(Math.min(1, a.body.charge) * 100) : 0;
+    if (p === shownCharge) return;
+    shownCharge = p;
+    const btn = $('touch-jump-btn');
+    btn.style.setProperty('--charge', p + '%'); btn.classList.toggle('charging', p > 0); btn.classList.toggle('charged', p >= 100);
+  }
   function afterStep(sdt, dt) {
+    showCharge();
     if (GameState.netMode === 'guest') {
       GuestSync.interpolate(dt);
       updateCrumbs(dt);

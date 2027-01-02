@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="GRIP">
 <meta name="theme-color" content="#060408">
 <title>GRIP: THE HUNT</title>
-<link rel="stylesheet" href="css/style.css?v=2.5.0">
+<link rel="stylesheet" href="css/style.css?v=2.6.0">
 </head>
 <body>
 <div id="game-wrapper">
@@ -103,7 +103,7 @@
         <span class="ver-pill" id="online-count" aria-live="polite" style="color:#4ee47a;white-space:nowrap">● オンライン 確認中…</span>
         <span class="ver-pill" id="title-coins-pill" style="color:#ffe066;white-space:nowrap">🪙 0 コイン</span>
         <button type="button" class="ver-pill lang-toggle" data-noi18n style="cursor:pointer;color:#f5b942">🌐 English</button>
-        <span class="ver-pill" id="title-version">v2.5.0-beta</span>
+        <span class="ver-pill" id="title-version">v2.6.0-beta</span>
         <span id="title-dev-note">開発中テスト版：通信環境や端末により不具合が発生する場合があります</span>
       </div>
     </div>
@@ -385,12 +385,14 @@
           </div>
           <div class="custom-side">
             <div class="custom-tabs">
+              <button class="custom-tab" id="ctab-tribe">🐸 種類</button>
               <button class="custom-tab" id="ctab-color">🎨 色</button>
               <button class="custom-tab" id="ctab-face">👄 顔と体</button>
               <button class="custom-tab" id="ctab-deco">✨ 飾り</button>
               <button class="custom-tab" id="ctab-medal">🎖 メダル</button>
             </div>
             <div class="custom-scroll" id="custom-scroll">
+              <div class="custom-pane" id="pane-tribe"><div id="tribe-list"></div></div>
               <div class="custom-pane" id="pane-color">
                 <div class="opt-block"><div class="section-lbl">からだの色</div><div class="swatches" id="sw-body"></div></div>
                 <div class="opt-block"><div class="section-lbl">うで（手）の色</div><div class="swatches" id="sw-arm"></div></div>
@@ -566,6 +568,7 @@
             <h3>Runner (逃げる役) - PC</h3>
             <p><span class="kbd">LMB / Q</span> — Left Arm &nbsp;|&nbsp; <span class="kbd">RMB / E</span> — Right Arm</p>
             <p><span class="kbd">Space</span> — <b>Super Jump</b> &nbsp;|&nbsp; <span class="kbd">WASD</span> — Run/Steer</p>
+            <p>🐸 フログ族: <span class="kbd">Space</span>（スマホは JUMP）を長押しでためて、離すと大ジャンプ</p>
             <p><span class="kbd">V</span> ＋ マウス — 先を見渡す（視点は普段は自動追従）</p>
             <p><span class="kbd">Esc / P</span> — 一時停止</p>
             <p><b>マウス:</b> 腕を伸ばす向きを決める。 <b>キーボード:</b> 体重移動とジャンプ。</p>
@@ -671,13 +674,14 @@
 </div>
 
 <div id="boot-screen">読み込み中…</div>
-<script src="js/enemySystem.js?v=2.5.0"></script>
-<script src="js/stageSystem.js?v=2.5.0"></script>
-<script src="js/visualFx.js?v=2.5.0"></script>
-<script src="js/frenzy.js?v=2.5.0"></script>
-<script src="js/marionette.js?v=2.5.0"></script>
-<script src="js/gunman.js?v=2.5.0"></script>
-<script src="js/bgm.js?v=2.5.0"></script>
-<script src="js/boot.js?v=2.5.0"></script>
+<script src="js/enemySystem.js?v=2.6.0"></script>
+<script src="js/stageSystem.js?v=2.6.0"></script>
+<script src="js/visualFx.js?v=2.6.0"></script>
+<script src="js/frenzy.js?v=2.6.0"></script>
+<script src="js/marionette.js?v=2.6.0"></script>
+<script src="js/gunman.js?v=2.6.0"></script>
+<script src="js/bgm.js?v=2.6.0"></script>
+<script src="js/runnerTypes.js?v=2.6.0"></script>
+<script src="js/boot.js?v=2.6.0"></script>
 </body>
 </html>
